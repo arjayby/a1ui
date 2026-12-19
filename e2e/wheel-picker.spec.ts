@@ -246,3 +246,25 @@ test("ships a catalog entry, source, and agent guide", async ({ page, request })
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/wheel-picker");
 });
+
+test("a label wider than the wheel is cut at its end, not on both sides", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/break-ui?data=worst&only=wheel-picker");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const option = page.getByRole("option", { selected: true });
+  const label = option.locator("span");
+  await expect(label).toHaveCSS("text-overflow", "ellipsis");
+  await expect(label).toHaveAttribute("title", (await label.textContent())!);
+  const { cut, left, right } = await label.evaluate((element) => {
+    const row = element.parentElement!.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    return {
+      cut: element.scrollWidth > element.clientWidth,
+      left: box.left - row.left,
+      right: row.right - box.right,
+    };
+  });
+  expect(cut).toBe(true);
+  expect(left).toBeGreaterThanOrEqual(11);
+  expect(right).toBeGreaterThanOrEqual(11);
+});

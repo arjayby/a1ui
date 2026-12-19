@@ -674,7 +674,14 @@ export function WheelPicker<T extends string = string>({
                 className={`group/option flex h-(--wheel-picker-item) items-center justify-center px-3 ${option.disabled && !isSelected ? "snap-align-none" : "snap-center"}`}
               >
                 <span
-                  className="block whitespace-nowrap group-data-disabled/option:line-through motion-reduce:transform-none! contrast-more:opacity-100!"
+                  title={
+                    typeof option.label === "string"
+                      ? option.label
+                      : option.label == null
+                        ? option.value
+                        : undefined
+                  }
+                  className="block min-w-0 truncate group-data-disabled/option:line-through motion-reduce:transform-none! contrast-more:opacity-100!"
                   style={
                     hydrated || Math.abs(distance) > reach
                       ? undefined
@@ -740,7 +747,7 @@ export function WheelPickerGroup({
         aria-label={label}
         data-slot="wheel-picker-group"
         onKeyDown={onKeyDown}
-        className={`relative inline-flex items-stretch ${className ?? ""}`}
+        className={`relative inline-flex max-w-full items-stretch ${className ?? ""}`}
       >
         <div
           aria-hidden="true"
