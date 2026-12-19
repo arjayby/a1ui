@@ -1403,7 +1403,7 @@
             "Quick actions on rows of a touch-first list, such as an inbox, a task list, or a queue: delete, pin, archive, or mark as read without opening the row."
           ],
           "limitations": [
-            "Horizontal swipes only, and leading always means the left edge, so it does not mirror in right-to-left layouts. Every action is 72 pixels wide. The haptic tick uses navigator.vibrate, which Safari does not support. The row does not collapse its own height after a removing action; the list around it does that."
+            "Horizontal swipes only, and leading always means the left edge, so it does not mirror in right-to-left layouts. Actions are at least 72 pixels wide and grow with their labels, so three long ones cover most of a phone-width row: keep labels to a word or two. The haptic tick uses navigator.vibrate, which Safari does not support. The row does not collapse its own height after a removing action; the list around it does that."
           ],
           "requirements": [
             "React 19, Tailwind CSS 4, Motion, and theme colors. Give each action a label and an onAction, and put the primary action first. Set removesRow on an action that deletes the row and unmount the row in onAction. Wrap rows in SwipeRowGroup to keep one open at a time. Controlled usage requires updating open in onOpenChange. Reduced motion fades the actions in over the row instead of sliding it."

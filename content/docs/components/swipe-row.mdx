@@ -66,7 +66,7 @@ export function SwipeRowExample({
 
 ## API reference
 
-The first 10 pixels of a drag pick an axis, so a vertical scroll never moves the row. After that the row follows the pointer 1:1 from the point where it was grabbed, and resists with a rubber band once it is past the width of its actions. On release, the pointer's velocity is projected forward to choose between closed and open, and the settle spring starts at that velocity. A row can be caught again while it is still moving.
+The first 10 pixels of a drag pick an axis, so a vertical scroll never moves the row. After that the row follows the pointer 1:1 from the point where it was grabbed, and resists with a rubber band once it is past the width of its actions. An action is at least 72 pixels wide and grows with its label up to `max-w-28`; a longer label wraps onto a second line. On release, the pointer's velocity is projected forward to choose between closed and open, and the settle spring starts at that velocity. A row can be caught again while it is still moving.
 
 Dragging across 60% of the row arms a full swipe: the primary action fills the revealed space, the device ticks once where `navigator.vibrate` exists, and releasing commits the action. Moving back before releasing cancels it. A flick can carry the last stretch over the threshold, but only from past the actions, so a short flick opens the row and never commits.
 
