@@ -207,3 +207,32 @@ test("a list with long labels stays on a 320px screen and cuts them with an elli
   expect(await label.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   await expect(label).toHaveAttribute("title", (await label.textContent())!);
 });
+
+test("the highlight lands on its row at once when an arrow key moves it", async ({ page }) => {
+  const trigger = await open(page);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-slot="select-content"]')).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Home");
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    const popup = document.querySelector('[data-slot="select-content"]')!;
+    const before = popup.querySelector("[data-highlighted]");
+    const moved = new Promise<void>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (popup.querySelector("[data-highlighted]") === before) return;
+        observer.disconnect();
+        resolve();
+      });
+      observer.observe(popup, { subtree: true, attributes: true, attributeFilter: ["data-highlighted"] });
+    });
+    (window as Window & { gap?: Promise<number> }).gap = moved.then(async () => {
+      for (let frame = 0; frame < 2; frame++) await new Promise(requestAnimationFrame);
+      const highlight = [...popup.querySelectorAll('[data-slot="select-highlight"]')].at(-1)!;
+      const row = popup.querySelector("[data-highlighted]")!;
+      return Math.abs(highlight.getBoundingClientRect().top - row.getBoundingClientRect().top);
+    });
+  });
+  await page.keyboard.press("ArrowDown");
+  expect(await page.evaluate(() => (window as Window & { gap?: Promise<number> }).gap)).toBeLessThan(1);
+});

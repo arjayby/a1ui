@@ -55,6 +55,10 @@ const LastHighlightContext = createContext<[string | null, Dispatch<SetStateActi
   null,
 );
 
+// Whether the keyboard moved the highlight last. Arrow keys repeat faster than a glide can finish, so a
+// keyboard move lands on its row at once, and only the pointer gets the glide.
+const KeyboardContext = createContext(false);
+
 function useSelect(part: string) {
   const context = useContext(SelectContext);
   if (!context) throw new Error(`${part} must be used within Select.`);
@@ -298,6 +302,7 @@ export function SelectContent({
   const id = useId();
   const { seconds } = select;
   const lastHighlight = useState<string | null>(null);
+  const [keyboard, setKeyboard] = useState(false);
   // Each opening starts fresh, so the highlight never slides in from where the last visit left it.
   const [opens, setOpens] = useState(select.opens);
   if (opens !== select.opens) {
@@ -338,24 +343,28 @@ export function SelectContent({
       >
         <SelectPrimitive.Popup
           {...props}
+          onKeyDownCapture={() => setKeyboard(true)}
+          onPointerMoveCapture={() => setKeyboard(false)}
           data-slot="select-content"
           // A translucent material floats over the page; it turns solid for reduced transparency.
           className={`border-border bg-popover/80 text-popover-foreground [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg border p-1 shadow-lg backdrop-blur-xl backdrop-saturate-150 outline-none [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className ?? ""}`}
           render={(popupProps) => (
             <LastHighlightContext.Provider value={lastHighlight}>
-              <LayoutGroup id={id}>
-                <motion.div
-                  {...(popupProps as HTMLMotionProps<"div">)}
-                  layoutScroll
-                  variants={variants}
-                  initial={seconds === 0 ? false : "closed"}
-                  animate={select.open ? "open" : "closed"}
-                  transition={seconds === 0 ? { duration: 0 } : undefined}
-                  onAnimationComplete={(definition) => {
-                    if (definition === "closed") select.onPopupSettled(false);
-                  }}
-                />
-              </LayoutGroup>
+              <KeyboardContext.Provider value={keyboard}>
+                <LayoutGroup id={id}>
+                  <motion.div
+                    {...(popupProps as HTMLMotionProps<"div">)}
+                    layoutScroll
+                    variants={variants}
+                    initial={seconds === 0 ? false : "closed"}
+                    animate={select.open ? "open" : "closed"}
+                    transition={seconds === 0 ? { duration: 0 } : undefined}
+                    onAnimationComplete={(definition) => {
+                      if (definition === "closed") select.onPopupSettled(false);
+                    }}
+                  />
+                </LayoutGroup>
+              </KeyboardContext.Provider>
             </LastHighlightContext.Provider>
           )}
         >
@@ -383,6 +392,7 @@ function ItemRow({
   const { seconds } = select;
   const itemId = useId();
   const [lastHighlight, setLastHighlight] = useContext(LastHighlightContext) ?? [null, null];
+  const keyboard = useContext(KeyboardContext);
   const { highlighted, selected } = state;
 
   useEffect(() => {
@@ -410,7 +420,7 @@ function ItemRow({
           initial={false}
           animate={{ opacity: highlighted ? 1 : 0 }}
           transition={
-            seconds === 0
+            seconds === 0 || keyboard
               ? { duration: 0 }
               : {
                   // Time-defined on purpose: it only runs the layout animation between items,

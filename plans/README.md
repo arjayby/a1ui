@@ -8,7 +8,7 @@ rest, and reduced motion is handled almost everywhere. What follows is what is l
 
 | #                                              | Title                                                            | Severity | Status |
 | ---------------------------------------------- | ---------------------------------------------------------------- | -------- | ------ |
-| [001](001-land-keyboard-highlight-at-once.md)  | Land the menu highlight at once when the keyboard moves it       | HIGH     | TODO   |
+| [001](001-land-keyboard-highlight-at-once.md)  | Land the menu highlight at once when the keyboard moves it       | HIGH     | DONE   |
 | [002](002-cap-select-and-accordion-stagger.md) | Cap the stagger in Select and Accordion                          | HIGH     | TODO   |
 | [003](003-skip-repeat-tooltip-animation.md)    | Show a tooltip at once on keyboard focus and after its neighbour | MEDIUM   | TODO   |
 | [004](004-halve-ascii-terrain-idle-cost.md)    | Draw the idle ASCII Terrain at 30fps                             | MEDIUM   | TODO   |

@@ -1,6 +1,6 @@
 # 001: Land the menu highlight at once when the keyboard moves it
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 7e3e0d9
 - **Severity**: HIGH
 - **Category**: Purpose & frequency

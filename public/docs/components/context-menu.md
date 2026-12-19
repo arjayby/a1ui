@@ -109,7 +109,7 @@ It opens three ways:
 - **Keyboard.** Shift+F10 or the context-menu key opens it below the focused element, with the first row focused. Give the trigger `tabIndex={0}` when nothing inside it can take focus.
 - **Touch.** Press and hold for half a second. The trigger carries `data-pressing` while the finger is down, so it can respond before the menu arrives.
 
-Arrow keys, Home, End, type-ahead, and Escape come from Base UI, and focus returns to where it was when the menu closes. One highlight travels between the hovered or focused rows. A check draws itself when you tick a checkbox item, and one dot slides between the items of a radio group. Checkbox and radio items keep the menu open, so you can change several at once.
+Arrow keys, Home, End, type-ahead, and Escape come from Base UI, and focus returns to where it was when the menu closes. One highlight travels between the hovered rows and lands at once when the keyboard moves it. A check draws itself when you tick a checkbox item, and one dot slides between the items of a radio group. Checkbox and radio items keep the menu open, so you can change several at once.
 
 The surface is a translucent `popover` material that blurs the page behind it. It turns solid when the user prefers reduced transparency or more contrast, and more contrast also outlines the highlighted row. With reduced motion the menu fades without scaling, and the highlight and the radio dot jump instead of sliding.
 

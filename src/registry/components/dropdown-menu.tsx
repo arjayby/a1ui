@@ -35,6 +35,10 @@ const LastHighlightContext = createContext<[string | null, Dispatch<SetStateActi
   null,
 );
 
+// Whether the keyboard moved the highlight last. Arrow keys repeat faster than a glide can finish, so a
+// keyboard move lands on its row at once, and only the pointer gets the glide.
+const KeyboardContext = createContext(false);
+
 export type DropdownMenuContentProps = Omit<ComponentProps<typeof BaseContent>, "className"> & {
   className?: string;
 };
@@ -42,17 +46,28 @@ export type DropdownMenuContentProps = Omit<ComponentProps<typeof BaseContent>, 
 export function DropdownMenuContent({ className = "", ...props }: DropdownMenuContentProps) {
   const id = useId();
   const lastHighlight = useState<string | null>(null);
+  const [keyboard, setKeyboard] = useState(false);
 
   // Isolate the whole popup so the traveling background stays behind every row. The popup is a
   // translucent material that turns solid when the system asks for less transparency.
   return (
     <LastHighlightContext.Provider value={lastHighlight}>
-      <LayoutGroup id={id}>
-        <BaseContent
-          {...props}
-          className={`bg-popover/80 [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-w-[calc(100vw-2rem)] origin-(--transform-origin) text-left [overflow-wrap:anywhere] backdrop-blur-xl backdrop-saturate-150 transition-[opacity,scale] duration-150 ease-out data-closed:animate-none data-ending-style:scale-95 data-ending-style:opacity-0 data-open:animate-none data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none motion-reduce:duration-0 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className}`}
-        />
-      </LayoutGroup>
+      <KeyboardContext.Provider value={keyboard}>
+        <LayoutGroup id={id}>
+          <BaseContent
+            {...props}
+            onKeyDownCapture={(event) => {
+              props.onKeyDownCapture?.(event);
+              setKeyboard(true);
+            }}
+            onPointerMoveCapture={(event) => {
+              props.onPointerMoveCapture?.(event);
+              setKeyboard(false);
+            }}
+            className={`bg-popover/80 [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-w-[calc(100vw-2rem)] origin-(--transform-origin) text-left [overflow-wrap:anywhere] backdrop-blur-xl backdrop-saturate-150 transition-[opacity,scale] duration-150 ease-out data-closed:animate-none data-ending-style:scale-95 data-ending-style:opacity-0 data-open:animate-none data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none motion-reduce:duration-0 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className}`}
+          />
+        </LayoutGroup>
+      </KeyboardContext.Provider>
     </LastHighlightContext.Provider>
   );
 }
@@ -71,6 +86,7 @@ function ItemElement<State extends Menu.Item.State>({
   const highlighted = state.highlighted || ("open" in state && state.open === true);
   const itemId = useId();
   const [lastHighlight, setLastHighlight] = useContext(LastHighlightContext) ?? [null, null];
+  const keyboard = useContext(KeyboardContext);
 
   useEffect(() => {
     if (highlighted) setLastHighlight?.(itemId);
@@ -94,7 +110,7 @@ function ItemElement<State extends Menu.Item.State>({
               initial={false}
               animate={{ opacity: highlighted ? 1 : 0 }}
               transition={
-                reducedMotion
+                reducedMotion || keyboard
                   ? { duration: 0 }
                   : {
                       type: "spring",

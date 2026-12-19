@@ -287,6 +287,10 @@ type PositionerProps = Pick<
 export type ContextMenuContentProps = Omit<ComponentProps<typeof Primitive.Popup>, "className" | "render"> &
   PositionerProps & { className?: string };
 
+// Whether the keyboard moved the highlight last. Arrow keys repeat faster than a glide can finish, so a
+// keyboard move lands on its row at once, and only the pointer gets the glide.
+const KeyboardContext = createContext(false);
+
 function Surface({
   slot,
   positioner,
@@ -302,6 +306,7 @@ function Surface({
 }) {
   const id = useId();
   const lastHighlight = useState<string | null>(null);
+  const [keyboard, setKeyboard] = useState(false);
   const surface = useContext(SurfaceContext);
   if (!surface) throw new Error("ContextMenuContent must be used within ContextMenu.");
   const { open, reducedMotion, onClosed } = surface;
@@ -331,6 +336,14 @@ function Surface({
         <Primitive.Popup
           {...props}
           data-slot={slot}
+          onKeyDownCapture={(event) => {
+            props.onKeyDownCapture?.(event);
+            setKeyboard(true);
+          }}
+          onPointerMoveCapture={(event) => {
+            props.onPointerMoveCapture?.(event);
+            setKeyboard(false);
+          }}
           onContextMenu={(event) => {
             onContextMenu?.(event);
             // A menu has no context menu of its own, and the event must not reach an outer trigger.
@@ -342,18 +355,20 @@ function Surface({
           render={(popupProps) => (
             // One layout scope per popup, so each menu level has its own traveling highlight.
             <LastHighlightContext.Provider value={lastHighlight}>
-              <LayoutGroup id={id}>
-                <motion.div
-                  {...(popupProps as HTMLMotionProps<"div">)}
-                  layoutScroll
-                  variants={variants}
-                  initial={seconds === 0 ? false : "closed"}
-                  animate={open ? "open" : "closed"}
-                  onAnimationComplete={(definition) => {
-                    if (definition === "closed") onClosed();
-                  }}
-                />
-              </LayoutGroup>
+              <KeyboardContext.Provider value={keyboard}>
+                <LayoutGroup id={id}>
+                  <motion.div
+                    {...(popupProps as HTMLMotionProps<"div">)}
+                    layoutScroll
+                    variants={variants}
+                    initial={seconds === 0 ? false : "closed"}
+                    animate={open ? "open" : "closed"}
+                    onAnimationComplete={(definition) => {
+                      if (definition === "closed") onClosed();
+                    }}
+                  />
+                </LayoutGroup>
+              </KeyboardContext.Provider>
             </LastHighlightContext.Provider>
           )}
         />
@@ -418,6 +433,7 @@ function Row<State extends RowState>({
   const highlighted = state.highlighted || state.open === true;
   const rowId = useId();
   const [lastHighlight, setLastHighlight] = useContext(LastHighlightContext) ?? [null, null];
+  const keyboard = useContext(KeyboardContext);
 
   useEffect(() => {
     if (highlighted) setLastHighlight?.(rowId);
@@ -441,7 +457,7 @@ function Row<State extends RowState>({
               initial={false}
               animate={{ opacity: highlighted ? 1 : 0 }}
               transition={
-                reducedMotion
+                reducedMotion || keyboard
                   ? { duration: 0 }
                   : { ...travel, opacity: { duration: 0.15, delay: highlighted ? 0 : 0.1 } }
               }
