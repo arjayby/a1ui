@@ -18,7 +18,7 @@ type Dismiss = "outside click" | "buttons only";
 const dismissOptions: Dismiss[] = ["outside click", "buttons only"];
 
 const fieldClass =
-  "border-border bg-background focus-visible:ring-ring/30 h-9 w-full rounded-md border px-3 text-sm outline-none focus-visible:ring-3";
+  "border-border bg-background focus-visible:border-(--ring-field) h-9 w-full rounded-md border px-3 text-sm outline-none";
 
 export function DialogDemo() {
   const [dismiss, setDismiss] = useState<Dismiss>("outside click");

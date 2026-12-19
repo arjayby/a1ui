@@ -106,11 +106,10 @@
   .ui-button:disabled {
     pointer-events: none;
   }
-  /* Focus: a solid 2px brand outline, offset 2px, on every control. */
+  /* Focus: a solid 2px brand outline, offset 2px, on every control but the text fields below. */
   .ui-button:focus-visible,
   .ui-button[data-preview-state="focus"],
   .ui-icon-button:focus-visible,
-  .ui-input:focus-visible,
   .ui-tabs-trigger:focus-visible,
   .ui-menu-item:focus-visible {
     outline: 2px solid var(--ring);
@@ -140,6 +139,13 @@
   }
   .ui-input:hover:not(:disabled, :focus-visible) {
     border-color: var(--line-strong);
+  }
+  /* Fields take focus on every click, so theirs is only a change of edge. The clear
+     outline shows up in forced colours, where every edge is the same. */
+  .ui-input:focus-visible {
+    border-color: var(--ring-field);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
   }
   .ui-input[aria-invalid="true"] {
     border-color: var(--danger);

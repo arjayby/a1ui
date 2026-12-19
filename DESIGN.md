@@ -89,6 +89,7 @@ Components read shadcn role names. Each one points at a Stipple token. Ratios ar
 | `--on-danger`                                       | `#ffffff`                                                | same               | Text on a solid `danger-fill`. 7.0:1 in both themes.      |
 | `--overlay`                                         | `rgb(10 10 10 / 0.32)`                                   | `rgb(0 0 0 / 0.6)` | The scrim behind modal dialogs and the mobile sidebar.    |
 | `--success-soft`, `--warning-soft`, `--danger-soft` | 12% of the colour                                        | same               | Tints behind state text; `--danger-soft-hover` is 20%.    |
+| `--ring-field`                                      | `line-strong`                                            | same               | The quieter focus edge of a text field.                   |
 | `--chart-1` to `--chart-5`, `--chart-other`         | five greys, `line-strong`                                | same               | Avatar tones and unread dots need five steps of one ramp. |
 | `--float-popup`, `--float-overlay`                  | 1px `line-float` over `shadow-popup` or `shadow-overlay` | same               | The edge and shadow of a floating layer, as one value.    |
 
@@ -128,7 +129,8 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 - Cards, wells and the page are flat, set apart by a `line` hairline; catalog rows have a `line` rule between them. Floating layers are lifted by a faint `line-float` edge over a soft shadow: `shadow-popup` for menus, popovers, tooltips and toasts, the deeper `shadow-overlay` for dialogs and sheets. Night adds a 1px highlight along their top edge. Outline buttons take `shadow-control`, which is nothing in Night. The landing window keeps `shadow-window`.
 - When the reader asks for more contrast, `line`, `line-field` and `line-float` all become `line-strong`.
 - Nothing is translucent and nothing blurs in the site chrome. Registry components keep their own backdrop blur.
-- Focus is a solid 2px `brand` outline, offset 2px, on every interactive element. Inside the landing window it is `on-window`.
+- Focus is a solid 2px `brand` outline, offset 2px, on every interactive element but text fields. Inside the landing window it is `on-window`.
+- A text field shows focus on every click, not only from the keyboard, so it is quieter: its edge turns `ring-field` (`line-strong`, or `ring` when the reader asks for more contrast), with no ring or halo around it. An invalid field keeps its `danger` edge. This covers Input, Textarea, Select, OTP Input and Tag Input.
 
 ## Motion
 
@@ -165,7 +167,7 @@ a1ui implements these in `src/components/ui`, built on Base UI, styled in `src/a
 Stipple has no equivalents for these; each follows its rules.
 
 - **Button** `outline` (`paper-50` in a `line-field` edge with `shadow-control`) and `ghost` (no fill at rest) hover to a paper fill, never to the brand fill. `destructive` is a solid `danger-fill` with `on-danger` text, the same as Swipe Row's destructive action, and darkens toward black on hover and press.
-- **Input, Textarea, Select**: `paper-50` inside a 1px `line-field` edge, `radius-md`, 36px tall, `body` text. Hover turns the edge `line-strong`; invalid turns it `danger`.
+- **Input, Textarea, Select**: `paper-50` inside a 1px `line-field` edge, `radius-md`, 36px tall, `body` text. Hover and focus turn the edge `line-strong`; invalid turns it `danger`.
 - **Checkbox, RadioGroup, Switch**: `paper-50` with a `line-strong` edge when off, `primary` with an `on-primary` mark when on.
 - **Card**: a `paper-50` sheet inside a `line` hairline. Catalog rows sit on `paper-100` and an `ink` arrow arrives on hover.
 - **Badge**: a `mono-label` on a `paper-200` chip; `outline` takes a `line-field` edge, the state variants take their colour as text and edge, and `dot` is an 8px `brand` dot.

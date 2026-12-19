@@ -172,6 +172,9 @@
   --hairline: var(--line);
   --input: var(--line-field);
   --ring: var(--brand);
+  /* A focused text field shows on every click, so it is quieter than --ring: only its edge
+     turns grey. Local. */
+  --ring-field: var(--line-strong);
   --primary: var(--brand);
   --primary-hover: var(--brand-hover);
   --primary-active: var(--brand-active);
@@ -216,6 +219,7 @@
     --line: var(--line-strong);
     --line-field: var(--line-strong);
     --line-float: var(--line-strong);
+    --ring-field: var(--ring);
     --ink-muted: var(--ink);
     --ink-faint: var(--ink);
   }

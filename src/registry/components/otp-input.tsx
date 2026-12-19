@@ -125,7 +125,7 @@ export function OtpInput({
                 <motion.span
                   layoutId={highlightId}
                   data-slot="otp-input-highlight"
-                  className={`pointer-events-none absolute -inset-px rounded-sm border ${invalid ? "border-destructive ring-3 ring-[color:var(--danger-soft-hover,color-mix(in_oklab,var(--destructive)_20%,transparent))]" : "border-ring ring-4 ring-[color:var(--ring-halo,color-mix(in_oklab,var(--ring)_50%,transparent))]"}`}
+                  className={`pointer-events-none absolute -inset-px rounded-sm border ${invalid ? "border-destructive" : "border-[color:var(--ring-field,var(--ring))]"}`}
                   transition={{ type: "spring", duration: reducedMotion ? 0 : 0.3, bounce: 0 }}
                 />
               )}
