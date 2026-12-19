@@ -22,8 +22,9 @@ function criticalSpring(visualDuration: number) {
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
 
-// A damped side-to-side shake, in pixels, played when the backdrop is clicked.
-const SHAKE = [0, -10, 9, -6, 4, -2, 0];
+// A damped side-to-side shake, in pixels, played when the backdrop is clicked. It starts from
+// wherever the popup is, so clicking again mid-shake does not snap it back to the middle first.
+const SHAKE = [null, -10, 9, -6, 4, -2, 0];
 
 type AlertDialogContextValue = {
   open: boolean;
@@ -115,6 +116,7 @@ export function AlertDialogContent({
   const dialog = useAlertDialog("AlertDialogContent");
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [shaking, setShaking] = useState(false);
+  const shakes = useRef(0);
   const { seconds } = dialog;
   const enter: Transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds);
   const exit: Transition = { duration: seconds * 0.6, ease: [0.4, 0, 1, 1] };
@@ -124,7 +126,11 @@ export function AlertDialogContent({
   const shake = () => {
     if (seconds === 0 || !dialog.open || !scope.current) return;
     setShaking(true);
-    animate(scope.current, { x: SHAKE }, { duration: 0.4, ease: "easeOut" }).then(() => setShaking(false));
+    const turn = ++shakes.current;
+    animate(scope.current, { x: SHAKE }, { duration: 0.4, ease: "easeOut" }).then(() => {
+      // A shake cut short by a newer one must not end that one early.
+      if (turn === shakes.current) setShaking(false);
+    });
   };
 
   return (
@@ -132,6 +138,8 @@ export function AlertDialogContent({
       <AlertDialogPrimitive.Backdrop
         data-slot="alert-dialog-backdrop"
         onClick={shake}
+        // Clicks reach the page as soon as the dialog starts closing.
+        style={{ pointerEvents: dialog.open ? undefined : "none" }}
         className="bg-background/60 fixed inset-0 z-50 backdrop-blur-[3px]"
         render={
           <motion.div
@@ -147,6 +155,7 @@ export function AlertDialogContent({
         data-shaking={shaking || undefined}
         initialFocus={initialFocus}
         finalFocus={finalFocus}
+        style={{ pointerEvents: dialog.open ? undefined : "none" }}
         className={`bg-background text-foreground border-border fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border p-6 shadow-xl outline-none ${className ?? ""}`}
         render={
           <motion.div
