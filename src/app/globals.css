@@ -199,6 +199,18 @@
     font-size: var(--type-label-size);
   }
 
+  /*
+   * A control never double-tap-zooms, so quick repeated taps all count, and holding a button does
+   * not select its label. Layered, so a component's own touch-* or select-* utility still wins.
+   */
+  :where(a, button, label, [role="button"]) {
+    touch-action: manipulation;
+  }
+  :where(button, [role="button"]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
   /* Focus is a solid 2px brand outline, offset 2px, on every interactive element. */
   a:focus-visible,
   button:focus-visible,

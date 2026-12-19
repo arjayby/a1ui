@@ -3,7 +3,8 @@
 
 .landing {
   display: grid;
-  min-height: 100dvh;
+  /* svh, not dvh: the centred group must not shift as a phone's address bar collapses. */
+  min-height: 100svh;
   grid-template-columns: 340px auto;
   align-items: center;
   justify-content: center;
