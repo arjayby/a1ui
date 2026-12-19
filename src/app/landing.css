@@ -166,7 +166,7 @@
   .landing {
     grid-template-columns: minmax(0, 340px);
     gap: 40px;
-    padding: var(--space-4) var(--space-4) var(--space-12);
+    padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-12);
   }
   .landing-menu > ul {
     gap: 24px 16px;

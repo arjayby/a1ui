@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 
 import { SiteProvider } from "@/components/site-provider";
@@ -38,6 +38,14 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
   },
+};
+
+// The page runs under a phone's notch and home indicator; globals.css pads the content back out of
+// them. On Android the keyboard shrinks the page, so dialogs with fields stay above it. The status bar
+// colour follows the theme switch, so SiteProvider sets it.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

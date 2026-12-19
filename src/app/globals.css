@@ -227,6 +227,13 @@ html {
   background: var(--background);
   color: var(--foreground);
   font-size: 100%;
+  /*
+   * viewport-fit=cover (src/app/layout.tsx) runs the page under a phone's notch in landscape. The
+   * page is one sheet of paper, so everything in the flow steps in from the sides here; fixed layers
+   * clear the insets themselves. On the root, not the body: the search dialog's scroll lock resets
+   * the body's padding.
+   */
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
 }
 
 body {
@@ -332,10 +339,11 @@ h6 {
   top: 0;
   z-index: 20;
   display: flex;
-  min-height: var(--space-16);
+  min-height: calc(var(--space-16) + env(safe-area-inset-top));
   flex-shrink: 0;
   align-items: center;
   gap: var(--space-3);
+  padding-top: env(safe-area-inset-top);
   padding-inline: var(--space-4);
   background: var(--background);
 }
@@ -441,10 +449,10 @@ h6 {
 }
 
 .ui-dialog.ui-sheet[data-sidebar="sidebar"] {
-  width: var(--sidebar-width);
+  width: calc(var(--sidebar-width) + env(safe-area-inset-left));
   max-width: calc(100vw - 48px);
   gap: 0;
-  padding: 0;
+  padding: env(safe-area-inset-top) 0 0 env(safe-area-inset-left);
   background: var(--background);
   color: var(--foreground);
 }
@@ -452,6 +460,21 @@ h6 {
 @media (pointer: coarse), (max-width: 47.999rem) {
   [data-sidebar="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]) {
     min-height: 44px;
+  }
+}
+
+/*
+ * Fumadocs centres its search dialog from 768px up as if it were 500px tall, so on a phone in
+ * landscape the field opened above the top of the screen. Every phone gets the layout for small
+ * screens instead, clear of the notch, and the results fit whatever height is left.
+ */
+@media (max-height: 32rem), (max-width: 47.999rem) {
+  [role="dialog"].bg-fd-popover {
+    top: max(1rem, env(safe-area-inset-top));
+  }
+
+  [role="dialog"].bg-fd-popover .max-h-\[460px\] {
+    max-height: min(460px, calc(100dvh - 6rem - env(safe-area-inset-top)));
   }
 }
 
