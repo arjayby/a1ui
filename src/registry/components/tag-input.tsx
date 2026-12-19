@@ -84,7 +84,8 @@ export function TagInput({
 
   const reject = (message: string) => {
     setAnnouncement(message);
-    if (!reducedMotion) animate(scope.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.36 });
+    // Starts from where the field is, since every key pressed at the limit shakes it again.
+    if (!reducedMotion) animate(scope.current, { x: [null, -6, 6, -4, 4, 0] }, { duration: 0.36 });
   };
 
   // Adds every comma- or newline-separated entry in text, up to max. Returns whether any was added.
