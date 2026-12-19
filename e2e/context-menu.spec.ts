@@ -412,3 +412,20 @@ test("catalog, source, and registry expose the installable context menu", async 
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/context-menu");
 });
+
+test("long rows wrap on a 320px screen and keep their shortcuts in view", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/break-ui?data=worst&only=context-menu");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.locator('[data-slot="context-menu-trigger"]').click({ button: "right" });
+  const menu = page.locator(content);
+  await expect(menu).toHaveCSS("opacity", "1");
+  await expect(menu).toHaveCSS("transform", "none");
+  expect(await menu.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  const box = (await menu.boundingBox())!;
+  for (const shortcut of await menu.locator('[data-slot="context-menu-shortcut"]').all()) {
+    const hint = (await shortcut.boundingBox())!;
+    expect(hint.x + hint.width).toBeLessThanOrEqual(box.x + box.width);
+    expect(hint.height).toBeLessThan(20);
+  }
+});
