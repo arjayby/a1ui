@@ -78,7 +78,8 @@ function ChipGroupPreview() {
       <ChipGroup
         aria-label="Topics"
         value={chipSteps[tick % chipSteps.length]}
-        className="flex-wrap justify-center"
+        // One row: with both chips checked a phone's card is too narrow, and the second one dropped below.
+        className="flex-nowrap! justify-center"
       >
         {topics.map((topic) => (
           <ChipGroupItem key={topic} value={topic}>
