@@ -650,3 +650,25 @@ test("ships a catalog entry, source, and agent guide", async ({ page, request })
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/lightbox");
 });
+
+test("a long caption wraps, keeps a small radius, and scrolls past 30% of the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/break-ui?data=worst&only=lightbox");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.locator('[data-slot="lightbox-thumbnail"]').first().click();
+  const caption = page.locator('[data-slot="lightbox-caption"]');
+  await expect(caption).toBeVisible();
+  // The third caption is one long file name, the fourth a paragraph.
+  await page.keyboard.press("End");
+  await expect(caption).toContainText("Photographed by");
+  await expect(caption).toHaveCSS("border-radius", "20px");
+  const box = (await caption.boundingBox())!;
+  expect(box.height).toBeLessThanOrEqual(568 * 0.3 + 1);
+  expect(await caption.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await page.keyboard.press("ArrowLeft");
+  await expect(caption).toContainText("IMG_2025");
+  expect(await caption.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+  const name = (await caption.boundingBox())!;
+  expect(name.x).toBeGreaterThanOrEqual(0);
+  expect(name.x + name.width).toBeLessThanOrEqual(320);
+});

@@ -340,7 +340,7 @@ interface LightboxViewerProps {
 const chromeButton =
   "border-border bg-background/70 text-foreground hover:bg-background focus-visible:ring-ring/50 pointer-events-auto absolute inline-flex size-11 cursor-pointer items-center justify-center rounded-full border shadow-sm backdrop-blur-xl backdrop-saturate-150 outline-none transition-transform duration-100 focus-visible:ring-3 active:scale-90 aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100 contrast-more:border-foreground contrast-more:bg-background [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
 const chromeLabel =
-  "border-border bg-background/70 text-foreground rounded-full border backdrop-blur-xl backdrop-saturate-150 contrast-more:border-foreground contrast-more:bg-background [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
+  "border-border bg-background/70 text-foreground border backdrop-blur-xl backdrop-saturate-150 contrast-more:border-foreground contrast-more:bg-background [@media(prefers-reduced-transparency:reduce)]:bg-background [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none";
 
 // Mounted fresh for every opening, so its motion values always start at the thumbnail.
 function LightboxViewer({
@@ -1159,7 +1159,7 @@ function LightboxViewer({
             <p
               data-slot="lightbox-counter"
               aria-hidden="true"
-              className={`${chromeLabel} absolute top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] flex h-11 items-center px-4 font-mono text-xs tabular-nums`}
+              className={`${chromeLabel} absolute top-[max(0.75rem,env(safe-area-inset-top))] left-[max(0.75rem,env(safe-area-inset-left))] flex h-11 items-center rounded-full px-4 font-mono text-xs tabular-nums`}
             >
               {index + 1} / {count}
             </p>
@@ -1167,8 +1167,12 @@ function LightboxViewer({
           {image?.caption != null && (
             <div className="absolute inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex justify-center px-4">
               <p
+                // Remounted per image, so a new caption starts from its top.
+                key={index}
                 data-slot="lightbox-caption"
-                className={`${chromeLabel} pointer-events-auto max-w-prose px-4 py-2 text-center text-sm leading-snug text-balance`}
+                // The radius is half of a one-line caption, so a short one stays a pill. A long one
+                // scrolls instead of covering the photo.
+                className={`${chromeLabel} pointer-events-auto max-h-[30dvh] max-w-prose overflow-y-auto overscroll-contain rounded-[1.25rem] px-4 py-2 text-center text-sm leading-snug text-balance [overflow-wrap:anywhere]`}
               >
                 {image.caption}
               </p>
