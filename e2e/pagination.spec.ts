@@ -146,3 +146,35 @@ test("catalog, registry, and agent docs include the pagination", async ({ page, 
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/pagination");
 });
+
+test("shows fewer numbers when they would push the edge controls off a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/break-ui?data=worst&only=pagination");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const nav = page.getByRole("navigation", { name: "Pagination" });
+  const numbers = nav.locator('[data-slot="pagination-link"]');
+  const next = nav.getByRole("button", { name: "Next page" });
+  const inside = async () => {
+    for (const name of ["Previous page", "Next page"]) {
+      const box = (await nav.getByRole("button", { name }).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(12);
+      expect(box.x + box.width).toBeLessThanOrEqual(308);
+    }
+  };
+  await expect(numbers).toHaveText(["1", "6423", "12846"]);
+  await inside();
+  await next.click();
+  await expect(numbers).toHaveText(["1", "6424", "12846"]);
+  await nav.getByRole("button", { name: "Page 12846" }).click();
+  await expect(nav.getByRole("button", { name: "Page 12846" })).toHaveAttribute("aria-current", "page");
+  await inside();
+
+  // The siblings come back with the room for them.
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.goto("/break-ui?data=worst&only=pagination&w=800");
+  await expect(numbers).toHaveText(["1", "6422", "6423", "6424", "12846"]);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect(numbers).toHaveText(["1", "6423", "12846"]);
+  await page.setViewportSize({ width: 900, height: 800 });
+  await expect(numbers).toHaveText(["1", "6422", "6423", "6424", "12846"]);
+});
