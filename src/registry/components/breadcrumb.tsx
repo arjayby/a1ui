@@ -88,7 +88,8 @@ const useCanMeasure = () =>
     () => false,
   );
 
-const listClass = "flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground";
+// As tall as the ellipsis button, so a trail that stops collapsing does not get shorter.
+const listClass = "flex min-h-6 flex-wrap items-center gap-1.5 text-sm text-muted-foreground";
 const itemClass = "inline-flex min-w-0 items-center gap-1.5";
 const linkClass =
   "truncate rounded-sm transition-colors outline-none hover:text-foreground active:opacity-60 focus-visible:ring-3 focus-visible:ring-ring/30";

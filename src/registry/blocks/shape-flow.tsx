@@ -170,6 +170,8 @@ export function ShapeFlow({
   const spacing = Number.isFinite(gap) ? Math.max(0, gap) : 4;
   const halfExtent = Math.min(positive(radius, 80), width / 3, areaHeight / 3);
   const elastic = !reducedMotion;
+  // The word break nearest the middle of the text, where the duck starts.
+  const middle = Math.max(0, text.indexOf(" ", text.length / 2));
   const travelX = Math.max(0, width - halfExtent * 2);
   const centerX = halfExtent + place(position.x * travelX, travelX, halfExtent, elastic);
   const font = `400 ${size}px ${fontFamily}`;
@@ -449,7 +451,25 @@ export function ShapeFlow({
         fontVariantLigatures: "normal",
       }}
     >
-      <p className={clsx("m-0", flow && "sr-only")}>{text}</p>
+      {/* Until the text is measured the paragraph wraps around an empty square where the duck will be. It
+          then already has the height of the finished layout, so nothing below it moves. */}
+      <p className={clsx("m-0!", flow && "sr-only")}>
+        {flow ? (
+          text
+        ) : (
+          <>
+            {text.slice(0, middle)}
+            <span
+              aria-hidden="true"
+              className="float-right aspect-square"
+              style={{
+                width: `min(${positive(radius, 80) * 2 + spacing * 2}px, ${(areaHeight * 2) / 3}px, 66%)`,
+              }}
+            />
+            {text.slice(middle)}
+          </>
+        )}
+      </p>
       {flow ? (
         <>
           <div aria-hidden="true">
