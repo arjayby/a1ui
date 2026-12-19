@@ -57,7 +57,7 @@ export function TabsDemo() {
           duration={duration}
           className="w-full max-w-md px-4"
         >
-          <TabsList aria-label="Dashboard" className="max-w-full overflow-x-auto">
+          <TabsList aria-label="Dashboard">
             {panels.map((panel) => (
               <TabsTrigger key={panel.value} value={panel.value}>
                 {panel.label}
