@@ -152,7 +152,8 @@ export function BreadcrumbDemo() {
             value={hovered ?? ""}
             indicator="muted"
             onPointerLeave={() => setHovered(null)}
-            className="border-border flex flex-col rounded-lg border p-1"
+            // Room for the four rows of the fullest folder, so moving between folders never moves the trail.
+            className="border-border flex min-h-34.5 flex-col rounded-lg border p-1"
           >
             <MenuItem
               value="up"

@@ -135,6 +135,77 @@ test("the status bar colour follows the theme switch, reloads and navigation", a
   await expect(themeColor).toHaveAttribute("content", "#0a0a0a");
 });
 
+for (const width of [390, 1440]) {
+  test(`at ${width}px the first screen keeps its layout when the web fonts arrive`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    // Where things sit on a page with two badges above a description that nearly fills its line.
+    const layout = async () => {
+      await page.goto("/components/popover");
+      await page.evaluate(() => document.fonts.ready);
+      const boxes = await Promise.all(
+        [
+          page.locator(".docs-article > header p"),
+          page.locator(".docs-page-meta > :last-child"),
+          page.getByRole("button", { name: "Copy prompt for agent" }),
+          page.locator("#demo"),
+        ].map((locator) => locator.boundingBox()),
+      );
+      return boxes.map((box) => box!);
+    };
+
+    const loaded = await layout();
+    await page.route("**/*.woff2", (route) => route.abort());
+    const waiting = await layout();
+    // The placeholders are made from fonts that come with macOS and Windows.
+    const placeholders = await page.evaluate(() =>
+      [...document.fonts]
+        .filter(({ family }) => family.includes("Placeholder"))
+        .every(({ status }) => status === "loaded"),
+    );
+    test.skip(!placeholders, "Arial or a monospace font is not installed");
+
+    for (const [index, box] of waiting.entries()) {
+      expect(Math.abs(box.y - loaded[index].y)).toBeLessThanOrEqual(1);
+      expect(Math.abs(box.x - loaded[index].x)).toBeLessThanOrEqual(1);
+    }
+    // The description's column is as wide either way, so it wraps in the same places.
+    expect(waiting[0].width).toBeCloseTo(loaded[0].width, 0);
+  });
+}
+
+test("switching tabs never moves what is below them", async ({ page }) => {
+  await page.goto("/blocks/section-rail");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  // Both panels are in the page for a moment, so look at every frame and not only the last one.
+  await page.evaluate(() => {
+    const heading = document.querySelector("#dependencies")!;
+    const tops = new Set<number>();
+    Object.assign(window, { tops });
+    const sample = () => {
+      tops.add(Math.round(heading.getBoundingClientRect().top + scrollY));
+      requestAnimationFrame(sample);
+    };
+    sample();
+  });
+  for (const name of ["npm", "bun", "yarn", "pnpm"]) {
+    await page.getByRole("tab", { name, exact: true }).click();
+    await expect(page.getByRole("tabpanel").first()).toBeVisible();
+    await page.waitForTimeout(150);
+  }
+  expect(await page.evaluate(() => (window as unknown as { tops: Set<number> }).tops.size)).toBe(1);
+});
+
+test("the Breadcrumb demo's trail stays put while folders change", async ({ page }) => {
+  await page.goto("/components/breadcrumb");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const trail = page.locator(".component-demo-stage nav");
+  const top = (await trail.boundingBox())!.y;
+  for (let level = 0; level < 5; level++) {
+    await page.getByRole("button", { name: "Up one level" }).click();
+    expect((await trail.boundingBox())!.y).toBe(top);
+  }
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

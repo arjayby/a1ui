@@ -605,6 +605,11 @@
   .ui-tabs-content {
     padding-top: var(--space-6);
   }
+  /* Base UI keeps the panel being left mounted for a frame or two in case it animates out. These do not,
+     so both panels stacked up and everything below the tabs jumped down and back on every switch. */
+  .ui-tabs-content[data-ending-style] {
+    display: none;
+  }
   .ui-alert {
     display: grid;
     gap: 2px;

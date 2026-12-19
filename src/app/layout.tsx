@@ -7,9 +7,20 @@ import { author, sharedOpenGraph, siteDescription, siteName, siteUrl } from "@/l
 import "./globals.css";
 
 // Inter sets everything a person wrote, Geist Mono everything a machine wrote. stipple-tokens.css
-// reads both variables into --font-sans and --font-mono.
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+// reads both variables into --font-sans and --font-mono. globals.css defines the two placeholders, which
+// hold each font's layout until its file arrives, in place of the ones next/font generates.
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  adjustFontFallback: false,
+  fallback: ["Inter Placeholder"],
+});
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
+  adjustFontFallback: false,
+  fallback: ["Geist Mono Placeholder"],
+});
 
 // Pages set their own title, description, canonical path, and Open Graph URL through
 // pageMetadata in lib/seo.tsx. Open Graph and Twitter cards take each page's title and
