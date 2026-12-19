@@ -120,3 +120,21 @@ test("catalog, registry, and agent docs include the accordion", async ({ page, r
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/accordion");
 });
+
+test("an unbreakable word wraps and leaves the chevron in its container", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/break-ui?data=worst&only=accordion");
+  const accordion = page.locator('[data-slot="accordion"]');
+  const { right, icons, inner } = await accordion.evaluate((element) => ({
+    right: element.getBoundingClientRect().right,
+    icons: [...element.querySelectorAll('[data-slot="accordion-icon"]')].map(
+      (icon) => icon.getBoundingClientRect().right,
+    ),
+    inner: [...element.querySelectorAll('[data-slot="accordion-content-inner"]')].map(
+      (content) => content.scrollWidth - content.clientWidth,
+    ),
+  }));
+  expect(icons).toHaveLength(4);
+  for (const icon of icons) expect(icon).toBeLessThanOrEqual(right);
+  for (const overflow of inner) expect(overflow).toBe(0);
+});
