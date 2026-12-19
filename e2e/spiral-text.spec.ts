@@ -518,3 +518,27 @@ test("reduced motion answers a press with a fade and keeps the spiral still", as
   await page.waitForTimeout(600);
   await expect(spiral).not.toHaveAttribute("data-moved", "true");
 });
+
+test("emoji are drawn in their own colours in both themes", async ({ page }) => {
+  await page.goto("/break-ui?data=worst&only=spiral-text");
+  for (const dark of [false, true]) {
+    await page.evaluate((dark) => document.documentElement.classList.toggle("dark", dark), dark);
+    const canvases = page.locator("[data-spiral-coil] canvas[data-ready=true]");
+    await expect(canvases.first()).toBeVisible();
+    // The text is a neutral ink, so any clearly coloured pixel comes from the emoji.
+    await expect
+      .poll(() =>
+        canvases.evaluateAll((elements) =>
+          (elements as HTMLCanvasElement[]).some((element) => {
+            const { data } = element.getContext("2d")!.getImageData(0, 0, element.width, element.height);
+            for (let i = 0; i < data.length; i += 4) {
+              const channels = [data[i], data[i + 1], data[i + 2]];
+              if (data[i + 3] === 255 && Math.max(...channels) - Math.min(...channels) > 60) return true;
+            }
+            return false;
+          }),
+        ),
+      )
+      .toBe(true);
+  }
+});

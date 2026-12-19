@@ -132,6 +132,19 @@ describe("SpiralText", () => {
     }
   });
 
+  it("keeps emoji and accented letters in one piece", () => {
+    const emoji = ["👩🏽‍💻", "👨‍👩‍👧‍👦", "🇵🇱", "1️⃣", "⚡"];
+    render(<SpiralText text={`A${emoji.join("")}e\u0301`} rotating={false} />);
+    for (const coil of coils(screen.getByRole("img"))) {
+      const [letters, ...others] = coil.querySelectorAll("text");
+      // Every letter has a place of its own, and none of them is a piece of something longer.
+      expect(letters.textContent).toMatch(/^[A ]*$/);
+      expect(letters.getAttribute("x")!.split(" ")).toHaveLength(letters.textContent!.length);
+      expect(others.length).toBeGreaterThan(0);
+      for (const other of others) expect([...emoji, "e\u0301"]).toContain(other.textContent);
+    }
+  });
+
   it("keeps a completed hold gathered until release, then ripples back to rest", async () => {
     render(<SpiralText text="HOLD · " />);
     const graphic = screen.getByRole("img");

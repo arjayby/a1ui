@@ -395,41 +395,66 @@ const TAU = Math.PI * 2;
 const FONT_SIZE = 14;
 const LETTER_SPACING = 0.8;
 const GLYPH_ADVANCE = FONT_SIZE * 0.6 + LETTER_SPACING;
+// Characters drawn as a colour picture, including a plain symbol that asks for one with U+FE0F.
+const EMOJI = /\p{Emoji_Presentation}|\p{Emoji_Modifier}|\ufe0f/u;
+
+// One entry per character as a reader counts them, so an emoji built from several code points, or a
+// letter with a separate accent, stays in one piece.
+function splitCharacters(text: string) {
+  if (typeof Intl.Segmenter === "undefined") return Array.from(text);
+  return Array.from(new Intl.Segmenter().segment(text), ({ segment }) => segment);
+}
+
+type Glyph = { text: string; emoji: boolean; x: string; y: string; rotation: string };
 
 function createGlyphLayout(text: string, density: number) {
   const safeDensity = Math.min(1.6, Math.max(0.65, density));
   const turns = 13.5 * safeDensity;
-  const phrase = Array.from(`${text.trim()} `);
+  const phrase = splitCharacters(`${text.trim()} `).map((character) => ({
+    text: character,
+    emoji: EMOJI.test(character),
+  }));
   let characterIndex = 0;
 
   return Array.from({ length: Math.ceil(turns) }, (_, index) => {
     const progress = Math.min(1, (index + 0.5) / turns);
     const radius = 5 + progress * (OUTER_RADIUS - 5);
     const glyphCount = Math.max(1, Math.floor((TAU * radius) / GLYPH_ADVANCE));
-    const characters: string[] = [];
-    const x: string[] = [];
-    const y: string[] = [];
-    const rotations: string[] = [];
+    const glyphs: Glyph[] = [];
 
     // Every glyph in a layer shares a radius, so scaling the layer preserves a circle.
     // Divide the full circumference evenly to avoid a gap or overlap at the seam.
     for (let glyphIndex = 0; glyphIndex < glyphCount; glyphIndex += 1) {
-      const angle = (glyphIndex / glyphCount) * TAU - Math.PI / 2;
-      characters.push(phrase[characterIndex % phrase.length]);
+      const character = phrase[characterIndex % phrase.length];
+      // An emoji is about two letters wide. With one place left in the ring, it opens the next ring.
+      if (character.emoji && glyphIndex === glyphCount - 1) break;
       characterIndex += 1;
-      x.push((CENTER + Math.cos(angle) * radius).toFixed(2));
-      y.push((CENTER + Math.sin(angle) * radius).toFixed(2));
-      rotations.push(((angle * 180) / Math.PI + 90).toFixed(2));
+      // It is turned to face out from between its two places, and starts half a place before that.
+      const slot = character.emoji ? glyphIndex + 0.5 : glyphIndex;
+      const back = character.emoji ? GLYPH_ADVANCE / 2 : 0;
+      const angle = (slot / glyphCount) * TAU - Math.PI / 2;
+      glyphs.push({
+        ...character,
+        x: (CENTER + Math.cos(angle) * radius + Math.sin(angle) * back).toFixed(2),
+        y: (CENTER + Math.sin(angle) * radius - Math.cos(angle) * back).toFixed(2),
+        rotation: ((angle * 180) / Math.PI + 90).toFixed(2),
+      });
+      if (character.emoji) glyphIndex += 1;
     }
+    // SVG counts places in its position lists by UTF-16 unit, so only single units can share one.
+    const isLetter = (glyph: Glyph) => glyph.text.length === 1 && !glyph.emoji;
+    const letters = glyphs.filter(isLetter);
 
     return {
       progress,
       radius,
       diameter: 2 * (radius + FONT_SIZE),
-      characters: characters.join(""),
-      x: x.join(" "),
-      y: y.join(" "),
-      rotations: rotations.join(" "),
+      glyphs,
+      characters: letters.map((glyph) => glyph.text).join(""),
+      x: letters.map((glyph) => glyph.x).join(" "),
+      y: letters.map((glyph) => glyph.y).join(" "),
+      rotations: letters.map((glyph) => glyph.rotation).join(" "),
+      others: glyphs.filter((glyph) => !isLetter(glyph)),
     };
   });
 }
@@ -527,6 +552,22 @@ export function SpiralText({
         const mask = masks[index];
         const glyphs = mask.getContext("2d");
         if (!canvas || !context || !glyphs) return;
+        const draw = (target: CanvasRenderingContext2D, glyph: Glyph) => {
+          const scale = target.canvas.width / coil.diameter;
+          const origin = CENTER - coil.diameter / 2;
+          const angle = (Number(glyph.rotation) * Math.PI) / 180;
+          const cos = Math.cos(angle) * scale;
+          const sin = Math.sin(angle) * scale;
+          target.setTransform(
+            cos,
+            sin,
+            -sin,
+            cos,
+            (Number(glyph.x) - origin) * scale,
+            (Number(glyph.y) - origin) * scale,
+          );
+          target.fillText(glyph.text, 0, 0);
+        };
         // Cache glyphs once at display resolution with some headroom for the swell.
         // Transforming these bitmaps avoids re-rasterizing SVG text on every re-grab.
         if (geometryChanged) {
@@ -534,25 +575,7 @@ export function SpiralText({
           const size = Math.ceil((coil.diameter / VIEWBOX_SIZE) * width * pixelRatio * maxScale);
           canvas.width = canvas.height = mask.width = mask.height = size;
           glyphs.font = font;
-          const scale = size / coil.diameter;
-          const origin = CENTER - coil.diameter / 2;
-          const x = coil.x.split(" ").map(Number);
-          const y = coil.y.split(" ").map(Number);
-          const angles = coil.rotations.split(" ").map(Number);
-          Array.from(coil.characters).forEach((character, glyph) => {
-            const angle = (angles[glyph] * Math.PI) / 180;
-            const cos = Math.cos(angle) * scale;
-            const sin = Math.sin(angle) * scale;
-            glyphs.setTransform(
-              cos,
-              sin,
-              -sin,
-              cos,
-              (x[glyph] - origin) * scale,
-              (y[glyph] - origin) * scale,
-            );
-            glyphs.fillText(character, 0, 0);
-          });
+          for (const glyph of coil.glyphs) if (!glyph.emoji) draw(glyphs, glyph);
         }
         // Recolor the cached glyph mask in two draws instead of rasterizing every letter.
         // Start from the mask so translucent colors do not lose opacity on repeated changes.
@@ -562,6 +585,13 @@ export function SpiralText({
         context.fillStyle = fill;
         context.fillRect(0, 0, canvas.width, canvas.height);
         context.globalCompositeOperation = "source-over";
+        // Emoji bring their own colours, so they go on top of the recolored text.
+        const emoji = coil.glyphs.filter((glyph) => glyph.emoji);
+        if (emoji.length > 0) {
+          context.font = font;
+          for (const glyph of emoji) draw(context, glyph);
+          context.resetTransform();
+        }
         canvas.dataset.ready = "true";
         canvas.style.visibility = "visible";
         const svg = layers[index]?.querySelector("svg");
@@ -696,6 +726,16 @@ export function SpiralText({
               >
                 {coil.characters}
               </text>
+              {coil.others.map((glyph, position) => (
+                <text
+                  key={position}
+                  transform={`translate(${glyph.x} ${glyph.y}) rotate(${glyph.rotation})`}
+                  fill="currentColor"
+                  fontSize={FONT_SIZE}
+                >
+                  {glyph.text}
+                </text>
+              ))}
             </svg>
           </motion.div>
         ))}

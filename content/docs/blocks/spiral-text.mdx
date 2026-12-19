@@ -60,6 +60,7 @@ export function Poster() {
 - **Interrupting.** Every ring moves on a spring, so nothing has to finish first. A press during a ripple catches each ring at the size and speed it has and gathers it from there. A quick tap lets the rings spend their inward speed before the wave arrives. New `text`, `density` or `tightenStrength` during a gesture carries on from where the rings are.
 - **Rotation.** `rotating` and `rotationSpeed` change how fast the figure turns, not where it is. Pausing coasts to a stop at the current angle, resuming picks up from that angle, and a new speed blends in over about half a second. The rotation also holds while the figure is pressed, and stops while it is offscreen or its tab is hidden.
 - **Motion.** [Motion](https://motion.dev) drives every animation, and only `transform` and `opacity` change, so the glyphs are not laid out or drawn again while the figure moves.
+- **Characters.** Each character is placed on its own. An emoji keeps its own colours and takes the room of two letters, including one built from several, such as a family or a flag. Scripts whose letters join, such as Arabic, are not supported: the letters come apart and read in the wrong direction.
 
 ## Accessibility
 
