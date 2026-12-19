@@ -699,6 +699,12 @@
   .ui-icon-button {
     width: 44px;
   }
+
+  /* iOS zooms the page into a focused field set smaller than 16px and stays zoomed. Unlayered, so
+     it also beats a text-* utility on the field. Buttons that borrow .ui-input keep their size. */
+  .ui-input:is(input, textarea, select) {
+    font-size: 16px;
+  }
 }
 
 @keyframes ui-spin {
