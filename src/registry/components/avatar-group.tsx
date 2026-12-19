@@ -17,7 +17,9 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type FocusEvent,
@@ -33,6 +35,14 @@ const SIZES = {
   md: { box: "size-10 text-sm", px: 40, overlap: 12, gap: 4, lift: 4 },
   lg: { box: "size-12 text-base", px: 48, overlap: 16, gap: 6, lift: 5 },
 } satisfies Record<AvatarSize, { box: string; px: number; overlap: number; gap: number; lift: number }>;
+
+// The tray is for a glance at who else is there, so it stops at this many faces and counts the rest.
+const TRAY_MAX = 20;
+// Faces on one line of the tray, where the screen has room for them.
+const TRAY_COLUMNS = 10;
+const TRAY_MIN_COLUMNS = 5;
+// Space kept between the tray and the sides of the screen, in pixels.
+const TRAY_MARGIN = 8;
 
 interface GroupContextValue {
   size: AvatarSize;
@@ -199,6 +209,8 @@ export function AvatarGroup({
   const limit = typeof max === "number" && Number.isFinite(max) ? Math.max(1, Math.floor(max)) : items.length;
   const visible = items.slice(0, limit);
   const hidden = items.slice(limit);
+  const fanned = hidden.slice(0, TRAY_MAX);
+  const unseen = hidden.length - fanned.length;
 
   const [openState, setOpenState] = useState(defaultOpen);
   const open = hidden.length > 0 && (openProp ?? openState);
@@ -216,8 +228,62 @@ export function AvatarGroup({
 
   const rootRef = useRef<HTMLDivElement>(null);
   const chipRef = useRef<HTMLButtonElement>(null);
-  const [origin, setOrigin] = useState(0);
+  // Where the chip is, how many faces fit on a line, and how far the tray moves left to stay on screen.
+  const [tray, setTray] = useState({ origin: 0, columns: TRAY_COLUMNS, shift: 0, rtl: false });
   const trayId = useId();
+  const step = metrics.px + metrics.gap;
+  const widthOf = (columns: number) => Math.min(columns, fanned.length) * step - metrics.gap;
+
+  function measureTray() {
+    const root = rootRef.current;
+    const chip = chipRef.current;
+    if (!root || !chip) return;
+    const { left } = root.getBoundingClientRect();
+    const screen = document.documentElement.clientWidth;
+    const columnsIn = (room: number) =>
+      Math.max(1, Math.min(TRAY_COLUMNS, Math.floor((room + metrics.gap) / step)));
+    // The tray starts under the first avatar. Only where that leaves room for very few, as at the
+    // far side of the screen, does it move over and take the whole width.
+    let columns = columnsIn(screen - TRAY_MARGIN - left);
+    let shift = 0;
+    if (columns < Math.min(TRAY_MIN_COLUMNS, fanned.length)) {
+      columns = columnsIn(screen - 2 * TRAY_MARGIN);
+      shift = Math.max(TRAY_MARGIN, screen - TRAY_MARGIN - widthOf(columns)) - left;
+    }
+    const next = {
+      origin: chip.getBoundingClientRect().left - left,
+      columns,
+      shift,
+      rtl: getComputedStyle(root).direction === "rtl",
+    };
+    setTray((prev) =>
+      prev.origin === next.origin &&
+      prev.columns === next.columns &&
+      prev.shift === next.shift &&
+      prev.rtl === next.rtl
+        ? prev
+        : next,
+    );
+  }
+
+  // A tray opened by the caller, or one on a screen that is turned, is measured here.
+  const onMeasure = useEffectEvent(measureTray);
+  useLayoutEffect(() => {
+    if (!open) return;
+    onMeasure();
+    const measure = () => onMeasure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [open, size, fanned.length]);
+
+  /** Where an avatar in the tray sits, from the left edge of the group and the top of the tray. */
+  function placeOf(index: number) {
+    const column = index % tray.columns;
+    return {
+      x: tray.shift + (tray.rtl ? widthOf(tray.columns) - metrics.px - column * step : column * step),
+      y: Math.floor(index / tray.columns) * step,
+    };
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -244,7 +310,9 @@ export function AvatarGroup({
   // does not shift under the pointer and nothing around it reflows.
   const layout = (index: number) => (index === 0 ? 0 : -metrics.overlap);
   const offset = (index: number) => (expanded ? index * (metrics.overlap + metrics.gap) : 0);
-  const step = metrics.px + metrics.gap;
+  // A short line fans out one by one. A longer one starts its avatars closer together, so the last
+  // is not kept waiting.
+  const stagger = Math.min(0.05, seconds * 0.15, (seconds * 1.5) / Math.max(fanned.length, 1));
 
   return (
     <GroupContext.Provider value={{ size, seconds }}>
@@ -292,9 +360,7 @@ export function AvatarGroup({
               aria-controls={open ? trayId : undefined}
               className={`${metrics.box} bg-muted text-muted-foreground ring-background hover:text-foreground focus-visible:ring-ring/30 relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full leading-none font-medium tabular-nums ring-2 transition-[color,scale] duration-100 ease-out outline-none focus-visible:ring-3 motion-safe:active:scale-[0.94]`}
               onClick={() => {
-                const chip = chipRef.current?.getBoundingClientRect();
-                const root = rootRef.current?.getBoundingClientRect();
-                setOrigin(chip && root ? chip.left - root.left : 0);
+                measureTray();
                 setOpen(!open);
               }}
             >
@@ -310,15 +376,15 @@ export function AvatarGroup({
               role="group"
               aria-label={`${hidden.length} more`}
               data-slot="avatar-group-tray"
-              className="absolute top-full left-0 z-20 mt-2 flex"
-              style={{ gap: metrics.gap }}
+              className="absolute top-full z-20 mt-2 flex flex-wrap"
+              style={{ gap: metrics.gap, left: tray.shift, width: widthOf(tray.columns) }}
               // Variants carry the exit down to each avatar, and the tray unmounts after they fold back.
               initial="folded"
               animate="fanned"
               exit="folded"
               variants={{ folded: { transition: { when: "afterChildren" } }, fanned: {} }}
             >
-              {hidden.map((child, index) => (
+              {fanned.map((child, index) => (
                 <motion.span
                   key={child.key ?? index}
                   data-slot="avatar-group-item"
@@ -326,8 +392,8 @@ export function AvatarGroup({
                   custom={index}
                   variants={{
                     folded: (index: number) => ({
-                      x: origin - index * step,
-                      y: -metrics.px / 2,
+                      x: tray.origin - placeOf(index).x,
+                      y: -metrics.px / 2 - placeOf(index).y,
                       scale: 0.4,
                       opacity: 0,
                       rotate: -30,
@@ -343,7 +409,7 @@ export function AvatarGroup({
                       rotate: 0,
                       transition: {
                         ...springFor(seconds),
-                        delay: seconds && !current.opacity ? index * Math.min(0.05, seconds * 0.15) : 0,
+                        delay: seconds && !current.opacity ? index * stagger : 0,
                       },
                     }),
                   }}
@@ -351,6 +417,26 @@ export function AvatarGroup({
                   <LabelBelowContext.Provider value>{child}</LabelBelowContext.Provider>
                 </motion.span>
               ))}
+              {unseen > 0 && (
+                <motion.span
+                  data-slot="avatar-group-rest"
+                  className="flex w-full"
+                  variants={{
+                    folded: { opacity: 0, transition: springFor(seconds * 0.6) },
+                    fanned: (_: number, current: { opacity?: number }) => ({
+                      opacity: 1,
+                      transition: {
+                        ...springFor(seconds),
+                        delay: seconds && !current.opacity ? fanned.length * stagger : 0,
+                      },
+                    }),
+                  }}
+                >
+                  <span className="bg-background text-muted-foreground rounded-md px-2 py-1 text-xs whitespace-nowrap tabular-nums">
+                    and {unseen.toLocaleString("en-US")} more
+                  </span>
+                </motion.span>
+              )}
             </motion.div>
           )}
         </AnimatePresence>

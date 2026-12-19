@@ -213,3 +213,32 @@ test("catalog, registry, and agent docs include the avatar group", async ({ page
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/avatar-group");
 });
+
+for (const dir of ["ltr", "rtl"]) {
+  test(`a long list wraps on screen and stops at 20 people, in ${dir}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/break-ui?data=huge&only=avatar-group&dir=${dir}`);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    // The other group on this page has no max and is wider than the screen.
+    await page.addStyleTag({ content: '[aria-label="Team, no max"] { display: none !important }' });
+    const group = page.getByRole("group", { name: "Team", exact: true });
+    await group.locator('[data-slot="avatar-group-more"]').click();
+    const tray = group.locator('[data-slot="avatar-group-tray"]');
+    const rest = tray.locator('[data-slot="avatar-group-rest"]');
+    await expect(rest).toHaveCSS("opacity", "1");
+    await expect(rest).toHaveText("and 1,260 more");
+    const faces = await tray.getByRole("img").evaluateAll((elements) =>
+      elements.map((element) => {
+        const { left, right, top } = element.getBoundingClientRect();
+        return { left, right, top: Math.round(top) };
+      }),
+    );
+    expect(faces).toHaveLength(20);
+    for (const { left, right } of faces) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(320);
+    }
+    expect(new Set(faces.map(({ top }) => top)).size).toBeGreaterThan(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+}
