@@ -134,7 +134,7 @@ export function AccordionTrigger({ className, children }: AccordionTriggerProps)
     <AccordionPrimitive.Header data-slot="accordion-header" className="flex">
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
-        className={`group/accordion-trigger focus-visible:ring-ring/30 flex flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-sm font-medium transition-colors outline-none select-none hover:underline focus-visible:ring-3 not-data-disabled:active:opacity-70 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:no-underline ${className ?? ""}`}
+        className={`group/accordion-trigger focus-visible:ring-ring/30 flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-4 rounded-md py-4 text-left text-sm font-medium [overflow-wrap:anywhere] transition-colors outline-none select-none hover:underline focus-visible:ring-3 not-data-disabled:active:opacity-70 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:hover:no-underline ${className ?? ""}`}
       >
         {children}
         <span
@@ -232,7 +232,7 @@ function AccordionContentInner({ className, children }: AccordionContentProps) {
     <div
       ref={inner}
       data-slot="accordion-content-inner"
-      className={`text-muted-foreground pb-4 ${className ?? ""}`}
+      className={`text-muted-foreground pb-4 [overflow-wrap:anywhere] ${className ?? ""}`}
     >
       {children}
     </div>

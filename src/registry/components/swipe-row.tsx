@@ -13,6 +13,7 @@ import {
   use,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -22,7 +23,10 @@ import {
   type ReactNode,
 } from "react";
 
-/** Width of one action in pixels. A side opens by this much for each of its actions. */
+/**
+ * The least width of one action in pixels, which its class must match, and the width used until the
+ * labels are measured. A side opens by the width of its actions.
+ */
 const ACTION_WIDTH = 72;
 /** Travel before the gesture picks an axis, so a vertical scroll never drags the row. */
 const AXIS_LOCK = 10;
@@ -31,6 +35,8 @@ const FULL_SWIPE = 0.6;
 /** and is at least this far past the actions. Leaving takes a little less, so it does not flicker. */
 const FULL_SWIPE_MARGIN = 48;
 const FULL_SWIPE_SLACK = 12;
+/** Wide actions may not put it further away than this share of the row, where no swipe would end. */
+const FULL_SWIPE_REACH = 0.92;
 /** Scroll-like deceleration used to project where a released row would coast to. */
 const DECELERATION = 0.998;
 /** Below this speed (px/s) a release counts as resting and position decides alone. */
@@ -69,6 +75,13 @@ function unband(offset: number, dimension: number) {
 function project(velocity: number) {
   return ((velocity / 1000) * DECELERATION) / (1 - DECELERATION);
 }
+
+/** How far a side with `size` pixels of actions has to be pulled before a release commits. */
+function fullSwipeAt(size: number, width: number) {
+  return Math.max(Math.min(size + FULL_SWIPE_MARGIN, width * FULL_SWIPE_REACH), size, width * FULL_SWIPE);
+}
+
+const sum = (widths: readonly number[]) => widths.reduce((total, width) => total + width, 0);
 
 // Motion's useReducedMotion reads the media query on the first client render, which the server
 // cannot know. Applying it only after hydration keeps the client's first render identical to the
@@ -164,7 +177,13 @@ export function SwipeRow({
   // Past the full-swipe threshold: the primary action fills and a release commits it.
   const [armed, setArmed] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const sizes = { leading: leading.length * ACTION_WIDTH, trailing: trailing.length * ACTION_WIDTH };
+  // Measured widths of each side's actions, primary first, or null while they are all at the minimum.
+  const [measured, setMeasured] = useState<Record<SwipeRowSide, number[]> | null>(null);
+  const widths = {
+    leading: leading.map((_, index) => measured?.leading[index] ?? ACTION_WIDTH),
+    trailing: trailing.map((_, index) => measured?.trailing[index] ?? ACTION_WIDTH),
+  };
+  const sizes = { leading: sum(widths.leading), trailing: sum(widths.trailing) };
   const initial = open === "leading" ? sizes.leading : open === "trailing" ? -sizes.trailing : 0;
   // Everything on screen derives from this one offset: positive reveals the leading actions.
   const x = useMotionValue(initial);
@@ -178,6 +197,35 @@ export function SwipeRow({
   const closing = useRef(false);
   const suppressClick = useRef(false);
   const stopGesture = useRef<(() => void) | null>(null);
+
+  // Labels decide how wide the actions are, so they are measured on load and whenever one changes
+  // size, such as with a new label, a late font or larger text.
+  const measure = useEffectEvent((first: boolean) => {
+    const read = (side: SwipeRowSide) =>
+      [
+        ...(rootRef.current?.querySelectorAll(`[data-side="${side}"] > [data-slot="swipe-row-action"]`) ??
+          []),
+      ].map((button) => parseFloat(getComputedStyle(button).width) || ACTION_WIDTH);
+    // The trailing actions are drawn with the primary one last.
+    const next = { leading: read("leading"), trailing: read("trailing").reverse() };
+    const same = (["leading", "trailing"] as const).every((side) =>
+      next[side].every((width, index) => Math.abs(width - (widths[side][index] ?? 0)) < 0.05),
+    );
+    if (same) return;
+    setMeasured(next);
+    if (!first || !open) return;
+    // A row that starts open is put at its real width before it is first painted.
+    targetRef.current = open === "leading" ? sum(next.leading) : -sum(next.trailing);
+    x.jump(targetRef.current);
+  });
+  useLayoutEffect(() => {
+    measure(true);
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measure(false));
+    for (const button of root.querySelectorAll('[data-slot="swipe-row-action"]')) observer.observe(button);
+    return () => observer.disconnect();
+  }, [leading.length, trailing.length]);
 
   function restOf(side: SwipeRowSide | null, left: boolean) {
     if (!side) return 0;
@@ -329,7 +377,7 @@ export function SwipeRow({
       const side = raw > 0 ? "leading" : "trailing";
       const size = sizes[side];
       const reach = Math.abs(raw);
-      const threshold = Math.max(size + FULL_SWIPE_MARGIN, width * FULL_SWIPE);
+      const threshold = fullSwipeAt(size, width);
       arm(fullSwipe && size > 0 && reach >= threshold - (armedRef.current ? FULL_SWIPE_SLACK : 0));
       // 1:1 up to the width of the actions, then progressively less.
       x.set(Math.sign(raw) * (reach > size ? size + rubberBand(reach - size, width) : reach));
@@ -363,7 +411,7 @@ export function SwipeRow({
       // Momentum decides where the row lands; the direction of travel decides whether to commit.
       const reach = sign * (raw + project(velocity));
       const heading = Math.abs(velocity) < REST_SPEED ? 0 : sign * Math.sign(velocity);
-      const threshold = Math.max(size + FULL_SWIPE_MARGIN, width * FULL_SWIPE);
+      const threshold = fullSwipeAt(size, width);
       // A flick may carry the last stretch over the threshold, but only from past the actions.
       const carried = sign * raw >= size && reach >= threshold;
       const lifted = releaseEvent.type === "pointerup";
@@ -441,6 +489,7 @@ export function SwipeRow({
           key={side}
           side={side}
           actions={actions}
+          widths={widths[side]}
           x={x}
           fill={fill}
           reducedMotion={reducedMotion}
@@ -494,6 +543,7 @@ export function SwipeRow({
 function SwipeRowActions({
   side,
   actions,
+  widths,
   x,
   fill,
   reducedMotion,
@@ -505,6 +555,8 @@ function SwipeRowActions({
 }: {
   side: SwipeRowSide;
   actions: readonly SwipeRowAction[];
+  /** Width of each action in pixels, primary first. */
+  widths: readonly number[];
   x: MotionValue<number>;
   fill: MotionValue<number>;
   reducedMotion: boolean;
@@ -515,7 +567,7 @@ function SwipeRowActions({
   onPress: (action: SwipeRowAction, side: SwipeRowSide, primary: boolean, event: ReactMouseEvent) => void;
 }) {
   const sign = side === "leading" ? 1 : -1;
-  const size = actions.length * ACTION_WIDTH;
+  const size = sum(widths);
   const reveal = useTransform(x, (value) => Math.min(Math.max((sign * value) / size, 0), 1));
   // Buttons sit in reading order, so the primary action is always at the outer edge.
   const ordered = actions.map((action, index) => ({ action, index }));
@@ -525,7 +577,8 @@ function SwipeRowActions({
     <motion.div
       data-slot="swipe-row-actions"
       data-side={side}
-      className={`absolute inset-y-0 z-2 flex ${side === "leading" ? "left-0" : "right-0"}`}
+      // Some of the row always stays in view beside the actions: long labels wrap to make room.
+      className={`absolute inset-y-0 z-2 flex max-w-[calc(100%-3rem)] ${side === "leading" ? "left-0" : "right-0 justify-end"}`}
       // With reduced motion the actions fade in over the edge of the row, tracking the drag.
       style={{ opacity: reducedMotion ? reveal : 1, pointerEvents: interactive ? "auto" : "none" }}
       onFocus={() => onFocus(side)}
@@ -542,7 +595,10 @@ function SwipeRowActions({
           action={action}
           side={side}
           depth={actions.length - 1 - index}
-          count={actions.length}
+          primary={index === 0}
+          size={size}
+          before={sum(widths.slice(index + 1))}
+          spare={widths.every(Number.isInteger) ? 0 : 1}
           x={x}
           fill={fill}
           reducedMotion={reducedMotion}
@@ -558,7 +614,10 @@ function SwipeRowActionButton({
   action,
   side,
   depth,
-  count,
+  primary,
+  size,
+  before,
+  spare,
   x,
   fill,
   reducedMotion,
@@ -569,7 +628,12 @@ function SwipeRowActionButton({
   side: SwipeRowSide;
   /** 0 is the button next to the content; the primary action is the deepest. */
   depth: number;
-  count: number;
+  primary: boolean;
+  /** Width of all the actions on this side, and of those between this one and the content. */
+  size: number;
+  before: number;
+  /** Extra pixels of overlap that hide rounding, for widths that are not whole pixels. */
+  spare: number;
   x: MotionValue<number>;
   fill: MotionValue<number>;
   reducedMotion: boolean;
@@ -577,15 +641,16 @@ function SwipeRowActionButton({
   onClick: (event: ReactMouseEvent) => void;
 }) {
   const sign = side === "leading" ? 1 : -1;
-  const primary = depth === count - 1;
-  // The buttons share the revealed width evenly, each sliding out from under the next, and keep
-  // spreading when the row is pulled past them. A full swipe pulls the primary action up to the
-  // content so it covers the rest.
+  // The buttons share the revealed width in proportion to their own, each sliding out from under
+  // the next, and keep spreading when the row is pulled past them. A full swipe pulls the primary
+  // action up to the content so it covers the rest.
   const slide = useTransform(() => {
     const revealed = Math.max(sign * x.get(), 0);
-    const hidden = count * ACTION_WIDTH - revealed;
-    const share = depth / count;
-    return -sign * (hidden * (1 - share) - (primary ? fill.get() * share * revealed : 0));
+    // Widths measured from text are rarely whole pixels, and rounding would leave slivers of colour.
+    // Then a closed row tucks its actions away by one pixel more, and a full swipe covers one more.
+    const hidden = size - revealed + (revealed < 1 ? spare : 0);
+    const share = before / size;
+    return -sign * (hidden * (1 - share) - (primary ? fill.get() * (share * revealed + spare) : 0));
   });
   const fade = useTransform(() => (primary ? 1 : 1 - fill.get()));
 
@@ -596,11 +661,11 @@ function SwipeRowActionButton({
       data-primary={primary || undefined}
       data-tone={action.tone ?? "neutral"}
       disabled={disabled}
+      title={action.label}
       // Each button paints its own colour out to the edge, overlapping itself by a pixel, so no gap
       // or seam opens as the buttons spread.
-      className={`relative flex shrink-0 cursor-pointer flex-col items-center justify-center gap-1 px-1 text-xs font-medium outline-current transition-[filter] duration-100 ease-out after:absolute after:inset-y-0 after:w-screen after:bg-inherit focus-visible:outline-2 focus-visible:-outline-offset-2 active:brightness-90 disabled:cursor-not-allowed contrast-more:inset-ring contrast-more:inset-ring-current [&_svg]:size-5 ${side === "leading" ? "after:right-[calc(100%-1px)]" : "after:left-[calc(100%-1px)]"} ${TONES[action.tone ?? "neutral"]}`}
+      className={`relative flex max-w-28 min-w-[72px] cursor-pointer flex-col items-center justify-center gap-1 px-1 text-xs font-medium outline-current transition-[filter] duration-100 ease-out after:absolute after:inset-y-0 after:w-screen after:bg-inherit focus-visible:outline-2 focus-visible:-outline-offset-2 active:brightness-90 disabled:cursor-not-allowed contrast-more:inset-ring contrast-more:inset-ring-current [&_svg]:size-5 ${side === "leading" ? "after:right-[calc(100%-1px)]" : "after:left-[calc(100%-1px)]"} ${TONES[action.tone ?? "neutral"]}`}
       style={{
-        width: ACTION_WIDTH,
         zIndex: depth,
         x: reducedMotion ? 0 : slide,
         opacity: reducedMotion ? fade : 1,
@@ -608,7 +673,7 @@ function SwipeRowActionButton({
       onClick={onClick}
     >
       {action.icon}
-      <span className="max-w-full truncate">{action.label}</span>
+      <span className="line-clamp-2 max-w-full [overflow-wrap:anywhere]">{action.label}</span>
     </motion.button>
   );
 }

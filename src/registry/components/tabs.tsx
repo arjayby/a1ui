@@ -15,6 +15,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -80,10 +81,19 @@ const DECELERATION = 0.99;
 // Only a real flick earns a little overshoot when the pill lands.
 const FLICK_SPEED = 400;
 
+// Space kept between the tab scrolled into view and the edge of the list, so it clears the fade.
+// The trigger's scroll-mx-7 must match it.
+const EDGE = 28;
+// How fast the list scrolls while the pill is dragged against its edge, in pixels per second at
+// the edge itself.
+const EDGE_SPEED = 600;
+
 const INDICATOR_CLASS: Record<TabsVariant, string> = {
   pill: "bg-background ring-foreground/5 contrast-more:ring-foreground/60 pointer-events-none absolute -z-10 rounded-md shadow-sm ring-1",
   underline: "bg-primary pointer-events-none absolute bottom-0 -z-10 h-0.5 rounded-full",
 };
+const FADE_CLASS =
+  "[mask-image:linear-gradient(to_right,transparent,black_var(--tabs-fade-left,0px),black_calc(100%-var(--tabs-fade-right,0px)),transparent)] data-more-left:[--tabs-fade-left:1.5rem] data-more-right:[--tabs-fade-right:1.5rem] contrast-more:[mask-image:none]";
 // The underline bar sits this far inside its tab on each side.
 const UNDERLINE_INSET = 4;
 
@@ -182,7 +192,7 @@ export function Tabs({
             onValueChange?.(next);
           }}
           // Relative so a leaving panel can be pinned in place while the next one takes its spot.
-          className={`relative flex flex-col gap-3 ${className ?? ""}`}
+          className={`relative flex min-w-0 flex-col gap-3 ${className ?? ""}`}
         >
           <TriggersContext.Provider value={triggersRef}>
             <PanelHeightContext.Provider value={panelHeightRef}>{children}</PanelHeightContext.Provider>
@@ -203,6 +213,8 @@ type Drag = {
   /** Pointer position and pill center when the drag took hold, so the pill keeps its grab offset. */
   originX: number;
   originCenter: number;
+  /** Scroll position of the list at the same moment, for a list that scrolls under the pill. */
+  originScroll: number;
   stops: Stop[];
   over: string | null;
   /** Recent pointer positions, for the release velocity. */
@@ -262,11 +274,43 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
   const targetRef = useRef<{ center: number; width: number } | null>(null);
   const placedRef = useRef<string | null | undefined>(undefined);
   const moveRef = useRef(0);
+  const edgeFrame = useRef(0);
+  // Which physical sides have more tabs to scroll to. Each one fades out.
+  const [more, setMore] = useState({ left: false, right: false });
+
+  const updateMore = useCallback(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const range = list.scrollWidth - list.clientWidth;
+    // Scroll positions run from 0 down to minus the range in right-to-left text.
+    const from = getComputedStyle(list).direction === "rtl" ? list.scrollLeft + range : list.scrollLeft;
+    const [left, right] = [range > 1 && from > 1, range > 1 && from < range - 1];
+    setMore((prev) => (prev.left === left && prev.right === right ? prev : { left, right }));
+  }, []);
+
+  /** Scrolls the list, and only the list, until the selected tab is clear of both edges. */
+  const reveal = useCallback(
+    (smooth: boolean) => {
+      const list = listRef.current;
+      const tab = value === null ? undefined : triggersRef?.current.get(value);
+      if (!list || !tab || list.scrollWidth <= list.clientWidth) return;
+      const start = tab.offsetLeft - EDGE;
+      const end = tab.offsetLeft + tab.offsetWidth + EDGE;
+      const first = end - list.clientWidth;
+      let left = Math.min(Math.max(list.scrollLeft, first), start);
+      // A tab wider than the list shows its beginning.
+      if (first > start) left = getComputedStyle(list).direction === "rtl" ? first : start;
+      if (left !== list.scrollLeft) list.scrollTo({ left, behavior: smooth ? "smooth" : "instant" });
+    },
+    [value, triggersRef],
+  );
+  const revealNow = useEffectEvent(() => reveal(false));
 
   // Measure after layout and whenever the list or a trigger resizes (fonts, wrapping, new labels).
   useEffect(() => {
     const list = listRef.current;
     if (!list || !triggersRef || typeof ResizeObserver === "undefined") return;
+    let listWidth = -1;
     const observer = new ResizeObserver(() => {
       const next: Record<string, Rect> = {};
       for (const [key, element] of triggersRef.current) {
@@ -278,11 +322,37 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
         };
       }
       setRects((prev) => (sameRects(prev, next) ? prev : next));
+      // On load and when the list gets more or less room, not when the reader scrolled away.
+      if (list.clientWidth !== listWidth) revealNow();
+      listWidth = list.clientWidth;
+      updateMore();
     });
     observer.observe(list);
-    for (const element of triggersRef.current.values()) observer.observe(element);
-    return () => observer.disconnect();
-  }, [triggersRef, setRects]);
+    // A list that is already full keeps its size when a tab is added, so watch for new ones too.
+    const observed = new Set<Element>();
+    const observeTriggers = () => {
+      for (const element of triggersRef.current.values()) {
+        if (observed.has(element)) continue;
+        observed.add(element);
+        observer.observe(element);
+      }
+    };
+    observeTriggers();
+    const mutations = new MutationObserver(observeTriggers);
+    mutations.observe(list, { childList: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      cancelAnimationFrame(edgeFrame.current);
+    };
+  }, [triggersRef, setRects, updateMore]);
+
+  const revealedRef = useRef(value);
+  useEffect(() => {
+    if (revealedRef.current === value) return;
+    revealedRef.current = value;
+    reveal(!instant && !reducedMotion);
+  }, [value, reveal, instant, reducedMotion]);
 
   const moveTo = useCallback(
     (nextCenter: number, nextWidth: number, how: "jump" | "travel", handoff?: Handoff) => {
@@ -329,6 +399,7 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
 
   const endPress = () => {
     dragRef.current = null;
+    cancelAnimationFrame(edgeFrame.current);
     setPressed(false);
   };
 
@@ -343,6 +414,7 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       active: false,
       originX: 0,
       originCenter: 0,
+      originScroll: 0,
       stops: [],
       over: value,
       samples: [],
@@ -371,13 +443,23 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       drag.active = true;
       drag.originX = event.clientX;
       drag.originCenter = center.get();
+      drag.originScroll = event.currentTarget.scrollLeft;
       drag.stops = stops;
       event.currentTarget.setPointerCapture(event.pointerId);
       leaveList();
     }
+    drag.samples.push({ x: event.clientX, time: event.timeStamp });
+    while (event.timeStamp - drag.samples[0].time > 100) drag.samples.shift();
+    follow(drag, event.currentTarget, event.clientX);
+    scrollAtEdge(drag, event.currentTarget, event.clientX);
+  };
+
+  /** Puts the pill under the pointer, wherever the list has scrolled to. */
+  const follow = (drag: Drag, list: HTMLElement, clientX: number) => {
     const { stops } = drag;
+    const travel = clientX - drag.originX + list.scrollLeft - drag.originScroll;
     const next = Math.min(
-      Math.max(drag.originCenter + event.clientX - drag.originX, stops[0].center),
+      Math.max(drag.originCenter + travel, stops[0].center),
       stops[stops.length - 1].center,
     );
     center.set(next);
@@ -389,8 +471,29 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       if (reducedMotion || instant) width.jump(over.width);
       else animate(width, over.width, PRESS);
     }
-    drag.samples.push({ x: event.clientX, time: event.timeStamp });
-    while (event.timeStamp - drag.samples[0].time > 100) drag.samples.shift();
+  };
+
+  /** While the pointer is held at an edge with more tabs behind it, the list scrolls that way. */
+  const scrollAtEdge = (drag: Drag, list: HTMLElement, clientX: number) => {
+    cancelAnimationFrame(edgeFrame.current);
+    const box = list.getBoundingClientRect();
+    const past = Math.min(clientX - box.left - EDGE, 0) + Math.max(clientX - box.right + EDGE, 0);
+    if (past === 0 || list.scrollWidth <= list.clientWidth) return;
+    const speed = Math.max(-1, Math.min(1, past / EDGE)) * EDGE_SPEED;
+    let last = performance.now();
+    const step = (now: number) => {
+      const before = list.scrollLeft;
+      // Whole pixels, since some browsers drop the fraction; the clock waits until there is one.
+      const distance = Math.trunc((speed * (now - last)) / 1000);
+      if (distance !== 0) {
+        last = now;
+        list.scrollLeft = before + distance;
+        if (list.scrollLeft === before) return;
+        follow(drag, list, clientX);
+      }
+      edgeFrame.current = requestAnimationFrame(step);
+    };
+    edgeFrame.current = requestAnimationFrame(step);
   };
 
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
@@ -432,13 +535,16 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}
       onPointerCancel={onPointerEnd}
+      onScroll={updateMore}
+      data-more-left={more.left || undefined}
+      data-more-right={more.right || undefined}
       onPointerLeave={() => {
         leaveList();
         if (dragRef.current && !dragRef.current.active) endPress();
       }}
       // The list can scroll sideways; this keeps the traveling hover highlight measured correctly.
       render={<motion.div layoutScroll />}
-      className={`text-muted-foreground relative isolate inline-flex w-fit items-center ${variantClass} ${className ?? ""}`}
+      className={`text-muted-foreground relative isolate inline-flex w-fit max-w-full [scrollbar-width:none] items-center overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden ${more.left || more.right ? FADE_CLASS : ""} ${variantClass} ${className ?? ""}`}
     >
       {children}
       {active && (
@@ -504,7 +610,7 @@ export function TabsTrigger({ value, disabled, className, children }: TabsTrigge
         />
       }
       // The active pill can be dragged sideways, so a touch that starts on it only scrolls the page vertically.
-      className={`data-lit:text-foreground hover:text-foreground focus-visible:ring-ring/30 relative inline-flex h-full cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 ${pill ? "data-active:touch-pan-y" : ""} ${className ?? ""}`}
+      className={`data-lit:text-foreground hover:text-foreground focus-visible:ring-ring/30 relative inline-flex h-full shrink-0 cursor-pointer scroll-mx-7 items-center justify-center gap-1.5 rounded-md px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none select-none focus-visible:ring-3 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 ${pill ? "data-active:touch-pan-y" : "ring-inset"} ${className ?? ""}`}
     >
       {/* Stays mounted (faded out) on the active tab and while leaving the list, so the highlight
           glides on from where it was instead of blinking out and back in. */}

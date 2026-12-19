@@ -59,6 +59,27 @@ describe("SegmentedControl", () => {
     expect(document.querySelector('[data-slot="segmented-control-thumb"]')).toHaveAttribute("data-empty");
   });
 
+  it("gives text labels a title, also inside a fragment, and icon labels none", () => {
+    render(
+      <Example
+        options={[
+          { value: "text", label: "Text" },
+          {
+            value: "both",
+            label: (
+              <>
+                <svg /> Icon and text
+              </>
+            ),
+          },
+          { value: "icon", label: <svg />, "aria-label": "Icon" },
+        ]}
+      />,
+    );
+    const titles = screen.getAllByRole("radio").map((radio) => radio.getAttribute("title")?.trim());
+    expect(titles).toEqual(["Text", "Icon and text", undefined]);
+  });
+
   it("moves focus and the selection with arrow keys, Home and End, skipping disabled options", () => {
     const onValueChange = vi.fn();
     render(<Example defaultValue="list" onValueChange={onValueChange} />);
@@ -126,6 +147,25 @@ describe("SegmentedControl", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenLastCalledWith("calendar");
     expect(screen.getByRole("radio", { name: "Calendar" })).toHaveAttribute("aria-checked", "true");
+  });
+
+  it("a press that never becomes a drag chooses the enabled option under it", () => {
+    const onValueChange = vi.fn();
+    render(<Example defaultValue="list" onValueChange={onValueChange} />);
+    const track = screen.getByRole("radiogroup");
+    layOut(track);
+    const press = (clientX: number) => {
+      fireEvent.pointerDown(track, { pointerId: 1, button: 0, clientX });
+      fireEvent.pointerUp(track, { pointerId: 1, clientX });
+    };
+    // The thumb is at rest on List, and a press on it changes nothing.
+    press(53);
+    expect(onValueChange).not.toHaveBeenCalled();
+    // On its way to Board the thumb is still over List, and a press there goes back to List.
+    fireEvent.click(screen.getByRole("radio", { name: "Board" }));
+    expect(onValueChange).toHaveBeenLastCalledWith("board");
+    press(53);
+    expect(onValueChange).toHaveBeenLastCalledWith("list");
   });
 
   it("moves focus to the option a drag chose when focus was inside the control", () => {

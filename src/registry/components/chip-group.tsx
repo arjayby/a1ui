@@ -55,6 +55,33 @@ export interface ChipGroupProps {
   children?: ReactNode;
 }
 
+/**
+ * Wraps each run of text in a span that cuts it with an ellipsis when the chip runs out of room.
+ * Text split across expressions, such as `{count} files`, stays one run so its spaces survive.
+ */
+function fitText(children: ReactNode) {
+  const parts: ReactNode[] = [];
+  let run = "";
+  const flush = () => {
+    if (run)
+      parts.push(
+        <span key={`text-${parts.length}`} className="min-w-0 truncate">
+          {run}
+        </span>,
+      );
+    run = "";
+  };
+  for (const child of Children.toArray(children)) {
+    if (typeof child === "string" || typeof child === "number") run += child;
+    else {
+      flush();
+      parts.push(child);
+    }
+  }
+  flush();
+  return parts;
+}
+
 /** Chips that press on their own. For a single choice, use SegmentedControl. */
 export function ChipGroup({
   value,
@@ -90,7 +117,7 @@ export function ChipGroup({
           if (value === undefined) setInternalValue(next);
           onValueChange?.(next);
         }}
-        className={`relative isolate inline-flex w-fit flex-wrap gap-2 ${orientation === "vertical" ? "flex-col items-start" : "items-center"} ${className ?? ""}`}
+        className={`relative isolate inline-flex w-fit max-w-full flex-wrap gap-2 ${orientation === "vertical" ? "flex-col items-start" : "items-center"} ${className ?? ""}`}
       >
         {children}
       </ToggleGroupPrimitive>
@@ -116,10 +143,10 @@ export function ChipGroupItem({
 }: ChipGroupItemProps) {
   const group = useChipGroup("ChipGroupItem");
   const pressed = group.value.includes(value);
-  const hasText = Children.toArray(children).some(
-    (child) => typeof child === "string" || typeof child === "number",
-  );
-  const iconOnly = !hasText;
+  const text = Children.toArray(children)
+    .filter((child) => typeof child === "string" || typeof child === "number")
+    .join("");
+  const iconOnly = !text;
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" && iconOnly && !ariaLabel) {
@@ -128,7 +155,7 @@ export function ChipGroupItem({
   }, [iconOnly, ariaLabel, value]);
 
   const base =
-    "focus-visible:ring-ring/30 relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none select-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
+    "focus-visible:ring-ring/30 relative inline-flex max-w-full shrink-0 cursor-pointer items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 outline-none select-none focus-visible:ring-3 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0";
 
   const outline = group.variant === "outline";
 
@@ -137,6 +164,7 @@ export function ChipGroupItem({
       value={value}
       disabled={disabled}
       aria-label={ariaLabel}
+      title={text || undefined}
       data-slot="chip-group-item"
       data-icon-only={iconOnly || undefined}
       render={
@@ -172,7 +200,7 @@ export function ChipGroupItem({
           <motion.span
             aria-hidden="true"
             data-slot="chip-group-check"
-            className="-mr-1.5 inline-flex overflow-hidden"
+            className="-mr-1.5 inline-flex shrink-0 overflow-hidden"
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: "auto", opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
@@ -197,7 +225,7 @@ export function ChipGroupItem({
           </motion.span>
         )}
       </AnimatePresence>
-      {children}
+      {fitText(children)}
     </TogglePrimitive>
   );
 }

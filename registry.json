@@ -226,7 +226,9 @@
       "meta": {
         "a1ui": {
           "useCases": ["Decorative spiral typography with pointer interaction."],
-          "limitations": ["A decorative text composition, not a reading paragraph or changing-label effect."],
+          "limitations": [
+            "A decorative text composition, not a reading paragraph or changing-label effect. Every character is placed on its own, so scripts whose letters join, such as Arabic, are not supported: they come apart and read in the wrong direction."
+          ],
           "requirements": [
             "Supply text and room for the responsive spiral, and a pause control for the rotation. Requires Motion. Reduced motion stops the rotation and answers a press with a fade."
           ]
@@ -1174,7 +1176,7 @@
             "Showing who is on a project, in a document, or in a call, with names on hover and focus and a +N chip for the rest."
           ],
           "limitations": [
-            "Initials or local images only; there is no remote image loading policy. Sizes are sm, md, and lg (32, 40, and 48 pixels). The fanned-out row sits below the group in a single line, so very long overflow lists should use a smaller max or a separate list."
+            "Initials or local images only; there is no remote image loading policy. Sizes are sm, md, and lg (32, 40, and 48 pixels). The fanned-out avatars wrap below the group and stop at 20, followed by a plain count of the rest, so link to a separate list where everyone has to be reachable."
           ],
           "requirements": [
             "React 19, Tailwind CSS 4, Motion, Base UI, and theme colors. Pass Avatar elements with a name as children, and give the group an aria-label. Controlled usage requires updating open in onOpenChange. Reduced motion keeps the spread and labels but makes every change instant and shows the count without counting."
@@ -1403,7 +1405,7 @@
             "Quick actions on rows of a touch-first list, such as an inbox, a task list, or a queue: delete, pin, archive, or mark as read without opening the row."
           ],
           "limitations": [
-            "Horizontal swipes only, and leading always means the left edge, so it does not mirror in right-to-left layouts. Every action is 72 pixels wide. The haptic tick uses navigator.vibrate, which Safari does not support. The row does not collapse its own height after a removing action; the list around it does that."
+            "Horizontal swipes only, and leading always means the left edge, so it does not mirror in right-to-left layouts. Actions are at least 72 pixels wide and grow with their labels, so three long ones cover most of a phone-width row: keep labels to a word or two. The haptic tick uses navigator.vibrate, which Safari does not support. The row does not collapse its own height after a removing action; the list around it does that."
           ],
           "requirements": [
             "React 19, Tailwind CSS 4, Motion, and theme colors. Give each action a label and an onAction, and put the primary action first. Set removesRow on an action that deletes the row and unmount the row in onAction. Wrap rows in SwipeRowGroup to keep one open at a time. Controlled usage requires updating open in onOpenChange. Reduced motion fades the actions in over the row instead of sliding it."
@@ -1431,7 +1433,7 @@
             "Switching between two to five views, modes, or ranges where one is always shown, such as list and board, or day, week and month."
           ],
           "limitations": [
-            "Horizontal and single-choice. Every segment is as wide as the widest label, so long or many labels make a wide control. Labels are drawn twice, once in each colour, so keep them to text and icons. The value is chosen on release, not while dragging."
+            "Horizontal and single-choice, for 2 to 5 options with short labels. Every segment is as wide as the widest label, and labels that do not fit are cut with an ellipsis: use Tabs or Select for more options or longer labels. Labels are drawn twice, once in each colour, so keep them to text and icons. The value is chosen on release, not while dragging."
           ],
           "requirements": [
             "React 19, Tailwind CSS 4, Motion, and theme colors. Pass options with unique string values, give the control an aria-label or aria-labelledby, and give icon-only options an aria-label. Controlled usage requires updating value in onValueChange. Reduced motion cross-fades the thumb between options instead of sliding it."

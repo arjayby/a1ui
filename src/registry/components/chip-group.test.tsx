@@ -79,6 +79,21 @@ describe("ChipGroup", () => {
     expect(warn.mock.calls[0][0]).toContain('"center"');
   });
 
+  it("keeps text split across expressions in one run and gives it as a title", () => {
+    const count = 12;
+    render(
+      <ChipGroup aria-label="Files">
+        <ChipGroupItem value="files">
+          <svg />
+          {count} files
+        </ChipGroupItem>
+      </ChipGroup>,
+    );
+    const chip = screen.getByRole("button", { name: "12 files" });
+    expect(chip).toHaveAttribute("title", "12 files");
+    expect(chip.querySelectorAll("span")).toHaveLength(1);
+  });
+
   it("requires the ChipGroup root", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<ChipGroupItem value="orphan">Orphan</ChipGroupItem>)).toThrow(

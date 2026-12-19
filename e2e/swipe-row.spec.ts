@@ -238,3 +238,55 @@ test("ships a catalog entry, source, and agent guide", async ({ page, request })
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/swipe-row");
 });
+
+test("actions grow with their labels and the row opens by exactly their width", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const actionsOf = (row: Locator) =>
+    row.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      const content = element.querySelector('[data-slot="swipe-row-content"]')!.getBoundingClientRect();
+      return {
+        content: content.right - box.left,
+        row: box.width,
+        actions: [...element.querySelectorAll('[data-slot="swipe-row-action"]')].map((action) => {
+          const { left, right } = action.getBoundingClientRect();
+          const label = action.querySelector("span")!;
+          return {
+            left: left - box.left,
+            right: right - box.left,
+            cut: label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight,
+          };
+        }),
+      };
+    });
+  const check = async (row: Locator) => {
+    const { content, row: width, actions } = await actionsOf(row);
+    // The buttons sit edge to edge from the content to the end of the row, and no label is cut.
+    let edge = content;
+    for (const { left, right, cut } of actions) {
+      expect(left).toBeCloseTo(edge, 0);
+      expect(right - left).toBeGreaterThanOrEqual(71.9);
+      expect(cut).toBe(false);
+      edge = right;
+    }
+    expect(edge).toBeCloseTo(width, 0);
+  };
+
+  await page.goto("/break-ui?data=worst&only=swipe-row");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const translated = page.locator('[data-slot="swipe-row"]');
+  // The first row starts open, and is there at its real width at once.
+  await check(translated.nth(0));
+  await dragLeft(page, translated.nth(2), 150);
+  await settleAndLift(page);
+  await expect(translated.nth(2)).toHaveAttribute("data-open", "trailing");
+  await page.waitForTimeout(600);
+  await check(translated.nth(2));
+
+  // Text at twice the size, as a reader may set in the browser.
+  await page.goto("/break-ui?data=demo&only=swipe-row");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await page.waitForTimeout(600);
+  await check(page.locator('[data-slot="swipe-row"]').first());
+});

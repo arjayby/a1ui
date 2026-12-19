@@ -72,3 +72,17 @@ test("the old toggle group URLs redirect to the chip group", async ({ page, requ
   const guide = await request.get("/docs/components/toggle-group.md");
   expect(guide.url()).toMatch(/\/docs\/components\/chip-group\.md$/);
 });
+
+test("a long chip is cut inside its container and the next rows stay on screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/break-ui?data=worst&only=chip-group");
+  const chips = page.locator('[data-slot="chip-group-item"]');
+  await expect(chips).toHaveCount(12);
+  const rights = await chips.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().right));
+  for (const right of rights) expect(right).toBeLessThanOrEqual(304);
+  const title = await chips.nth(1).getAttribute("title");
+  expect(title).toMatch(/^https:.*filter=unresolved$/);
+  // The check keeps its size beside a label that has none to spare.
+  const check = chips.nth(1).locator('[data-slot="chip-group-check"] svg');
+  expect((await check.boundingBox())!.width).toBeCloseTo(16, 0);
+});

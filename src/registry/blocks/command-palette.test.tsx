@@ -62,6 +62,28 @@ describe("matchCommand", () => {
     expect(prefix.score).toBeGreaterThan(scattered.score);
   });
 
+  it("ignores accents and marks the characters of the original text", () => {
+    const marked = (query: string, text: string) =>
+      matchCommand(query, text)
+        ?.indices.map((index) => text[index])
+        .join("");
+    expect(marked("istanbul", "İstanbul office")).toBe("İstanbul");
+    expect(marked("ISTANBUL", "İstanbul office")).toBe("İstanbul");
+    expect(marked("wisniewska", "Aleksandra Wiśniewska-Kowalczyk")).toBe("Wiśniewska");
+    expect(marked("Wiśniewska", "Aleksandra Wisniewska")).toBe("Wisniewska");
+    expect(marked("lodz", "Biuro Łódź")).toBe("Łódź");
+    expect(marked("strasse", "Große Straße")).toBe("Straße");
+    // An accent stored as its own character is marked with its letter, and what follows stays in step.
+    expect(marked("resume", "Open Re\u0301sume\u0301 file")).toBe("Re\u0301sume\u0301");
+    expect(marked("file", "🎉 İ file")).toBe("file");
+    expect(marked("🎉", "Party 🎉")).toBe("🎉");
+    expect(matchCommand("resume", "Re\u0301sume\u0301")?.score).toBe(matchCommand("resume", "Resume")?.score);
+    // Elsewhere a mark makes another letter, so it counts.
+    expect(matchCommand("か", "が")).toBeNull();
+    expect(marked("か\u3099", "が")).toBe("が");
+    expect(marked("한", "한국어")).toBe("한");
+  });
+
   it("ignores spaces in the query", () => {
     expect(matchCommand("new pro", "New project")?.indices).toEqual([0, 1, 2, 4, 5, 6]);
   });

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Avatar, AvatarGroup } from "./avatar-group";
@@ -69,6 +69,20 @@ describe("AvatarGroup", () => {
     expect(chip).toHaveAttribute("aria-expanded", "false");
     expect(chip).toHaveFocus();
     await waitFor(() => expect(screen.queryByRole("img", { name: "Linus" })).not.toBeInTheDocument());
+  });
+
+  it("fans out 20 people at most and counts the rest", () => {
+    render(
+      <AvatarGroup aria-label="Workspace" duration={0} max={4} defaultOpen>
+        {Array.from({ length: 1284 }, (_, index) => (
+          <Avatar key={index} name={`Person ${index}`} />
+        ))}
+      </AvatarGroup>,
+    );
+    const tray = screen.getByRole("group", { name: "1280 more" });
+    expect(within(tray).getAllByRole("img")).toHaveLength(20);
+    expect(tray).toHaveTextContent(/and 1,260 more$/);
+    expect(within(tray).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("closes when the pointer goes down outside", async () => {

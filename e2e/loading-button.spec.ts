@@ -153,3 +153,29 @@ test("the library links to an installable loading button with documentation", as
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("if (!response.ok)");
 });
+
+test("a long label sets the width from the start and loading keeps it", async ({ page }) => {
+  await page.setViewportSize({ width: 672, height: 800 });
+  await page.goto("/break-ui?data=worst&only=buttons");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const button = page.locator('[data-slot="loading-button"]');
+  const width = () => button.evaluate((element: HTMLElement) => element.offsetWidth);
+  const idle = await width();
+  await button.click();
+  await expect(button).toHaveAttribute("data-state", "loading");
+  await expect(button).toHaveText("Änderungen werden gespeichert und veröffentlicht");
+  expect(await width()).toBe(idle);
+  const cut = await button.evaluate((element) =>
+    [...element.querySelectorAll("span")].some(
+      (span) =>
+        span.textContent &&
+        getComputedStyle(span).overflow === "hidden" &&
+        span.scrollWidth > span.clientWidth,
+    ),
+  );
+  expect(cut).toBe(false);
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await button.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(304);
+  await expect(button).toHaveAttribute("title", "Änderungen werden gespeichert und veröffentlicht");
+});

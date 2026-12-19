@@ -235,3 +235,31 @@ test("touch holds cancel on release and confirm only after the full duration", a
     await context.close();
   }
 });
+
+test("a long label sets the width from the start and every state keeps it", async ({ page }) => {
+  await page.setViewportSize({ width: 672, height: 800 });
+  await page.goto("/break-ui?data=worst&only=buttons");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const button = page.locator('[data-slot="confirm-button"]');
+  const measure = () =>
+    button.evaluate((element: HTMLElement) => {
+      const label = element.querySelector('[data-slot="confirm-button-label"] > span')!;
+      return { width: element.offsetWidth, cut: label.scrollWidth > label.clientWidth };
+    });
+  const idle = await measure();
+  expect(idle.cut).toBe(false);
+  await button.focus();
+  await page.keyboard.down("Enter");
+  await expect(button).toHaveAttribute("data-state", "holding");
+  // The holding label is the longest of the three.
+  await expect(button.locator('[data-slot="confirm-button-label"]')).toHaveCount(1);
+  expect(await measure()).toEqual(idle);
+  await expect(button).toHaveAttribute("data-state", "confirmed");
+  expect((await measure()).width).toBe(idle.width);
+  await page.keyboard.up("Enter");
+
+  // Without room for the label it is cut with an ellipsis, inside its container.
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await button.evaluate((element) => element.getBoundingClientRect().right)).toBeLessThanOrEqual(304);
+  await expect(button).toHaveAttribute("title", "Änderungen speichern und veröffentlichen");
+});

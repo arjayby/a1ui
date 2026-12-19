@@ -12,7 +12,9 @@ import {
   createContext,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent,
@@ -76,6 +78,53 @@ export function getPaginationItems({
   ];
 }
 
+/** What the bar has to fit into, measured in pixels. */
+type Room = {
+  width: number;
+  /** Both edge controls and the gaps beside them. */
+  edges: number;
+  gap: number;
+  ellipsis: number;
+  digit: number;
+  /** Padding around a number, and the least a number takes up. */
+  padding: number;
+  min: number;
+  /** Whether the full bar was already too wide when first measured. */
+  narrow: boolean;
+};
+
+// Numbers may stand out of the container by this much in total before any are dropped. Ten pages
+// need it in the 288 pixels a 320-pixel phone leaves.
+const SLACK = 8;
+
+function widthOf(items: PaginationItem[], room: Omit<Room, "narrow">) {
+  const numbers = items.map((item) =>
+    typeof item === "number"
+      ? Math.max(room.min, room.padding + `${item}`.length * room.digit)
+      : room.ellipsis,
+  );
+  return numbers.reduce((total, width) => total + width + room.gap, room.edges);
+}
+
+const fits = (items: PaginationItem[], room: Omit<Room, "narrow">) =>
+  widthOf(items, room) <= room.width + SLACK;
+
+/** The items for the current page, dropping siblings and then the outer pages until they fit. */
+function fitItems(options: Parameters<typeof getPaginationItems>[0], room: Omit<Room, "narrow"> | null) {
+  const full = getPaginationItems(options);
+  if (!room || fits(full, room)) return full;
+  const { siblingCount = 1, boundaryCount = 1 } = options;
+  for (let siblings = Math.floor(siblingCount) - 1; siblings >= 0; siblings--) {
+    const items = getPaginationItems({ ...options, siblingCount: siblings });
+    if (fits(items, room)) return items;
+  }
+  for (let boundary = Math.floor(boundaryCount) - 1; boundary > 0; boundary--) {
+    const items = getPaginationItems({ ...options, siblingCount: 0, boundaryCount: boundary });
+    if (fits(items, room)) return items;
+  }
+  return getPaginationItems({ ...options, siblingCount: 0, boundaryCount: 0 });
+}
+
 export interface PaginationLinkProps {
   href?: string;
   className: string;
@@ -95,9 +144,9 @@ export interface PaginationProps {
   pageCount: number;
   /** Called with the page the user picked. Controlled usage requires the caller to update `page`. */
   onPageChange?: (page: number) => void;
-  /** Pages shown on each side of the current page. */
+  /** Pages shown on each side of the current page. Fewer are shown when the bar would not fit. */
   siblingCount?: number;
-  /** Pages always shown at the start and end. */
+  /** Pages shown at the start and end, for as long as they fit once the siblings are gone. */
   boundaryCount?: number;
   /** Renders every control as a link to this URL instead of a button. */
   getHref?: (page: number) => string;
@@ -119,6 +168,8 @@ export interface PaginationProps {
 
 const controlClass =
   "focus-visible:ring-ring/30 relative inline-flex h-8 min-w-8 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-md px-1.5 text-sm font-medium tabular-nums whitespace-nowrap outline-none transition-[color,background-color,scale] duration-100 ease-out select-none focus-visible:ring-3 motion-safe:active:scale-[0.96] sm:h-9 sm:min-w-9 sm:px-2";
+
+const ellipsisClass = "inline-flex h-8 w-6 items-center justify-center select-none sm:h-9 sm:w-9";
 
 const enterVariants = {
   hidden: (direction: number) => ({ opacity: 0, x: direction * 12, scale: 0.8 }),
@@ -197,7 +248,55 @@ export function Pagination({
   };
   const link: LinkOptions = { asLink, getHref, renderLink, onSelect: select };
 
-  const items = getPaginationItems({ page: current, pageCount: count, siblingCount, boundaryCount });
+  const options = { page: current, pageCount: count, siblingCount, boundaryCount };
+  const [room, setRoom] = useState<Room | null>(null);
+  const items = fitItems(options, room);
+  const narrow = room?.narrow ?? false;
+  // With numbers left out, the column still asks for the width of the full bar, so a container
+  // that shrinks to fit grows again as soon as it can and the numbers come back.
+  const wanted = room ? widthOf(getPaginationItems(options), room) : 0;
+  const reduced = room !== null && wanted > room.width + SLACK;
+  const measureRef = useRef<HTMLSpanElement>(null);
+
+  // How wide every set of numbers would be follows from a few measurements, so the right one is
+  // known without drawing it first. Taken again whenever the container, the edge controls or the
+  // font change size.
+  const measure = useEffectEvent(() => {
+    const list = listRef.current;
+    const nav = list?.parentElement;
+    const number = measureRef.current?.firstElementChild;
+    const ellipsis = measureRef.current?.lastElementChild;
+    if (!list || !nav?.clientWidth || !number || !ellipsis) return;
+    const style = getComputedStyle(number);
+    const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
+    const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+    const edges = [...list.querySelectorAll<HTMLElement>("[data-edge]")];
+    const next = {
+      width: nav.clientWidth,
+      edges: edges.reduce((total, edge) => total + edge.offsetWidth, gap),
+      gap,
+      ellipsis: ellipsis.getBoundingClientRect().width,
+      digit: (number.getBoundingClientRect().width - padding) / 10,
+      padding,
+      min: parseFloat(style.minWidth) || 0,
+    };
+    setRoom((previous) =>
+      previous && Object.entries(next).every(([key, value]) => previous[key as keyof Room] === value)
+        ? previous
+        : { ...next, narrow: previous?.narrow ?? !fits(getPaginationItems(options), next) },
+    );
+  });
+  useLayoutEffect(() => {
+    measure();
+    const list = listRef.current;
+    if (!list?.parentElement || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measure());
+    observer.observe(list.parentElement);
+    if (measureRef.current) observer.observe(measureRef.current);
+    for (const edge of list.querySelectorAll("[data-edge]")) observer.observe(edge);
+    return () => observer.disconnect();
+  }, [narrow]);
+
   const prevDisabled = current <= 1;
   const nextDisabled = current >= count;
   const edgeClass =
@@ -208,15 +307,19 @@ export function Pagination({
       aria-label={ariaLabel}
       data-slot="pagination"
       data-page={current}
-      className={`flex w-full justify-center ${className ?? ""}`}
+      // The column may be narrower than the list, so a container that shrinks to fit is measured at
+      // the room it has instead of being held open by the numbers.
+      className={`relative grid w-full grid-cols-[minmax(0,max-content)] justify-center justify-items-center ${className ?? ""}`}
+      style={reduced ? { gridTemplateColumns: `minmax(0, ${wanted}px)` } : undefined}
     >
-      <LayoutGroup id={id}>
+      {/* A bar that was too wide on load starts over with fewer numbers, so nothing is seen moving. */}
+      <LayoutGroup key={narrow ? "narrow" : "full"} id={narrow ? `${id}-narrow` : id}>
         <ul
           ref={listRef}
           data-slot="pagination-list"
           className="relative isolate flex items-center gap-0.5 sm:gap-1"
         >
-          <motion.li layout="position" transition={transition} data-slot="pagination-item">
+          <motion.li layout="position" transition={transition} data-slot="pagination-item" data-edge="">
             <Control
               {...link}
               target={current - 1}
@@ -245,7 +348,7 @@ export function Pagination({
                       animate="shown"
                       exit="gone"
                       transition={{ ...fade, layout: transition }}
-                      className="text-muted-foreground inline-flex h-8 w-6 items-center justify-center select-none sm:h-9 sm:w-9"
+                      className={`text-muted-foreground ${ellipsisClass}`}
                     >
                       …
                     </motion.li>
@@ -268,7 +371,7 @@ export function Pagination({
               })}
             </AnimatePresence>
           </PaginationContext.Provider>
-          <motion.li layout="position" transition={transition} data-slot="pagination-item">
+          <motion.li layout="position" transition={transition} data-slot="pagination-item" data-edge="">
             <Control
               {...link}
               target={current + 1}
@@ -283,6 +386,11 @@ export function Pagination({
           </motion.li>
         </ul>
       </LayoutGroup>
+      {/* Ten digits and a gap, only ever measured. Generated content, so they are not found as text. */}
+      <span ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute flex">
+        <span className={`${controlClass} before:content-['0000000000']`} />
+        <span className={ellipsisClass} />
+      </span>
     </nav>
   );
 }
