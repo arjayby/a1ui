@@ -174,3 +174,52 @@ test("catalog, registry, and agent docs include tabs", async ({ page, request })
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/tabs");
 });
+
+for (const dir of ["ltr", "rtl"]) {
+  test(`more tabs than fit scroll inside the list, in ${dir}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/break-ui?data=huge&only=tabs&dir=${dir}`);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    const list = page.getByRole("tablist", { name: "pill" });
+    const tabs = list.getByRole("tab");
+    const [ahead, behind] = dir === "ltr" ? ["right", "left"] : ["left", "right"];
+    const selected = () =>
+      list.evaluate((element) => {
+        const box = (target: Element) => target.getBoundingClientRect();
+        const tab = box(element.querySelector('[aria-selected="true"]')!);
+        const pill = box(element.querySelector('[data-slot="tabs-indicator"]')!);
+        return {
+          inside: tab.left >= box(element).left && tab.right <= box(element).right,
+          offset: Math.abs(tab.left - pill.left),
+        };
+      });
+
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(list).toHaveAttribute(`data-more-${ahead}`);
+    await expect(list).not.toHaveAttribute(`data-more-${behind}`);
+
+    // The keyboard reaches the last tab, which scrolls in with the pill on it.
+    await tabs.first().focus();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect(tabs.last()).toHaveAttribute("aria-selected", "true");
+    await expect.poll(async () => (await selected()).offset).toBeLessThan(1);
+    await expect.poll(async () => (await selected()).inside).toBe(true);
+    await expect(list).toHaveAttribute(`data-more-${behind}`);
+    await expect(list).not.toHaveAttribute(`data-more-${ahead}`);
+
+    // Dragged back against the edge, the pill takes the list along to the first tab.
+    const from = (await tabs.last().boundingBox())!;
+    const bounds = (await list.boundingBox())!;
+    const y = from.y + from.height / 2;
+    await page.mouse.move(from.x + from.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(dir === "ltr" ? bounds.x + 2 : bounds.x + bounds.width - 2, y, { steps: 8 });
+    await expect(list).not.toHaveAttribute(`data-more-${behind}`);
+    await expect(tabs.first()).toHaveAttribute("data-lit");
+    await page.mouse.up();
+    await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
+    await expect.poll(async () => (await selected()).offset).toBeLessThan(1);
+    await expect.poll(async () => (await selected()).inside).toBe(true);
+  });
+}
