@@ -247,10 +247,16 @@ export function PopoverContent({
                     filter: "blur(0px)",
                     transition: { duration: seconds * 0.6, delay: seconds * 0.45, ease: [0.2, 0.7, 0.3, 1] },
                   }}
-                  exit={{
-                    filter: seconds === 0 ? "blur(0px)" : "blur(4px)",
-                    transition: { duration: seconds * 0.35 },
+                  // Opacity holds at whatever it has reached, so closing early does not go on fading the
+                  // content in while the panel fades out around it.
+                  variants={{
+                    leave: (_: unknown, current: { opacity?: number }) => ({
+                      opacity: current.opacity ?? 1,
+                      filter: seconds === 0 ? "blur(0px)" : "blur(4px)",
+                      transition: { duration: seconds * 0.35 },
+                    }),
                   }}
+                  exit="leave"
                 >
                   {children}
                 </motion.div>
