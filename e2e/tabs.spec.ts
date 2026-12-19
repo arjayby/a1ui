@@ -67,6 +67,31 @@ test("one hover highlight follows the pointer and the panel resizes smoothly", a
   expect(result.inline).toBe("");
 });
 
+test("a panel that leaves in the middle of a resize stays cut to the height it had", async ({ page }) => {
+  await page.goto("/components/tabs");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const result = await page.locator(".demo-frame").evaluate(async (element) => {
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[data-slot="tabs-trigger"]');
+    const before = element.querySelector<HTMLElement>(
+      '[data-slot="tabs-content"]:not([inert])',
+    )!.offsetHeight;
+    tabs[1].click();
+    await new Promise(requestAnimationFrame);
+    const panel = element.querySelector<HTMLElement>('[data-slot="tabs-content"]:not([inert])')!;
+    const full = panel.scrollHeight;
+    while (panel.offsetHeight < before + 5) await new Promise(requestAnimationFrame);
+    const cut = panel.offsetHeight;
+    tabs[2].click();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    return { cut, full, leaving: panel.offsetHeight, inert: panel.inert };
+  });
+  expect(result.inert).toBe(true);
+  expect(result.cut).toBeLessThan(result.full - 5);
+  // It may grow for one more frame before the click lands, but never springs open to full height.
+  expect(result.leaving).toBeLessThan(result.full - 2);
+});
+
 test("the pill can be dragged to another tab and the old panel fades out in place", async ({ page }) => {
   await page.goto("/components/tabs");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
