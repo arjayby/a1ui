@@ -126,7 +126,7 @@ test("mobile sidebar opens, navigates, closes, and restores focus", async ({ pag
   await expect(trigger).toBeFocused();
 });
 
-test("desktop sidebar and component categories support collapsing", async ({ page }) => {
+test("desktop sidebar stays open while component categories collapse", async ({ page }) => {
   await page.goto("/components/dialog");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const sidebar = page.locator('[data-slot="sidebar-container"]');
@@ -139,9 +139,9 @@ test("desktop sidebar and component categories support collapsing", async ({ pag
   await expect(activeComponent).not.toBeVisible();
   await overlays.click();
   await expect(activeComponent).toBeVisible();
-  await page.getByRole("button", { name: "Toggle Sidebar", exact: true }).click();
-  await expect(sidebar).not.toBeInViewport();
+  await expect(page.getByRole("button", { name: "Toggle Sidebar", exact: true })).not.toBeVisible();
   await page.keyboard.press("Control+b");
+  await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute("data-state", "expanded");
   await expect(sidebar).toBeInViewport();
 });
 
