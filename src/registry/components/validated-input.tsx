@@ -103,7 +103,8 @@ export function ValidatedInput({
             const input = event.currentTarget;
             if (input.form?.querySelector("input:invalid, select:invalid, textarea:invalid") === input)
               input.focus();
-            if (!reducedMotion) animate(scope.current, { x: [0, -6, 6, -4, 4, 0] }, { duration: 0.36 });
+            // Starts from where the field is, so a second submit mid-shake does not snap it back.
+            if (!reducedMotion) animate(scope.current, { x: [null, -6, 6, -4, 4, 0] }, { duration: 0.36 });
           }}
         />
         <AnimatePresence initial={false}>
