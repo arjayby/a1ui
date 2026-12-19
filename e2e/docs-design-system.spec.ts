@@ -116,3 +116,92 @@ test("documentation shares the component geometry in both themes", async ({ page
     await page.getByRole("switch", { name: "Dark theme" }).click();
   }
 });
+
+test("the status bar colour follows the theme switch, reloads and navigation", async ({ page }) => {
+  await page.goto("/components");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const themeColor = page.locator('meta[name="theme-color"]');
+  await expect(themeColor).toHaveAttribute("content", "#f9f9f9");
+  await page.getByRole("switch", { name: "Dark theme" }).click();
+  await expect(themeColor).toHaveAttribute("content", "#0a0a0a");
+  // One tag only: a second would win or lose by order and go stale.
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await expect(themeColor).toHaveCount(1);
+  await expect(themeColor).toHaveAttribute("content", "#0a0a0a");
+  await page.getByRole("link", { name: "Accordion", exact: true }).click();
+  await expect(page).toHaveURL(/\/accordion$/);
+  await expect(themeColor).toHaveCount(1);
+  await expect(themeColor).toHaveAttribute("content", "#0a0a0a");
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+  test("text fields are 16px, so iOS does not zoom into them", async ({ page }) => {
+    await page.goto("/components/validated-input");
+    await expect(page.getByRole("textbox").first()).toHaveCSS("font-size", "16px");
+    await page.goto("/components/dialog");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await page.locator('[data-slot="dialog-trigger"]').first().tap();
+    await expect(page.getByRole("textbox", { name: "Project name" })).toHaveCSS("font-size", "16px");
+  });
+
+  test("the site's own hover styles wait for a pointer that can hover", async ({ page }) => {
+    for (const path of ["/", "/components"]) {
+      await page.goto(path);
+      const ungated = await page.evaluate(() => {
+        const found: string[] = [];
+        const walk = (rules: CSSRuleList, gated: boolean) => {
+          for (const rule of rules) {
+            const query = rule instanceof CSSMediaRule ? rule.conditionText : "";
+            const inside = gated || /hover:\s*hover/.test(query);
+            if (
+              rule instanceof CSSStyleRule &&
+              !inside &&
+              /\.(ui|landing|docs|catalog)-|data-sidebar/.test(rule.selectorText) &&
+              rule.selectorText.includes(":hover")
+            )
+              found.push(rule.selectorText);
+            if ("cssRules" in rule) walk(rule.cssRules as CSSRuleList, inside);
+          }
+        };
+        for (const sheet of document.styleSheets) walk(sheet.cssRules, false);
+        return found;
+      });
+      expect(ungated).toEqual([]);
+    }
+  });
+});
+
+test.describe("on a phone in landscape", () => {
+  test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+
+  test("the page, sidebar and search stay clear of the notch", async ({ page }) => {
+    const inset = 47;
+    const session = await page.context().newCDPSession(page);
+    await session.send("Emulation.setSafeAreaInsetsOverride", {
+      insets: { top: 0, left: inset, right: inset, bottom: 21 },
+    });
+    await page.goto("/components/segmented-control");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    expect((await box('[data-slot="sidebar-container"]')).x).toBe(inset);
+    const header = await box(".docs-header");
+    expect(header.x + header.width).toBeLessThanOrEqual(844 - inset);
+    // The page's name ends before the search button starts.
+    const name = await box('.docs-header [aria-current="page"]');
+    expect(name.x + name.width).toBeLessThan((await box(".docs-search")).x);
+
+    await page.getByRole("button", { name: "Search documentation" }).tap();
+    const search = page.getByRole("dialog");
+    await search.getByRole("textbox").fill("button");
+    await expect(search.getByRole("button", { name: /Confirm Button/ }).first()).toBeVisible();
+    await expect
+      .poll(async () => {
+        const { y, height } = (await search.boundingBox())!;
+        return y >= 0 && y + height <= 390;
+      })
+      .toBe(true);
+  });
+});
