@@ -333,22 +333,18 @@ export function AvatarGroup({
                       rotate: -30,
                       transition: springFor(seconds * 0.6, 0),
                     }),
-                    fanned: (index: number) => ({
+                    // Reopened halfway through the fold, an avatar turns around at once and keeps its
+                    // speed. Otherwise each one waits out its delay at rest.
+                    fanned: (index: number, current: { opacity?: number }) => ({
                       x: 0,
                       y: 0,
                       scale: 1,
                       opacity: 1,
                       rotate: 0,
-                      // Time-defined on purpose: each avatar waits out its delay at rest, so there
-                      // is no velocity to carry into this spring.
-                      transition: seconds
-                        ? {
-                            type: "spring",
-                            visualDuration: seconds,
-                            bounce: 0,
-                            delay: index * Math.min(0.05, seconds * 0.15),
-                          }
-                        : { duration: 0 },
+                      transition: {
+                        ...springFor(seconds),
+                        delay: seconds && !current.opacity ? index * Math.min(0.05, seconds * 0.15) : 0,
+                      },
                     }),
                   }}
                 >
