@@ -108,18 +108,20 @@ export function DocsHeader() {
       <SidebarTrigger className="shrink-0 md:hidden" />
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList className="flex-nowrap gap-1.5 text-[13px]">
-          <BreadcrumbItem className="hidden md:inline-flex">
+          {/* Between md and lg the sidebar leaves room for the page's own name only: on a tablet, or a
+              phone in landscape, its parents pushed it under the search button. */}
+          <BreadcrumbItem className="hidden lg:inline-flex">
             <BreadcrumbLink render={<Link href="/" />}>Documentation</BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator className="hidden md:block" />
+          <BreadcrumbSeparator className="hidden lg:block" />
           {item ? (
             <>
-              <BreadcrumbItem className="hidden sm:inline-flex">
+              <BreadcrumbItem className="hidden sm:inline-flex md:max-lg:hidden">
                 <BreadcrumbLink render={<Link href={group === "Components" ? "/components" : "/blocks"} />}>
                   {group}
                 </BreadcrumbLink>
               </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden sm:block" />
+              <BreadcrumbSeparator className="hidden sm:block md:max-lg:hidden" />
             </>
           ) : null}
           <BreadcrumbItem className="min-w-0">
