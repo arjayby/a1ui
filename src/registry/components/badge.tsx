@@ -81,12 +81,13 @@ export function Badge({
   const display = shown === undefined ? "" : `${shown}${capped ? "+" : ""}`;
   const visible = value !== 0 || showZero;
 
-  // A rise from zero pops the badge.
+  // A rise from zero pops a badge that stayed visible at zero. One that was leaving needs no replay:
+  // it turns around from where it is, and one that had left pops in as it mounts.
   const [previous, setPrevious] = useState(value);
   const [pops, setPops] = useState(0);
   if (value !== previous) {
     setPrevious(value);
-    if (previous === 0 && value !== undefined && value > 0) setPops((total) => total + 1);
+    if (showZero && previous === 0 && value !== undefined && value > 0) setPops((total) => total + 1);
   }
 
   const badge = visible && (
@@ -144,12 +145,9 @@ function BadgeBody({
     if (pops === played.current) return;
     played.current = pops;
     if (seconds === 0 || !scope.current) return;
-    const controls = animate(
-      scope.current,
-      { scale: [0.6, 1], opacity: [0, 1] },
-      springOrInstant(seconds * 0.75),
-    );
-    return () => controls.stop();
+    // Below full opacity a pop is still playing, so let it finish instead of blanking the badge.
+    if (Number(getComputedStyle(scope.current).opacity) < 1) return;
+    animate(scope.current, { scale: [0.6, 1], opacity: [0, 1] }, springOrInstant(seconds * 0.75));
   }, [animate, pops, scope, seconds]);
 
   return (
