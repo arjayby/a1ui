@@ -1146,7 +1146,7 @@
             "Picking one option from a short or grouped list, such as a region, plan, or sort order, where a native select feels out of place."
           ],
           "limitations": [
-            "Single selection of string values only. The trigger shows labels from the items prop; without it the raw value is shown. Aligning the selected item over the trigger applies to mouse input and falls back to opening below near viewport edges."
+            "Single selection of string values only. The trigger shows labels from the items prop; without it the raw value is shown. Aligning the selected item over the trigger applies to mouse input and falls back to opening below near viewport edges. Every item is rendered when the list opens, so keep it to about 200 options; use Command Palette for longer lists."
           ],
           "requirements": [
             "React 19, Tailwind CSS 4, Motion, Base UI, and theme colors. Pass items so the trigger can label the value, and give SelectTrigger an aria-label or aria-labelledby. Reduced motion opens, closes, and moves the highlight instantly."

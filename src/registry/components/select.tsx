@@ -263,6 +263,7 @@ export function SelectValue({ placeholder, children, className }: SelectValuePro
             animate="center"
             exit="exit"
             transition={transition}
+            title={typeof label === "string" ? label : undefined}
             className="truncate [grid-area:1/1]"
           >
             {label}
@@ -339,7 +340,7 @@ export function SelectContent({
           {...props}
           data-slot="select-content"
           // A translucent material floats over the page; it turns solid for reduced transparency.
-          className={`border-border bg-popover/80 text-popover-foreground [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg border p-1 shadow-lg backdrop-blur-xl backdrop-saturate-150 outline-none [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className ?? ""}`}
+          className={`border-border bg-popover/80 text-popover-foreground [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg border p-1 shadow-lg backdrop-blur-xl backdrop-saturate-150 outline-none [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className ?? ""}`}
           render={(popupProps) => (
             <LastHighlightContext.Provider value={lastHighlight}>
               <LayoutGroup id={id}>
@@ -459,7 +460,12 @@ export function SelectItem({ value, disabled, label, className, children }: Sele
       className={`data-disabled:text-muted-foreground relative flex min-h-8 cursor-default items-center gap-2 rounded-md py-1.5 pr-8 pl-2 text-sm outline-none select-none data-disabled:cursor-not-allowed ${className ?? ""}`}
       render={(itemProps, state) => <ItemRow {...(itemProps as HTMLMotionProps<"div">)} state={state} />}
     >
-      <SelectPrimitive.ItemText data-slot="select-item-text" className="min-w-0 flex-1 truncate">
+      <SelectPrimitive.ItemText
+        data-slot="select-item-text"
+        // A cut-off label can still be read in full on hover.
+        title={typeof children === "string" ? children : undefined}
+        className="min-w-0 flex-1 truncate"
+      >
         {children}
       </SelectPrimitive.ItemText>
     </SelectPrimitive.Item>
