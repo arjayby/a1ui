@@ -112,7 +112,13 @@
   color: var(--on-window);
   text-decoration: none;
 }
-.landing-card-links a:hover {
+@media (hover: hover) and (pointer: fine) {
+  .landing-card-links a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.landing-card-links a:active {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -134,7 +140,12 @@
   white-space: nowrap;
   transition: color var(--motion-fast) ease;
 }
-.landing-menu :is(a, button):hover > span:not(.landing-vortex nav *) {
+@media (hover: hover) and (pointer: fine) {
+  .landing-menu :is(a, button):hover > span:not(.landing-vortex nav *) {
+    color: var(--ink);
+  }
+}
+.landing-menu :is(a, button):active > span:not(.landing-vortex nav *) {
   color: var(--ink);
 }
 

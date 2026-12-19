@@ -391,9 +391,21 @@ h6 {
 }
 
 /* Rows rest in ink-muted and turn ink on hover. The current page stays ink, beside the menu's dot. */
+@media (hover: hover) and (pointer: fine) {
+  [data-sidebar="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):hover {
+    color: var(--ink);
+  }
+}
+
 [data-sidebar="sidebar"]
-  :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):is(:hover, [data-active]) {
+  :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):is(:active, [data-active]) {
   color: var(--ink);
+}
+
+/* The last rows scroll clear of the home indicator, and the scroll stops at the list's ends. */
+[data-sidebar="sidebar"] [data-sidebar="content"] {
+  padding-bottom: env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
 }
 
 [data-sidebar="sidebar"] [data-menu-item] {
@@ -539,18 +551,23 @@ h6 {
 }
 
 /* With a pointer the arrow waits off the row and arrives with the hover. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .catalog-row-arrow {
     opacity: 0;
     transform: translate(-4px, 4px);
   }
 }
 
-.catalog-row:is(:hover, :focus-within) .catalog-row-arrow {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .catalog-row:hover .catalog-row-arrow {
+    color: var(--ink);
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.catalog-row:is(:hover, :focus-within) .catalog-row-arrow {
+.catalog-row:is(:active, :focus-within) .catalog-row-arrow {
+  color: var(--ink);
   opacity: 1;
   transform: none;
 }
@@ -654,13 +671,15 @@ h6 {
   transition: color var(--motion-fast) ease;
 }
 
-.docs-toc-link:hover {
-  color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .docs-toc-link:hover {
+    color: var(--ink);
+  }
 }
 
 /* The current section is marked by the menu's dot; its text only steps up from muted to ink. */
-.docs-toc-link[data-active]:not(:hover) {
-  color: var(--foreground);
+.docs-toc-link:is(:active, [data-active]) {
+  color: var(--ink);
 }
 
 .docs-toc-link [data-slot="menu-dot"] {

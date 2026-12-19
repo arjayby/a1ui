@@ -1,5 +1,7 @@
 /* Site components in Stipple: flat paper, a solid brand fill for the one primary action, mono labels,
-   120ms colour changes and nothing that travels (see DESIGN.md). */
+   120ms colour changes and nothing that travels (see DESIGN.md).
+   Hover styles sit behind a hover query: a phone keeps :hover on whatever was tapped last, so touch
+   gets its feedback from :active alone. */
 
 @layer components {
   .ui-button,
@@ -31,7 +33,11 @@
       color var(--motion-fast) ease;
   }
   /* Primary: the one brand fill a view may have. */
-  .ui-button:hover,
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:hover {
+      background: var(--brand-hover);
+    }
+  }
   .ui-button[data-preview-state="hover"] {
     background: var(--brand-hover);
   }
@@ -45,8 +51,14 @@
     background: var(--paper-200);
     color: var(--ink);
   }
-  .ui-button[data-variant="secondary"]:is(:hover, :active),
-  .ui-icon-button:is(:hover, :active) {
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button[data-variant="secondary"]:hover,
+    .ui-icon-button:hover {
+      background: var(--paper-300);
+    }
+  }
+  .ui-button[data-variant="secondary"]:active,
+  .ui-icon-button:active {
     background: var(--paper-300);
   }
   /* Outline and ghost are local: a paper-50 button in a faint edge, and one with no fill at rest. */
@@ -60,7 +72,12 @@
     background: transparent;
     color: var(--ink);
   }
-  .ui-button:is([data-variant="outline"], [data-variant="ghost"]):is(:hover, :active) {
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button:is([data-variant="outline"], [data-variant="ghost"]):hover {
+      background: var(--paper-200);
+    }
+  }
+  .ui-button:is([data-variant="outline"], [data-variant="ghost"]):active {
     background: var(--paper-200);
   }
   /* Destructive is local too: a solid danger fill with on-danger ink, matching Swipe Row's
@@ -69,7 +86,11 @@
     background: var(--danger-fill);
     color: var(--on-danger);
   }
-  .ui-button[data-variant="destructive"]:hover,
+  @media (hover: hover) and (pointer: fine) {
+    .ui-button[data-variant="destructive"]:hover {
+      background: color-mix(in srgb, var(--danger-fill) 88%, black);
+    }
+  }
   .ui-button[data-variant="destructive"][data-preview-state="hover"] {
     background: color-mix(in srgb, var(--danger-fill) 88%, black);
   }
@@ -137,8 +158,10 @@
     color: var(--ink-faint);
     opacity: 1;
   }
-  .ui-input:hover:not(:disabled, :focus-visible) {
-    border-color: var(--line-strong);
+  @media (hover: hover) and (pointer: fine) {
+    .ui-input:hover:not(:disabled, :focus-visible) {
+      border-color: var(--line-strong);
+    }
   }
   /* Fields take focus on every click, so theirs is only a change of edge. The clear
      outline shows up in forced colours, where every edge is the same. */
@@ -454,7 +477,13 @@
     background: transparent;
     color: var(--muted-foreground);
   }
-  .ui-dialog-close:hover {
+  @media (hover: hover) and (pointer: fine) {
+    .ui-dialog-close:hover {
+      background: var(--paper-200);
+      color: var(--ink);
+    }
+  }
+  .ui-dialog-close:active {
     background: var(--paper-200);
     color: var(--ink);
   }
@@ -555,7 +584,12 @@
       background-color var(--motion-fast) ease,
       color var(--motion-fast) ease;
   }
-  .ui-tabs-trigger:not([data-active]):hover {
+  @media (hover: hover) and (pointer: fine) {
+    .ui-tabs-trigger:not([data-active]):hover {
+      color: var(--ink);
+    }
+  }
+  .ui-tabs-trigger:active {
     color: var(--ink);
   }
   .ui-tabs-trigger[data-active] {
