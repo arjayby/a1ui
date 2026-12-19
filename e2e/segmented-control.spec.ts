@@ -358,3 +358,31 @@ test("ships a catalog entry, source, and agent guide", async ({ page, request })
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/segmented-control");
 });
+
+test("long labels are cut inside their segment, the same in both copies", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/break-ui?data=worst&only=segmented-control");
+  const control = page.getByRole("radiogroup", { name: "View md" });
+  const labels = await control.evaluate((element) => {
+    const track = element.getBoundingClientRect();
+    const texts = (selector: string) =>
+      [...element.querySelectorAll(`${selector} > span`)].map((text) => {
+        const { left, right } = text.getBoundingClientRect();
+        return {
+          left: left - track.left,
+          right: track.right - right,
+          cut: text.scrollWidth > text.clientWidth,
+        };
+      });
+    return {
+      right: track.right,
+      items: texts('[data-slot="segmented-control-item"]'),
+      inverse: texts('[data-slot="segmented-control-inverse"] > span'),
+    };
+  });
+  expect(labels.right).toBeLessThanOrEqual(304);
+  expect(labels.items.map(({ cut }) => cut)).toEqual([true, true, false, true]);
+  expect(labels.inverse).toEqual(labels.items);
+  for (const { left, right } of labels.items) expect(Math.min(left, right)).toBeGreaterThan(0);
+  await expect(control.getByRole("radio").first()).toHaveAttribute("title", "Benachrichtigungseinstellungen");
+});

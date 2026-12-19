@@ -59,6 +59,27 @@ describe("SegmentedControl", () => {
     expect(document.querySelector('[data-slot="segmented-control-thumb"]')).toHaveAttribute("data-empty");
   });
 
+  it("gives text labels a title, also inside a fragment, and icon labels none", () => {
+    render(
+      <Example
+        options={[
+          { value: "text", label: "Text" },
+          {
+            value: "both",
+            label: (
+              <>
+                <svg /> Icon and text
+              </>
+            ),
+          },
+          { value: "icon", label: <svg />, "aria-label": "Icon" },
+        ]}
+      />,
+    );
+    const titles = screen.getAllByRole("radio").map((radio) => radio.getAttribute("title")?.trim());
+    expect(titles).toEqual(["Text", "Icon and text", undefined]);
+  });
+
   it("moves focus and the selection with arrow keys, Home and End, skipping disabled options", () => {
     const onValueChange = vi.fn();
     render(<Example defaultValue="list" onValueChange={onValueChange} />);

@@ -2,6 +2,9 @@
 
 import { animate, motion, useMotionValue, useReducedMotion, type MotionStyle } from "motion/react";
 import {
+  Children,
+  Fragment,
+  isValidElement,
   useEffect,
   useRef,
   useState,
@@ -37,10 +40,12 @@ const MAX_SPEED = 14;
 // How far past either end the thumb can be pulled, as a share of one segment.
 const STRETCH = 0.2;
 
+// The text size sits on the cells: an app's own button styles would otherwise size one copy of the
+// labels and not the other, and the two must be cut at the same place.
 const sizes: Record<SegmentedControlSize, { track: string; cell: string }> = {
-  sm: { track: "h-8 text-xs", cell: "px-2.5" },
-  md: { track: "h-9 text-sm", cell: "px-3" },
-  lg: { track: "h-11 text-sm", cell: "px-4" },
+  sm: { track: "h-8", cell: "px-2.5 text-xs" },
+  md: { track: "h-9", cell: "px-3 text-sm" },
+  lg: { track: "h-11", cell: "px-4 text-sm" },
 };
 
 /** Apple's rubber band: the further past the end, the less the thumb follows. */
@@ -57,9 +62,40 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
+/**
+ * Wraps each run of text in a span that cuts it with an ellipsis when the segment runs out of room.
+ * Text split across expressions, such as `{count} files`, stays one run so its spaces survive.
+ */
+function fitText(label: ReactNode) {
+  const parts: ReactNode[] = [];
+  let run = "";
+  let title = "";
+  const flush = () => {
+    if (run)
+      parts.push(
+        <span key={`text-${parts.length}`} className="min-w-0 truncate">
+          {run}
+        </span>,
+      );
+    title += run;
+    run = "";
+  };
+  // An icon and its text usually arrive together in a fragment.
+  const group = isValidElement<{ children?: ReactNode }>(label) && label.type === Fragment;
+  for (const child of Children.toArray(group ? label.props.children : label)) {
+    if (typeof child === "string" || typeof child === "number") run += child;
+    else {
+      flush();
+      parts.push(child);
+    }
+  }
+  flush();
+  return { parts, title: title || undefined };
+}
+
 export interface SegmentedControlOption<T extends string = string> {
   value: T;
-  /** Drawn twice, once in each colour, so keep it to text and icons. */
+  /** A short word or two: longer text is cut. Drawn twice, once in each colour, so keep it to text and icons. */
   label: ReactNode;
   disabled?: boolean;
   /** Required when the label is only an icon. */
@@ -284,7 +320,8 @@ export function SegmentedControl<T extends string = string>({
       : options.findIndex((option) => !option.disabled);
   const shown = scrubIndex ?? selectedIndex;
   const columns = `repeat(${count}, minmax(0, 1fr))`;
-  const cell = `flex items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0 ${sizes[size].cell}`;
+  const labels = options.map((option) => fitText(option.label));
+  const cell = `flex min-w-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap [&_svg]:size-4 [&_svg]:shrink-0 ${sizes[size].cell}`;
   const travel = `(100% - ${INSET * 2}px)`;
   // Motion writes the two numbers; CSS turns them into the thumb's edges, so the thumb is in
   // place on the server render and the label clip can never drift from it.
@@ -311,7 +348,7 @@ export function SegmentedControl<T extends string = string>({
       onPointerMove={follow}
       onPointerUp={(event) => release(event)}
       onPointerCancel={(event) => release(event, true)}
-      className={`group/segmented bg-muted text-muted-foreground contrast-more:outline-foreground relative isolate inline-grid touch-pan-y items-stretch rounded-lg p-[3px] select-none data-disabled:opacity-50 contrast-more:outline forced-colors:outline ${sizes[size].track} ${className ?? ""}`}
+      className={`group/segmented bg-muted text-muted-foreground contrast-more:outline-foreground relative isolate inline-grid max-w-full touch-pan-y items-stretch rounded-lg p-[3px] select-none data-disabled:opacity-50 contrast-more:outline forced-colors:outline ${sizes[size].track} ${className ?? ""}`}
     >
       {options.map((option, index) => (
         <button
@@ -320,6 +357,7 @@ export function SegmentedControl<T extends string = string>({
           role="radio"
           aria-checked={index === selectedIndex}
           aria-label={option["aria-label"]}
+          title={labels[index].title}
           disabled={disabled || option.disabled}
           tabIndex={index === tabStop ? 0 : -1}
           data-slot="segmented-control-item"
@@ -331,7 +369,7 @@ export function SegmentedControl<T extends string = string>({
           onKeyDown={(event) => onKeyDown(event, index)}
           className={`${cell} hover:text-foreground focus-visible:ring-ring/50 contrast-more:text-foreground cursor-pointer transition-[color,opacity] duration-150 outline-none group-data-dragging/segmented:cursor-grabbing focus-visible:ring-3 active:opacity-60 disabled:pointer-events-none disabled:opacity-50 aria-checked:cursor-grab aria-checked:active:opacity-100`}
         >
-          {option.label}
+          {labels[index].parts}
         </button>
       ))}
       {!reducedMotion && (
@@ -365,7 +403,7 @@ export function SegmentedControl<T extends string = string>({
                 : ""
             }`}
           >
-            {option.label}
+            {labels[index].parts}
           </span>
         ))}
       </div>
