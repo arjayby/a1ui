@@ -65,9 +65,11 @@ export function SegmentedControlExample() {
 
 ## API reference
 
-Click an option and the thumb slides to it. Press the thumb and it shrinks; drag and it stays under the point where you grabbed it, across every segment, and resists when pulled past either end. Let go and it lands on the option nearest to where the throw was heading, carrying the pointer's speed into the spring, so a flick overshoots slightly and a slow release does not. The thumb can be caught again while it is still settling. The value changes on release, not while dragging.
+Click an option and the thumb slides to it. Press the thumb and it shrinks; drag and it stays under the point where you grabbed it, across every segment, and resists when pulled past either end. Let go and it lands on the option nearest to where the throw was heading, carrying the pointer's speed into the spring, so a flick overshoots slightly and a slow release does not. The thumb can be caught again while it is still settling, and a click without a drag always chooses the option under it, even while the thumb is passing over. The value changes on release, not while dragging.
 
 The labels are drawn twice. The copy in the thumb's text colour is clipped to the thumb, so a label inverts exactly where the thumb covers it and stays legible at every position.
+
+Use it for 2 to 5 options with short labels of a word or two. Every segment is as wide as the widest label, and once the control fills its container, labels that do not fit are cut with an ellipsis and show in full in a tooltip. For more options or longer labels, use [Tabs](http://localhost:3000/components/tabs), which scroll, or a [Select](http://localhost:3000/components/select).
 
 It is a radio group: one tab stop on the selected option, arrow keys move the selection and wrap past the ends, Home and End jump to the first and last option, and disabled options are skipped by the keyboard and by a drag. For several pressed items at once, use [Chip Group](http://localhost:3000/components/chip-group); to switch panels, use [Tabs](http://localhost:3000/components/tabs).
 
@@ -90,9 +92,9 @@ With reduced motion the thumb does not slide. Each option has its own fill, and 
 
 ### SegmentedControlOption
 
-| Field        | Type        | Default  | Description                                                              |
-| ------------ | ----------- | -------- | ------------------------------------------------------------------------ |
-| `value`      | `string`    | Required | Unique value for the option.                                             |
-| `label`      | `ReactNode` | Required | Text, an icon, or both. It is rendered twice, so avoid stateful content. |
-| `disabled`   | `boolean`   | `false`  | Dims the option and keeps the thumb from landing on it.                  |
-| `aria-label` | `string`    | None     | Accessible name, required when the label is only an icon.                |
+| Field        | Type        | Default  | Description                                                                                                              |
+| ------------ | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `value`      | `string`    | Required | Unique value for the option.                                                                                             |
+| `label`      | `ReactNode` | Required | Text, an icon, or both. Text that does not fit is cut with an ellipsis. It is rendered twice, so avoid stateful content. |
+| `disabled`   | `boolean`   | `false`  | Dims the option and keeps the thumb from landing on it.                                                                  |
+| `aria-label` | `string`    | None     | Accessible name, required when the label is only an icon.                                                                |

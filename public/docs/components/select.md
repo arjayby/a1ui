@@ -77,6 +77,8 @@ export function SelectExample() {
 
 The list scales open from the trigger while its items fade in one after another. One highlight travels between the hovered or keyboard-highlighted items, the selected item's check draws itself in, and the trigger text slides toward the new value. The list is a translucent `popover` surface that blurs the page behind it, and it turns solid when the user prefers reduced transparency. With `alignItemWithTrigger`, Base UI places the list over the trigger so the selected item sits on top of the trigger text, and the list grows out from that item. This applies to mouse input only. Keyboard and touch, or a trigger close to the viewport edge, open the list below instead.
 
+Every item is rendered when the list opens, so keep it to about 200 options. A list of 1,000 can freeze the page for more than a second. For longer lists use [Command Palette](http://localhost:3000/blocks/command-palette), which has a search field.
+
 ### Select
 
 | Prop            | Type                                                                 | Default      | Description                                                                                   |

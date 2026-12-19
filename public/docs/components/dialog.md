@@ -100,6 +100,8 @@ export function DialogExample() {
 
 ### DialogHeader, DialogFooter, DialogTitle, and DialogDescription
 
+When the content is taller than the screen, the title, the footer and the corner close button stay in place and everything between them scrolls. This works with your own elements in between, and with a `form` around all of it. On screens 320px tall or less the title and footer scroll with the rest.
+
 | Prop        | Type     | Default | Description                                                                                      |
 | ----------- | -------- | ------- | ------------------------------------------------------------------------------------------------ |
 | `className` | `string` | None    | Additional classes. The title names the dialog and the description is linked as its description. |

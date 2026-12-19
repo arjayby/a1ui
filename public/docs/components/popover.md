@@ -94,13 +94,13 @@ Accepts Base UI trigger props such as `render`, `disabled`, and `openOnHover`. I
 
 ### PopoverContent
 
-| Prop           | Type                                     | Default    | Description                                                                            |
-| -------------- | ---------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
-| `side`         | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Side of the trigger to open on. Morph panels grow up for `top` and down otherwise.     |
-| `align`        | `"start" \| "center" \| "end"`           | `"center"` | Alignment against the trigger. Morph panels pin this edge of the trigger.              |
-| `sideOffset`   | `number`                                 | `8`        | Gap between trigger and panel in pixels. Morph panels cover the trigger and ignore it. |
-| `alignOffset`  | `number`                                 | `0`        | Shift along the alignment axis in pixels. Ignored by morph panels.                     |
-| `initialFocus` | `boolean \| RefObject \| function`       | `true`     | Element to focus on open. Defaults to the first focusable element in the panel.        |
-| `finalFocus`   | `boolean \| RefObject \| function`       | `true`     | Element to focus on close. Defaults to the trigger.                                    |
-| `aria-label`   | `string`                                 | None       | Names the panel when it has no PopoverTitle.                                           |
-| `className`    | `string`                                 | None       | Additional panel classes. The panel is `w-72` by default.                              |
+| Prop           | Type                                     | Default    | Description                                                                                                                   |
+| -------------- | ---------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `side`         | `"top" \| "bottom" \| "left" \| "right"` | `"bottom"` | Side of the trigger to open on. Morph panels grow up for `top` and down otherwise.                                            |
+| `align`        | `"start" \| "center" \| "end"`           | `"center"` | Alignment against the trigger. Morph panels pin this edge of the trigger, then slide sideways if they would leave the screen. |
+| `sideOffset`   | `number`                                 | `8`        | Gap between trigger and panel in pixels. Morph panels cover the trigger and ignore it.                                        |
+| `alignOffset`  | `number`                                 | `0`        | Shift along the alignment axis in pixels. Ignored by morph panels.                                                            |
+| `initialFocus` | `boolean \| RefObject \| function`       | `true`     | Element to focus on open. Defaults to the first focusable element in the panel.                                               |
+| `finalFocus`   | `boolean \| RefObject \| function`       | `true`     | Element to focus on close. Defaults to the trigger.                                                                           |
+| `aria-label`   | `string`                                 | None       | Names the panel when it has no PopoverTitle.                                                                                  |
+| `className`    | `string`                                 | None       | Additional panel classes. The panel is `w-72` by default.                                                                     |

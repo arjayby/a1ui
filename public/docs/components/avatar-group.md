@@ -54,7 +54,7 @@ export function AvatarGroupExample() {
 
 ## API reference
 
-The avatars overlap until the pointer or keyboard focus enters the group, then spring apart so every face shows. The hovered or focused avatar lifts and shows its name above it. With `max`, the rest collapse into a chip whose number counts up from zero the first time it scrolls into view. Clicking the chip fans the hidden avatars out below the group, and Escape or a click outside folds them back. Reduced motion keeps the spread and the labels but makes every change instant.
+The avatars overlap until the pointer or keyboard focus enters the group, then spring apart so every face shows. The hovered or focused avatar lifts and shows its name above it. With `max`, the rest collapse into a chip whose number counts up from zero the first time it scrolls into view. Clicking the chip fans the hidden avatars out below the group, on as many lines as the screen needs. It shows up to 20 of them and then says how many more there are. Pressing Escape or clicking outside folds them back. Reduced motion keeps the spread and the labels but makes every change instant.
 
 ### AvatarGroup
 

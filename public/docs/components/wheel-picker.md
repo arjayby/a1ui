@@ -69,6 +69,8 @@ export function TimePickerExample() {
 
 The wheel is a native scroll container with CSS scroll snap, so touch flicks, trackpads and mouse wheels keep the momentum and snapping of the platform. Each row's rotation and fade is computed from the scroll position on every scroll event; no animation runs on a clock. The value changes the moment an option crosses the centre, and a disabled option passes under the centre without becoming the value or a resting place.
 
+A label wider than the wheel is cut at its end with an ellipsis, and a text label can be read in full from its `title`.
+
 A mouse can drag the wheel. The wheel stays under the point where it was grabbed, stretches with rubber-band resistance past either end, and on release continues at the pointer's speed toward the row the throw was heading for. Clicks, keys and a `value` set from outside move the wheel on a critically damped spring that starts from wherever the wheel is and keeps its speed when the target changes. Any touch, wheel or press takes the wheel back at once. A `value` that changes while someone is scrolling is applied when the scroll comes to rest.
 
 The picker has no animation library and draws no translucent surface. With `prefers-reduced-motion` the rows lie flat and the wheel is positioned instantly instead of on a spring. With `prefers-contrast: more` the fade is removed and the selection band gains a border.

@@ -94,6 +94,8 @@ Clicking the backdrop never closes an alert dialog. The popup shakes instead and
 
 ### AlertDialogTitle, AlertDialogDescription, and AlertDialogFooter
 
+When the content is taller than the screen, the title and the footer stay in place and everything between them scrolls. On screens 320px tall or less they scroll with the rest.
+
 | Prop        | Type        | Default | Description                                                                        |
 | ----------- | ----------- | ------- | ---------------------------------------------------------------------------------- |
 | `className` | `string`    | None    | Additional classes. The title and description name and describe the `alertdialog`. |
