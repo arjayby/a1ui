@@ -245,6 +245,36 @@ test("reverses from the live position when interrupted, and lands on a thumbnail
   expect(near(centre(last.visible).x, centre(moved).x, 6)).toBe(true);
 });
 
+test("paging while the image is still growing lets it carry on from its size", async ({ page }) => {
+  const rest = await open(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator('[data-slot="lightbox"]')).toHaveCount(0);
+
+  const widths = await page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    document.querySelector<HTMLElement>('.demo-frame [data-slot="lightbox-thumbnail"]')!.click();
+    const growing = () =>
+      document
+        .querySelector<HTMLElement>('[data-slot="lightbox-image"][data-current]')
+        ?.getBoundingClientRect().width ?? 0;
+    const start = growing();
+    while (growing() < Math.max(200, start * 1.2)) await frame();
+    const leaving = document.querySelector<HTMLElement>('[data-slot="lightbox-image"][data-current]')!;
+    const before = leaving.getBoundingClientRect().width;
+    document
+      .querySelector('[data-slot="lightbox"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    // Motion writes the handed-over pose in the frame that paints the next index.
+    while (leaving.hasAttribute("data-current")) await new Promise((resolve) => setTimeout(resolve, 0));
+    await frame();
+    return { before, after: leaving.getBoundingClientRect().width };
+  });
+  expect(widths.before).toBeLessThan(rest.box.width * 0.9);
+  expect(widths.after).toBeLessThan(rest.box.width * 0.97);
+  await expect(page.locator(counter)).toContainText("2");
+  expect(near((await settled(page)).box.width, rest.box.width, 1)).toBe(true);
+});
+
 test("opening another thumbnail mid-close grows it in place without paging across", async ({ page }) => {
   // Tall enough to show the second row of thumbnails whole: the image grows from the visible part.
   await page.setViewportSize({ width: 1280, height: 900 });

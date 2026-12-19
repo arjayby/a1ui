@@ -557,6 +557,8 @@ export function TabsContent({ value, className, children }: TabsContentProps) {
   const tabs = useTabs("TabsContent");
   const ref = useRef<HTMLDivElement>(null);
   const boxRef = useRef<{ top: number; left: number; width: number } | null>(null);
+  // The height a panel was cut to when it left in the middle of a resize.
+  const cutRef = useRef<number | null>(null);
   const panelHeightRef = useContext(PanelHeightContext);
   const active = tabs.value === value;
   const { visualDuration } = tabs;
@@ -577,7 +579,13 @@ export function TabsContent({ value, className, children }: TabsContentProps) {
       element.style.top = `${box.top}px`;
       element.style.left = `${box.left}px`;
       element.style.width = `${box.width}px`;
+      if (cutRef.current !== null) {
+        element.style.overflow = "hidden";
+        element.style.height = `${cutRef.current}px`;
+      }
       return () => {
+        element.style.height = "";
+        element.style.overflow = "";
         element.style.position = "";
         element.style.top = "";
         element.style.left = "";
@@ -597,6 +605,7 @@ export function TabsContent({ value, className, children }: TabsContentProps) {
     record();
 
     let controls: ReturnType<typeof animate> | undefined;
+    cutRef.current = null;
     if (resize && from !== null && to > 0 && Math.abs(from - to) > 1) {
       element.style.overflow = "hidden";
       element.style.height = `${from}px`;
@@ -607,9 +616,11 @@ export function TabsContent({ value, className, children }: TabsContentProps) {
         visualDuration,
         bounce: 0,
         onUpdate: (height) => {
+          cutRef.current = height;
           element.style.height = `${height}px`;
         },
         onComplete: () => {
+          cutRef.current = null;
           // Let the panel resize with its content again.
           element.style.height = "";
           element.style.overflow = "";

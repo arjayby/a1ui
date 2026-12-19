@@ -128,6 +128,33 @@ test("avatars spring apart, lift with a label, and the chip counts up and fans o
   await expect(tray).toHaveCount(0);
 });
 
+test("reopening the tray halfway through its fold turns every avatar around at once", async ({ page }) => {
+  const group = await open(page);
+  await group.getByRole("button", { name: "Show 4 more" }).click();
+  const tray = group.getByRole("group", { name: "4 more" });
+  await expect(tray.locator('[data-slot="avatar-group-item"]').last()).toHaveCSS("opacity", "1");
+  await page.waitForTimeout(500);
+
+  const opacities = await group.evaluate(async (element) => {
+    const toggle = element.querySelector<HTMLButtonElement>('[aria-expanded="true"]')!;
+    const items = element.querySelectorAll('[data-slot="avatar-group-tray"] [data-slot="avatar-group-item"]');
+    const last = items[items.length - 1];
+    const opacity = () => Number(getComputedStyle(last).opacity);
+    toggle.click();
+    while (opacity() > 0.6) await new Promise(requestAnimationFrame);
+    toggle.click();
+    const frames: number[] = [];
+    for (let frame = 0; frame < 12; frame++) {
+      await new Promise(requestAnimationFrame);
+      frames.push(opacity());
+    }
+    return frames;
+  });
+  // Waiting out the opening delay would hold the last avatar still for about nine frames.
+  const still = opacities.filter((value, frame) => frame > 0 && value === opacities[frame - 1]).length;
+  expect(still).toBeLessThan(5);
+});
+
 test("reduced motion on mobile spreads instantly and keeps keyboard labels", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });

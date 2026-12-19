@@ -385,9 +385,21 @@ function LightboxViewer({
     return fitBox(stage, declared ? declared.width / declared.height : (aspects[slot] ?? 1.5), declared);
   };
   const fit = fitOf(index);
+  // The image that was just paged away from. It can still be growing out of its thumbnail or zoomed
+  // in, so it keeps its own pose and settles while it slides out. The one before it stays too, since
+  // paging twice quickly can still have it on screen.
+  const [trail, setTrail] = useState<{ index: number; left: number; before: number }>({
+    index,
+    left: index,
+    before: index,
+  });
+  if (trail.index !== index) setTrail({ index, left: trail.index, before: trail.left });
+  const leftSlot = trail.left;
 
-  /** 0 at the thumbnail, 1 fitted to the screen. */
+  /** 0 closed, 1 open: the scrim and the controls. */
   const progress = useMotionValue(0);
+  /** The current image's trip: 0 at the thumbnail, 1 fitted to the screen. */
+  const flight = useMotionValue(0);
   /** The thumbnail's live rectangle, or null when there is none to travel to. */
   const origin = useMotionValue<Origin | null>(null);
   const trackX = useMotionValue(-index * page);
@@ -401,6 +413,12 @@ function LightboxViewer({
   const panY = useMotionValue(0);
   /** Horizontal drag distance under reduced motion, where the images do not slide. */
   const swipe = useMotionValue(0);
+  // The same values for the image that is leaving.
+  const leftFlight = useMotionValue(1);
+  const leftOrigin = useMotionValue<Origin | null>(null);
+  const leftZoom = useMotionValue(1);
+  const leftPanX = useMotionValue(0);
+  const leftPanY = useMotionValue(0);
 
   /**
    * How far the dismiss drag has faded the scrim, 0 to 1. Kept apart from the drag offset: when a
@@ -413,53 +431,69 @@ function LightboxViewer({
   // The scrim and the controls fade with the open travel and with the dismiss drag.
   const veil = useTransform(() => clamp(progress.get(), 0, 1) * (1 - fade.get()));
 
-  const pose = useTransform(() => {
+  /** Where an image sits for a point of its trip, plus the drag, pan and zoom that apply to it. */
+  const poseAt = (
+    slot: number,
+    travel: number,
+    from: Origin | null,
+    scale: number,
+    held: Point,
+  ): { x: number; y: number; scale: number; clip: string; opacity: number } => {
     const rest = `inset(0px round ${RADIUS}px)`;
-    if (reducedMotion) {
-      // Nothing travels: the viewer cross-fades in place, and only zoom and pan move the image.
-      const dim = 1 - Math.min(0.5, Math.abs(swipe.get()) / stage.width);
-      return { x: panX.get(), y: panY.get(), scale: zoom.get(), clip: rest, opacity: veil.get() * dim };
-    }
-    const travel = progress.get();
+    // Nothing travels with reduced motion: the viewer cross-fades in place.
+    if (reducedMotion) return { ...held, scale, clip: rest, opacity: veil.get() };
     const eased = clamp(travel, 0, 1);
-    const from = origin.get();
-    // The image shrinks a little as it is dragged away, around the point where it was grabbed.
-    const shrink = 1 - away.get() * 0.3;
-    const held = {
-      x: dragX.get() + grabX.get() * (1 - shrink) + panX.get(),
-      y: dragY.get() + grabY.get() * (1 - shrink) + panY.get(),
-    };
-    if (!from) {
-      // No thumbnail to return to: fade and settle from slightly smaller instead.
-      return {
-        x: held.x,
-        y: held.y,
-        scale: mix(0.94, 1, travel) * shrink * zoom.get(),
-        clip: rest,
-        opacity: eased,
-      };
-    }
+    // No thumbnail to return to: fade and settle from slightly smaller instead.
+    if (!from) return { ...held, scale: mix(0.94, 1, travel) * scale, clip: rest, opacity: eased };
     // At the thumbnail the image covers it like `object-fit: cover`, and the clip crops the overflow.
-    const cover = Math.max(from.width / fit.width, from.height / fit.height);
-    const slideLeft = trackX.get() + index * page;
-    const startX = from.x + from.width / 2 - (slideLeft + fit.x + fit.width / 2);
-    const startY = from.y + from.height / 2 - (fit.y + fit.height / 2);
-    const insetX = mix(Math.max(0, (fit.width - from.width / cover) / 2), 0, eased);
-    const insetY = mix(Math.max(0, (fit.height - from.height / cover) / 2), 0, eased);
+    const box = slot === index ? fit : fitOf(slot);
+    const cover = Math.max(from.width / box.width, from.height / box.height);
+    const slideLeft = trackX.get() + slot * page;
+    const startX = from.x + from.width / 2 - (slideLeft + box.x + box.width / 2);
+    const startY = from.y + from.height / 2 - (box.y + box.height / 2);
+    const insetX = mix(Math.max(0, (box.width - from.width / cover) / 2), 0, eased);
+    const insetY = mix(Math.max(0, (box.height - from.height / cover) / 2), 0, eased);
     const radius = mix(from.radius / cover, RADIUS, eased);
     return {
       x: mix(startX, 0, travel) + held.x,
       y: mix(startY, 0, travel) + held.y,
-      scale: mix(cover, 1, travel) * shrink * zoom.get(),
+      scale: mix(cover, 1, travel) * scale,
       clip: `inset(${insetY}px ${insetX}px round ${radius}px)`,
       opacity: 1,
     };
+  };
+
+  const pose = useTransform(() => {
+    // The image shrinks a little as it is dragged away, around the point where it was grabbed.
+    const shrink = reducedMotion ? 1 : 1 - away.get() * 0.3;
+    const held = reducedMotion
+      ? { x: panX.get(), y: panY.get() }
+      : {
+          x: dragX.get() + grabX.get() * (1 - shrink) + panX.get(),
+          y: dragY.get() + grabY.get() * (1 - shrink) + panY.get(),
+        };
+    const next = poseAt(index, flight.get(), origin.get(), shrink * zoom.get(), held);
+    // Only zoom, pan and this dimming answer a drag when images do not slide.
+    const dim = reducedMotion ? 1 - Math.min(0.5, Math.abs(swipe.get()) / stage.width) : 1;
+    return { ...next, opacity: next.opacity * dim };
   });
   const imageX = useTransform(() => pose.get().x);
   const imageY = useTransform(() => pose.get().y);
   const imageScale = useTransform(() => pose.get().scale);
   const imageClip = useTransform(() => pose.get().clip);
   const imageOpacity = useTransform(() => pose.get().opacity);
+
+  const leftPose = useTransform(() =>
+    poseAt(leftSlot, leftFlight.get(), leftOrigin.get(), leftZoom.get(), {
+      x: leftPanX.get(),
+      y: leftPanY.get(),
+    }),
+  );
+  const leftX = useTransform(() => leftPose.get().x);
+  const leftY = useTransform(() => leftPose.get().y);
+  const leftScale = useTransform(() => leftPose.get().scale);
+  const leftClip = useTransform(() => leftPose.get().clip);
+  const leftOpacity = useTransform(() => leftPose.get().opacity);
 
   // What the event handlers need from the latest render.
   const latest = useRef({ index, count, open, page, stage, fit, maxZoom, reducedMotion, onExited });
@@ -506,7 +540,7 @@ function LightboxViewer({
 
   // Follow the thumbnail for as long as the image is travelling: the page may scroll or reflow
   // underneath, and the image has to land on where the thumbnail is now.
-  useEffect(() => progress.on("change", measure), [progress, measure]);
+  useEffect(() => flight.on("change", measure), [flight, measure]);
 
   useEffect(() => {
     const resize = () => setStage(viewport());
@@ -521,6 +555,53 @@ function LightboxViewer({
     onStaged(true);
   }, [stageNode, onStaged]);
 
+  // Hand the pose over when the index changes while open: the image on its way out carries on from
+  // where it is, and the one coming in is already fitted. Paging straight back swaps them again, so
+  // an image that was still leaving turns around instead of snapping to rest.
+  const viewed = useRef({ open, index, left: null as number | null });
+  useLayoutEffect(() => {
+    const was = viewed.current;
+    if (was.index === index) {
+      was.open = open;
+      return;
+    }
+    viewed.current = { open, index, left: was.index };
+    const live = was.open && open;
+    const returning = live && was.left === index;
+    const thumbnail = origin.get();
+    for (const [value, left, rest, spring] of [
+      [flight, leftFlight, 1, TRAVEL],
+      [zoom, leftZoom, 1, SETTLE],
+      [panX, leftPanX, 0, SETTLE],
+      [panY, leftPanY, 0, SETTLE],
+    ] as const) {
+      const out = { at: value.get(), velocity: value.getVelocity() };
+      const back = { at: returning ? left.get() : rest, velocity: returning ? left.getVelocity() : 0 };
+      left.jump(live ? out.at : rest);
+      value.jump(reducedMotion ? rest : back.at);
+      // With reduced motion the leaving image only fades, so it holds its zoom while it does.
+      if (!live || reducedMotion) continue;
+      if (out.at !== rest) animate(left, rest, { ...spring, velocity: out.velocity });
+      if (back.at !== rest) animate(value, rest, { ...spring, velocity: back.velocity });
+    }
+    if (returning) origin.set(leftOrigin.get());
+    leftOrigin.set(thumbnail);
+  }, [
+    open,
+    index,
+    reducedMotion,
+    flight,
+    zoom,
+    panX,
+    panY,
+    origin,
+    leftFlight,
+    leftZoom,
+    leftPanX,
+    leftPanY,
+    leftOrigin,
+  ]);
+
   // Open, close, and every release of a dismiss drag. Each animation starts from the value on
   // screen, so reversing mid-flight turns around from where the image is.
   const shown = useRef({ open, index });
@@ -533,6 +614,7 @@ function LightboxViewer({
     if (open && !was.open && was.index !== index) {
       for (const [value, rest] of [
         [progress, 0],
+        [flight, 0],
         [fade, 0],
         [dragX, 0],
         [dragY, 0],
@@ -555,6 +637,7 @@ function LightboxViewer({
     };
     if (open) {
       animate(progress, 1, travel);
+      animate(flight, 1, travel);
       animate(fade, 0, reducedMotion ? FADE : SETTLE);
       home(dragX, toss.x);
       home(dragY, toss.y);
@@ -574,7 +657,8 @@ function LightboxViewer({
       if (reducedMotion) value.jump(rest);
       else animate(value, rest, SETTLE);
     }
-    animate(progress, 0, {
+    animate(progress, 0, travel);
+    animate(flight, 0, {
       ...travel,
       onComplete: () => {
         if (!latest.current.open) latest.current.onExited();
@@ -587,6 +671,7 @@ function LightboxViewer({
     reducedMotion,
     measure,
     progress,
+    flight,
     origin,
     fade,
     dragX,
@@ -605,11 +690,6 @@ function LightboxViewer({
     settled.current = { index, page };
     const toss = trackToss.current;
     trackToss.current = { velocity: 0, flick: false };
-    if (was.index !== index) {
-      zoom.jump(1);
-      panX.jump(0);
-      panY.jump(0);
-    }
     if (reducedMotion || was.page !== page) {
       trackX.jump(target);
       return;
@@ -618,7 +698,7 @@ function LightboxViewer({
     const distance = trackX.get() - target;
     if (Math.abs(distance) > page * 1.5) trackX.jump(target + Math.sign(distance) * page);
     animate(trackX, target, { ...(toss.flick ? FLICK : SETTLE), velocity: toss.velocity });
-  }, [index, page, releases, reducedMotion, trackX, zoom, panX, panY]);
+  }, [index, page, releases, reducedMotion, trackX]);
 
   const centre = () => ({ x: latest.current.stage.width / 2, y: latest.current.stage.height / 2 });
 
@@ -912,7 +992,9 @@ function LightboxViewer({
 
   const image = images[index];
   const paged = count > 1;
-  const slots = [index - 1, index, index + 1].filter((slot) => slot >= 0 && slot < count);
+  const slots = images.flatMap((_, slot) =>
+    Math.abs(slot - index) <= 1 || (Math.abs(slot - index) === 2 && slot === trail.before) ? [slot] : [],
+  );
 
   return (
     <DialogPrimitive.Portal keepMounted>
@@ -953,6 +1035,7 @@ function LightboxViewer({
           >
             {slots.map((slot) => {
               const current = slot === index;
+              const left = !current && slot === leftSlot;
               const box = current ? fit : fitOf(slot);
               const picture = images[slot];
               return (
@@ -976,11 +1059,11 @@ function LightboxViewer({
                       width: box.width,
                       height: box.height,
                       backgroundImage: picture.thumbnail ? `url("${picture.thumbnail}")` : undefined,
-                      x: current ? imageX : 0,
-                      y: current ? imageY : 0,
-                      scale: current ? imageScale : 1,
-                      clipPath: current ? imageClip : `inset(0px round ${RADIUS}px)`,
-                      opacity: current ? imageOpacity : 1,
+                      x: current ? imageX : left ? leftX : 0,
+                      y: current ? imageY : left ? leftY : 0,
+                      scale: current ? imageScale : left ? leftScale : 1,
+                      clipPath: current ? imageClip : left ? leftClip : `inset(0px round ${RADIUS}px)`,
+                      opacity: current ? imageOpacity : left ? leftOpacity : 1,
                     }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}

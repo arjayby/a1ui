@@ -75,6 +75,19 @@ describe("AlertDialog", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog", { hidden: true })).toBeNull());
   });
 
+  it("lets clicks through to the page as soon as it starts closing", async () => {
+    render(<Example defaultOpen />);
+    const dialog = await screen.findByRole("alertdialog");
+    const backdrop = document.querySelector('[data-slot="alert-dialog-backdrop"]');
+    expect(dialog).not.toHaveStyle({ pointerEvents: "none" });
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    // Both are still on screen, playing the exit.
+    expect(dialog).toBeInTheDocument();
+    expect(dialog).toHaveStyle({ pointerEvents: "none" });
+    expect(backdrop).toHaveStyle({ pointerEvents: "none" });
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  });
+
   it("follows controlled state and skips the shake with no motion", async () => {
     function Controlled() {
       const [open, setOpen] = useState(true);

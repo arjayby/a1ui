@@ -68,6 +68,38 @@ test("morph panel stays visible when reopened while it is still closing", async 
   await expect.poll(() => dialog.evaluate((element) => getComputedStyle(element).opacity)).toBe("1");
 });
 
+test("closing the morph panel early does not keep fading its content in", async ({ page }) => {
+  await page.goto("/components/popover");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const opacities = await page.locator(".demo-frame").evaluate(async (element) => {
+    const trigger = [...element.querySelectorAll("button")].find((button) => button.textContent === "Share")!;
+    const opacity = () => {
+      const body = element.querySelector('[data-slot="popover-body"]');
+      return body ? Number(getComputedStyle(body).opacity) : null;
+    };
+    trigger.click();
+    // The body waits out a delay before it fades in, so close once it has only just started.
+    const began = performance.now();
+    while ((opacity() ?? 0) < 0.02 && performance.now() - began < 2000) {
+      await new Promise(requestAnimationFrame);
+    }
+    element
+      .querySelector('[data-slot="popover-body"]')!
+      .dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    const frames: number[] = [];
+    for (let frame = 0; frame < 60; frame++) {
+      await new Promise(requestAnimationFrame);
+      const value = opacity();
+      if (value === null) break;
+      frames.push(value);
+    }
+    return frames;
+  });
+  expect(opacities.length).toBeGreaterThan(3);
+  // The close itself may land a frame late; after that the content only holds or fades.
+  expect(Math.max(...opacities.slice(2))).toBeLessThanOrEqual(opacities[1] + 0.01);
+});
+
 test("with morph off, the panel grows out of its trigger and closes on Escape", async ({ page }) => {
   await page.goto("/components/popover");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");

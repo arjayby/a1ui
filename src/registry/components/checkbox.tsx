@@ -119,7 +119,9 @@ export function Checkbox({
           transition={{
             d: { duration: seconds, ease: [0.4, 0, 0.2, 1] },
             pathLength: { duration: marked ? seconds : seconds * 0.6, ease: [0.65, 0, 0.35, 1] },
-            opacity: { duration: marked ? 0 : seconds * 0.6 },
+            // A round cap shows as a dot even at zero length, so the mark also fades. Checked again
+            // halfway out, it fades back up instead of snapping to solid.
+            opacity: { duration: marked ? Math.min(0.05, seconds) : seconds * 0.6 },
           }}
         />
       </svg>
