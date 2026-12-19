@@ -204,7 +204,7 @@ export function ConfirmButton({
   const currentLabel = state === "holding" ? holdingLabel : state === "confirmed" ? confirmedLabel : label;
 
   return (
-    <span className="inline-flex flex-col items-start">
+    <span className="inline-flex max-w-full flex-col items-start">
       <Button
         ref={buttonRef}
         type="button"
@@ -215,8 +215,9 @@ export function ConfirmButton({
         data-animation={animation}
         aria-label={currentLabel}
         aria-describedby={`${id}-instructions`}
+        title={currentLabel}
         disabled={disabled}
-        className={`relative isolate w-40 touch-none overflow-hidden transition-[color,background-color,border-color,box-shadow,scale] select-none motion-safe:data-[state=holding]:scale-[0.97] ${className ?? ""}`}
+        className={`relative isolate max-w-full min-w-40 touch-none overflow-hidden transition-[color,background-color,border-color,box-shadow,scale] select-none motion-safe:data-[state=holding]:scale-[0.97] ${className ?? ""}`}
         onPointerDown={(event) => {
           if (disabled || holdRef.current || confirmedRef.current || !event.isPrimary || event.button !== 0)
             return;
@@ -267,13 +268,25 @@ export function ConfirmButton({
           className="pointer-events-none absolute inset-0 -z-10 bg-[var(--confirm-fill,currentColor)] opacity-20"
           style={{ transform: `${vertical ? "scaleY" : "scaleX"}(0)`, transformOrigin: origins[direction] }}
         />
-        <span aria-hidden="true" className="relative grid h-5 w-full overflow-hidden">
+        <span
+          aria-hidden="true"
+          className="relative grid h-5 w-full min-w-0 grid-cols-[minmax(0,1fr)] overflow-hidden"
+        >
+          {/* Every label takes up its width from the start, so the button fits the longest one and
+              never resizes between states. Drawn as generated content, so it is not found as text. */}
+          {[label, holdingLabel, confirmedLabel].map((text, index) => (
+            <span
+              key={index}
+              data-label={text}
+              className={`invisible col-start-1 row-start-1 whitespace-nowrap before:content-[attr(data-label)] ${index === 2 ? "pl-5.5" : ""}`}
+            />
+          ))}
           <AnimatePresence initial={false}>
             <motion.span
               key={state}
               data-slot="confirm-button-content"
               data-state={state}
-              className="col-start-1 row-start-1 inline-flex w-full items-center justify-center gap-1.5"
+              className="col-start-1 row-start-1 inline-flex w-full min-w-0 items-center justify-center gap-1.5"
               initial={reducedMotion ? false : "hidden"}
               animate="visible"
               exit={reducedMotion ? "visible" : "exit"}
@@ -290,10 +303,10 @@ export function ConfirmButton({
               )}
               <span
                 data-slot="confirm-button-label"
-                className={`grid h-5 text-center ${state === "confirmed" ? "text-[var(--status-success,#15803d)]" : ""}`}
+                className={`grid h-5 min-w-0 text-center ${state === "confirmed" ? "text-[var(--status-success,#15803d)]" : ""}`}
               >
                 <motion.span
-                  className="col-start-1 row-start-1 whitespace-nowrap"
+                  className="col-start-1 row-start-1 truncate"
                   variants={{ hidden: preset.label.initial, visible, exit: preset.label.exit }}
                   transition={swapTransition(contentDuration)}
                 >
