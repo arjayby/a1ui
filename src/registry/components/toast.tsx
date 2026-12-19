@@ -81,7 +81,11 @@ export function ToastProvider({
   toastManager,
 }: ToastProviderProps) {
   return (
-    <ToastPrimitive.Provider timeout={timeout} limit={Math.max(1, Math.floor(max))} toastManager={toastManager}>
+    <ToastPrimitive.Provider
+      timeout={timeout}
+      limit={Math.max(1, Math.floor(max))}
+      toastManager={toastManager}
+    >
       {children}
     </ToastPrimitive.Provider>
   );
@@ -266,7 +270,7 @@ function ToastItem({
           className="flex items-start gap-3 p-4 pr-10 transition-opacity duration-200 data-behind:not-data-expanded:opacity-0"
         >
           <ToastIcon type={toast.type} seconds={seconds} />
-          <div className="grid min-w-0 flex-1 gap-1">
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-1 [overflow-wrap:anywhere]">
             <ToastPrimitive.Title
               data-slot="toast-title"
               render={<div />}
@@ -286,7 +290,7 @@ function ToastItem({
             {toast.actionProps && (
               <ToastPrimitive.Action
                 data-slot="toast-action"
-                className="border-border hover:bg-muted focus-visible:ring-ring/30 mt-2 inline-flex h-7 w-fit items-center rounded-md border px-2.5 text-xs font-medium outline-none focus-visible:ring-3"
+                className="border-border hover:bg-muted focus-visible:ring-ring/30 mt-2 inline-flex min-h-7 w-fit max-w-full items-center rounded-md border px-2.5 py-1 text-left text-xs font-medium outline-none focus-visible:ring-3"
               />
             )}
           </div>
