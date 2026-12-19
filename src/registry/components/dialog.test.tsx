@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -108,6 +108,28 @@ describe("Dialog", () => {
     expect(closing).toHaveAttribute("inert");
     await waitFor(() => expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull());
     expect(document.querySelectorAll('[data-slot="dialog-viewport"]')).toHaveLength(0);
+  });
+
+  it("gives DialogHeader's ref to the caller and keeps the corner button last in the tab order", async () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <Dialog defaultOpen duration={0}>
+        <DialogContent>
+          <DialogHeader ref={ref}>
+            <DialogTitle>Saved</DialogTitle>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose>Done</DialogClose>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Saved" });
+    expect(ref.current).toHaveAttribute("data-slot", "dialog-header");
+    const buttons = [...dialog.querySelectorAll("button")].map(
+      (button) => button.getAttribute("aria-label") ?? button.textContent,
+    );
+    expect(buttons).toEqual(["Done", "Close"]);
   });
 
   it("requires the Dialog root", () => {
