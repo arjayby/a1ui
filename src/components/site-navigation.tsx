@@ -16,7 +16,6 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { Switch } from "@/registry/components/switch";
 import registry from "../../registry.json";
@@ -107,7 +106,6 @@ export function DocsHeader() {
   return (
     <header className="docs-header">
       <SidebarTrigger className="shrink-0" />
-      <Separator orientation="vertical" className="mr-1 min-h-4 self-center" />
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList className="flex-nowrap gap-1.5 text-[13px]">
           <BreadcrumbItem className="hidden md:inline-flex">

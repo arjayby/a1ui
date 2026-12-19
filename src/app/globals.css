@@ -302,22 +302,19 @@ h6 {
   text-transform: uppercase;
 }
 
-/* One sheet of paper: the sidebar and the main pane share the page ground, parted by a
-   full-height hairline that meets the toolbar's. It slides away with the sidebar. */
+/* One sheet of paper: the sidebar and the main pane share the page ground, with no rule
+   or card edge between them. */
 .docs-shell {
   min-height: 100dvh;
-}
-
-.docs-sidebar {
-  border-right: 1px solid var(--line);
 }
 
 .docs-main {
   min-width: 0;
   background: var(--background);
+  box-shadow: none;
 }
 
-/* A flat toolbar on the page's own paper, closed by a hairline. */
+/* A flat toolbar on the page's own paper. */
 .docs-header {
   position: sticky;
   top: 0;
@@ -328,7 +325,6 @@ h6 {
   align-items: center;
   gap: var(--space-3);
   padding-inline: var(--space-4);
-  border-bottom: 1px solid var(--line);
   background: var(--background);
 }
 
@@ -406,7 +402,7 @@ h6 {
 }
 
 /* The dot sits outside the row so labels keep their alignment: in the gutter for a top-level
-   row, and centred on the tree line for a page inside a category. */
+   row, and under the category's caret for a page inside one. */
 [data-sidebar="sidebar"] [data-slot="menu-dot"] {
   left: -7px;
 }

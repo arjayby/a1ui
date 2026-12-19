@@ -182,7 +182,7 @@ export function AppSidebar() {
                         <span className="flex-1">{category.title}</span>
                       </SidebarMenuButton>
                       <CollapsibleContent>
-                        <SidebarMenuSub className="mr-0 pr-0">
+                        <SidebarMenuSub className="mr-0 border-l-0 pr-0">
                           {category.items.map((item) => {
                             const href = `${section.base}/${item.slug}`;
                             const current = pathname === href;
