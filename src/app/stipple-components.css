@@ -49,11 +49,12 @@
   .ui-icon-button:is(:hover, :active) {
     background: var(--paper-300);
   }
-  /* Outline and ghost are local: a quiet button with a drawn edge, and one with no fill at rest. */
+  /* Outline and ghost are local: a paper-50 button in a faint edge, and one with no fill at rest. */
   .ui-button[data-variant="outline"] {
-    border-color: var(--line-strong);
-    background: transparent;
+    border-color: var(--line-field);
+    background: var(--control);
     color: var(--ink);
+    box-shadow: var(--shadow-control);
   }
   .ui-button[data-variant="ghost"] {
     background: transparent;
@@ -116,7 +117,7 @@
     outline-offset: 2px;
     box-shadow: none;
   }
-  /* Inputs are small raised things: paper-50 inside a line-strong edge. */
+  /* Inputs are small raised things: paper-50 inside a faint line-field edge. */
   .ui-input {
     display: block;
     width: 100%;
@@ -138,7 +139,7 @@
     opacity: 1;
   }
   .ui-input:hover:not(:disabled, :focus-visible) {
-    border-color: var(--ink);
+    border-color: var(--line-strong);
   }
   .ui-input[aria-invalid="true"] {
     border-color: var(--danger);
@@ -188,7 +189,8 @@
     width: 16px;
     height: 16px;
     place-items: center;
-    border: 1px solid var(--input);
+    /* line-strong, not the fields' faint edge: an empty box has nothing else to show it. */
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-sm);
     background: var(--control);
     pointer-events: none;
@@ -245,7 +247,7 @@
     width: 38px;
     height: 22px;
     align-items: center;
-    border: 1px solid var(--input);
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-full);
     padding: 2px;
     background: var(--control);
@@ -335,7 +337,7 @@
   }
   .ui-badge[data-variant="outline"] {
     background: transparent;
-    border-color: var(--line-strong);
+    border-color: var(--line-field);
   }
   .ui-badge[data-variant="success"],
   .ui-alert[data-variant="success"] {
@@ -377,7 +379,8 @@
   .ui-overlay:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
   }
-  /* Floating layers are paper-float sheets with one line-strong edge. They appear; they do not travel. */
+  /* Floating layers are paper-float sheets: a faint edge over a soft shadow, deeper for dialogs
+     than for menus. They appear; they do not travel. */
   .ui-dialog {
     position: fixed;
     top: 50%;
@@ -394,7 +397,7 @@
     padding: var(--space-6);
     background: var(--popover);
     color: var(--foreground);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--float-overlay);
     transition: opacity var(--motion-fast) ease;
   }
   .ui-dialog:not(.ui-sheet):is([data-starting-style], [data-ending-style]) {
@@ -409,15 +412,10 @@
     max-height: 100dvh;
     transform: none;
     border-radius: 0;
-    border-left: 1px solid var(--line-strong);
-    box-shadow: none;
     /* The one thing that travels: a drawer has to come from its edge to be read as one. */
     transition:
       opacity var(--motion-fast) ease,
       transform 200ms ease;
-  }
-  .ui-dialog.ui-sheet[data-side="left"] {
-    border-right: 1px solid var(--line-strong);
   }
   .ui-dialog.ui-sheet:is([data-starting-style], [data-ending-style]) {
     transform: translateX(100%);
@@ -468,7 +466,7 @@
     border-radius: var(--radius-md);
     background: var(--popover);
     color: var(--foreground);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--float-popup);
     transition: opacity var(--motion-fast) ease;
   }
   .ui-popover:is([data-starting-style], [data-ending-style]),
@@ -618,7 +616,7 @@
     padding-right: 56px;
     background: var(--popover);
     color: var(--foreground);
-    box-shadow: var(--shadow-overlay);
+    box-shadow: var(--float-popup);
     transition: opacity var(--motion-fast) ease;
   }
   .ui-toast:is([data-starting-style], [data-ending-style]) {

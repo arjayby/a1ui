@@ -27,16 +27,17 @@
   --text-4xl: 64px;
 
   /*
-   * Paper is flat. Control-level shadows are dropped; floating layers trade theirs
-   * for one drawn edge in line-strong.
+   * Small shadows are the control shadow and larger ones the popup or overlay shadow.
+   * Registry layers that take shadow-lg and above draw their own border; the ones on
+   * shadow-md (Tooltip) do not, so that step brings the line-float edge with it.
    */
   --shadow-2xs: 0 0 #0000;
-  --shadow-xs: 0 0 #0000;
-  --shadow-sm: 0 0 #0000;
-  --shadow-md: 0 0 0 1px var(--line-strong);
-  --shadow-lg: 0 0 0 1px var(--line-strong);
-  --shadow-xl: 0 0 0 1px var(--line-strong);
-  --shadow-2xl: 0 0 0 1px var(--line-strong);
+  --shadow-xs: var(--shadow-control);
+  --shadow-sm: var(--shadow-control);
+  --shadow-md: var(--float-popup);
+  --shadow-lg: var(--shadow-popup);
+  --shadow-xl: var(--shadow-overlay);
+  --shadow-2xl: var(--shadow-overlay);
 }
 
 @theme inline {
@@ -412,8 +413,6 @@ h6 {
 .ui-dialog.ui-sheet[data-side="left"] {
   right: auto;
   left: 0;
-  border-right: 1px solid var(--line-strong);
-  border-left: 0;
 }
 
 .ui-dialog.ui-sheet[data-sidebar="sidebar"] {

@@ -6,7 +6,7 @@ The design rules, tokens and component guidelines are in [DESIGN.md](../../DESIG
 
 The structure (spacing, radii, type sizes, components) comes from the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)), version `1794650883-043f`, copied on November 14, 2026.
 
-The colours, typefaces and tracking come from [brijr/ui](https://ui.bridger.to), read from its published stylesheet in light and dark on December 19, 2026. They replaced Stipple's bone paper, cobalt, Endless and JetBrains Mono. [tokens.json](./tokens.json) holds the current values and is edited here; [source.json](./source.json) records each change.
+The colours, typefaces, tracking, edges and shadows come from [brijr/ui](https://ui.bridger.to), read from its published stylesheet in light and dark on December 19, 2026. They replaced Stipple's bone paper, cobalt, Endless and JetBrains Mono. [tokens.json](./tokens.json) holds the current values and is edited here; [source.json](./source.json) records each change.
 
 This replaces Graphite, which the site used from November 6 to November 14, 2026. The Graphite tokens, fonts and component styles were removed; nothing reads them any more.
 
@@ -14,7 +14,7 @@ This replaces Graphite, which the site used from November 6 to November 14, 2026
 
 `src/app/stipple-tokens.css` has two parts. Part 1 mirrors `tokens.json`: the colours for Paper on `:root` and for Night on `.dark`, and the spacing, radius, halftone and type-style tokens. Part 2 maps the shadcn role names (`background`, `card`, `primary`, `ring` and the rest) onto those tokens. `src/app/globals.css` maps the roles to Tailwind and Fumadocs. Paper is the default theme and the theme toggle switches to Night, where the greys turn over and the brand fill becomes near-white.
 
-Tailwind's `rounded-sm`, `rounded-md` and `rounded-lg` resolve to Stipple's 4, 8 and 10px radii. Its `text-xl` to `text-4xl` sizes resolve to Stipple's heading and display sizes, and its shadows to nothing or to a single `line-strong` edge. Font weights are Tailwind's own. Spacing tokens (`--space-1` to `--space-32`) are CSS variables and leave Tailwind's numeric spacing scale untouched.
+Tailwind's `rounded-sm`, `rounded-md` and `rounded-lg` resolve to Stipple's 4, 8 and 10px radii. Its `text-xl` to `text-4xl` sizes resolve to Stipple's heading and display sizes, and its shadows to Stipple's `shadow-control`, `shadow-popup` and `shadow-overlay`. Font weights are Tailwind's own. Spacing tokens (`--space-1` to `--space-32`) are CSS variables and leave Tailwind's numeric spacing scale untouched.
 
 Everything a person wrote is set in Inter; code, readouts and the small labels use Geist Mono. `src/app/layout.tsx` loads both with `next/font/google`, which downloads them at build time and self-hosts them. `src/lib/og-image.tsx` fetches TrueType copies from Google Fonts, because the image renderer cannot read woff2. Both need network access during a build.
 

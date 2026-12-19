@@ -82,6 +82,8 @@
   --paper-300: #e5e5e5;
   --paper-float: #ffffff;
   --line: #e5e5e5;
+  --line-field: #e5e5e5;
+  --line-float: #0000000f;
   --line-strong: #8c8c8c;
   --ink: #0a0a0a;
   --ink-muted: #666666;
@@ -102,6 +104,9 @@
   --signal-red: #e5604f;
   --signal-amber: #e9b949;
   --signal-green: #3fb46c;
+  --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-popup: 0 1px 3px rgba(0, 0, 0, 0.06), 0 8px 20px -6px rgba(0, 0, 0, 0.12);
+  --shadow-overlay: 0 2px 6px rgba(0, 0, 0, 0.06), 0 24px 48px -12px rgba(0, 0, 0, 0.2);
   --shadow-window: 0 28px 48px -20px rgba(0, 0, 0, 0.35), 0 4px 10px -2px rgba(0, 0, 0, 0.2);
 }
 
@@ -118,6 +123,8 @@
   --paper-300: #333333;
   --paper-float: #1c1c1c;
   --line: #ffffff1a;
+  --line-field: #ffffff26;
+  --line-float: #ffffff1a;
   --line-strong: #6e6e6e;
   --ink: #fafafa;
   --ink-muted: #a1a1a1;
@@ -133,6 +140,9 @@
   --success: #42cb80;
   --warning: #f0b13f;
   --danger: #fd7f7d;
+  --shadow-control: 0 0 #0000;
+  --shadow-popup: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 24px -6px rgba(0, 0, 0, 0.6);
+  --shadow-overlay: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 48px -12px rgba(0, 0, 0, 0.7);
   --shadow-window: 0 28px 56px -20px rgba(0, 0, 0, 0.7), 0 4px 10px -2px rgba(0, 0, 0, 0.5);
 }
 
@@ -160,7 +170,7 @@
   --accent-foreground: var(--ink);
   --border: var(--line);
   --hairline: var(--line);
-  --input: var(--line-strong);
+  --input: var(--line-field);
   --ring: var(--brand);
   --primary: var(--brand);
   --primary-hover: var(--brand-hover);
@@ -190,19 +200,22 @@
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
   --sidebar-ring: var(--brand);
-  /* Paper is flat. A floating layer is a paper-float sheet with one drawn edge. Local. */
-  --shadow-overlay: 0 0 0 1px var(--line-strong);
+  /* A floating layer is a paper-float sheet: a faint line-float edge over a soft shadow. Local. */
+  --float-popup: 0 0 0 1px var(--line-float), var(--shadow-popup);
+  --float-overlay: 0 0 0 1px var(--line-float), var(--shadow-overlay);
 }
 
 .dark {
   --overlay: rgb(0 0 0 / 0.6);
 }
 
-/* Increased contrast: hairlines take the strong line and secondary copy takes ink. */
+/* Increased contrast: every faint line takes the strong one and secondary copy takes ink. */
 @media (prefers-contrast: more) {
   :root,
   .dark {
     --line: var(--line-strong);
+    --line-field: var(--line-strong);
+    --line-float: var(--line-strong);
     --ink-muted: var(--ink);
     --ink-faint: var(--ink);
   }

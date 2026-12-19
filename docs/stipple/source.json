@@ -41,6 +41,13 @@
       "source": "https://ui.bridger.to",
       "change": "Bone paper and cobalt became neutral greys with a near-black (Paper) or near-white (Night) brand fill; cobalt-* tokens were renamed brand-* and window-*. This supersedes the 2026-11-14 colour change. Values are in tokens.json.",
       "publishedTo": null
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "edges and shadows",
+      "source": "https://ui.bridger.to",
+      "change": "Text fields, outline buttons and floating layers trade their line-strong edge for brijr/ui's fainter lines (line-field, line-float) and soft shadows (shadow-control, shadow-popup, shadow-overlay). Checkboxes, radios and switches keep line-strong.",
+      "publishedTo": null
     }
   ]
 }
