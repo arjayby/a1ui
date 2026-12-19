@@ -172,6 +172,25 @@ export interface PopoverContentProps {
   children?: ReactNode;
 }
 
+/** Room kept between a morph panel and the sides of the screen, in pixels. */
+const SCREEN_EDGE = 8;
+
+// Slides a morph panel sideways until it is on screen. It is pinned over the trigger by CSS, so
+// nothing else stops it hanging off when the trigger sits near an edge. Runs as the panel mounts,
+// before Motion measures where the trigger's shape has to travel to.
+function keepOnScreen(positioner: HTMLDivElement | null) {
+  if (!positioner) return;
+  const place = () => {
+    const { left, right } = positioner.getBoundingClientRect();
+    const end = document.documentElement.clientWidth - SCREEN_EDGE;
+    const shift = Math.max(SCREEN_EDGE - left, Math.min(0, end - right));
+    positioner.style.setProperty("--popover-shift", `${shift}px`);
+  };
+  place();
+  window.addEventListener("resize", place);
+  return () => window.removeEventListener("resize", place);
+}
+
 const morphSide: Record<Side, string> = {
   top: "top-auto! bottom-0!",
   bottom: "top-0! bottom-auto!",
@@ -206,6 +225,7 @@ export function PopoverContent({
           <PopoverPrimitive.Portal keepMounted container={popover.anchorRef}>
             {/* Pinned over the trigger: Base UI's floating position lands a frame late for a shared layout. */}
             <PopoverPrimitive.Positioner
+              ref={keepOnScreen}
               side={side}
               align={align}
               className={`absolute! z-50 w-max! transform-none! ${morphSide[side]} ${morphAlign[align]}`}
@@ -216,7 +236,7 @@ export function PopoverContent({
                 finalFocus={finalFocus}
                 data-slot="popover-content"
                 data-morph=""
-                className={`text-popover-foreground relative isolate w-72 max-w-[calc(100vw-2rem)] p-4 text-sm outline-none ${className ?? ""}`}
+                className={`text-popover-foreground relative left-(--popover-shift) isolate w-72 max-w-[calc(100vw-2rem)] p-4 text-sm outline-none ${className ?? ""}`}
                 render={
                   // Base UI keeps the popup visible only while the popup itself animates.
                   // `animate` restores opacity when reopened mid-exit; without it the panel stays invisible.
