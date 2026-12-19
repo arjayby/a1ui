@@ -110,3 +110,38 @@ test("catalog, registry, and agent docs include the alert dialog", async ({ page
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/alert-dialog");
 });
+
+for (const width of [320, 672]) {
+  test(`long content scrolls between a pinned title and reachable buttons at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 568 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/break-ui?data=worst&only=alert-dialog");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await page.locator('[data-slot="alert-dialog-trigger"]').click();
+    const popup = page.getByRole("alertdialog");
+    await expect(popup).toHaveCSS("opacity", "1");
+    // Focus lands on the first footer button without scrolling the text away.
+    await expect(popup.getByRole("button", { name: "Keep the file" })).toBeFocused();
+    expect(await popup.evaluate((element) => element.scrollTop)).toBe(0);
+    expect(await popup.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+
+    const frame = (await popup.boundingBox())!;
+    for (const position of ["start", "middle"]) {
+      if (position === "middle") {
+        await popup.evaluate((element) => element.scrollTo(0, element.scrollHeight / 2));
+      }
+      const title = (await popup.locator('[data-slot="alert-dialog-title"]').boundingBox())!;
+      expect(title.y - frame.y).toBeCloseTo(25, 0);
+      for (const button of await popup.locator('[data-slot="alert-dialog-footer"] button').all()) {
+        const box = (await button.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(frame.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+        expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height);
+        // The label wraps inside its button.
+        expect(await button.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+      }
+    }
+  });
+}
