@@ -200,3 +200,13 @@ test("catalog, source, and registry expose the installable dropdown", async ({ p
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/dropdown-menu");
 });
+
+test("long rows wrap instead of being cut off on a 320px screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/break-ui?data=worst&only=dropdown-menu");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  const menu = page.locator('[data-slot="dropdown-menu-content"]');
+  await expect(menu).toBeVisible();
+  expect(await menu.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0);
+});
