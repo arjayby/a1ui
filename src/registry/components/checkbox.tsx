@@ -139,7 +139,7 @@ export function Checkbox({
       className={`inline-flex cursor-pointer items-start gap-3 text-sm select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 ${className ?? ""}`}
     >
       {box}
-      <span className="grid gap-1">
+      <span className="grid min-w-0 gap-1 [overflow-wrap:anywhere]">
         <span
           id={labelId}
           data-slot="checkbox-text"

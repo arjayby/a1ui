@@ -60,3 +60,18 @@ test("catalog, registry, and agent docs include the checkbox", async ({ page, re
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/checkbox");
 });
+
+test("an unbreakable word wraps inside a narrow container", async ({ page }) => {
+  await page.goto("/break-ui?data=worst&only=controls");
+  const { label, container } = await page
+    .locator('[data-slot="checkbox-label"]')
+    .evaluate((element: HTMLElement) => {
+      const parent = element.parentElement!;
+      parent.style.width = "160px";
+      return {
+        label: element.querySelector('[data-slot="checkbox-text"]')!.getBoundingClientRect().right,
+        container: parent.getBoundingClientRect().right,
+      };
+    });
+  expect(label).toBeLessThanOrEqual(container);
+});
