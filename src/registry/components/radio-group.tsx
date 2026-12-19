@@ -183,7 +183,7 @@ export function RadioGroupItem({
         />
       )}
       {radio}
-      <span className="grid gap-1">
+      <span className="grid min-w-0 gap-1 [overflow-wrap:anywhere]">
         <span id={labelId} data-slot="radio-group-label" className={`leading-5 ${card ? "font-medium" : ""}`}>
           {label}
         </span>

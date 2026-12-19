@@ -73,3 +73,13 @@ test("catalog, registry, and agent docs include the radio group", async ({ page,
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/radio-group");
 });
+
+test("an unbreakable word wraps inside its card", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/break-ui?data=worst&only=controls");
+  const rights = await page
+    .locator('[data-slot="radio-group-item"]')
+    .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().right));
+  expect(rights).toHaveLength(4);
+  for (const right of rights) expect(right).toBeLessThanOrEqual(304);
+});
