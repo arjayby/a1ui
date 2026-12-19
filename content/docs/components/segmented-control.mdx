@@ -57,7 +57,7 @@ export function SegmentedControlExample() {
 
 ## API reference
 
-Click an option and the thumb slides to it. Press the thumb and it shrinks; drag and it stays under the point where you grabbed it, across every segment, and resists when pulled past either end. Let go and it lands on the option nearest to where the throw was heading, carrying the pointer's speed into the spring, so a flick overshoots slightly and a slow release does not. The thumb can be caught again while it is still settling. The value changes on release, not while dragging.
+Click an option and the thumb slides to it. Press the thumb and it shrinks; drag and it stays under the point where you grabbed it, across every segment, and resists when pulled past either end. Let go and it lands on the option nearest to where the throw was heading, carrying the pointer's speed into the spring, so a flick overshoots slightly and a slow release does not. The thumb can be caught again while it is still settling, and a click without a drag always chooses the option under it, even while the thumb is passing over. The value changes on release, not while dragging.
 
 The labels are drawn twice. The copy in the thumb's text colour is clipped to the thumb, so a label inverts exactly where the thumb covers it and stays legible at every position.
 

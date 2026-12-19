@@ -266,6 +266,12 @@ export function SegmentedControl<T extends string = string>({
     animate(press, 0, criticalSpring(0.2));
     let target = selectedIndex;
     let velocity = 0;
+    // A press that never became a drag is a click, and the click wins: it chooses the option under
+    // it, even when it landed on a thumb that was only passing over on its way to another one.
+    if (!active.moved && !cancelled) {
+      const under = Math.floor(active.samples[0].at);
+      if (options[under] && !options[under].disabled) target = under;
+    }
     if (active.moved && !cancelled) {
       if (reducedMotion) {
         target = scrubIndex ?? selectedIndex;

@@ -187,13 +187,15 @@ test("a throw carries the thumb past where it was let go, and it can be caught m
         const stillAt = position();
         const dragging = element.hasAttribute("data-dragging");
         element.dispatchEvent(new PointerEvent("pointerup", init));
+        await frame();
         return {
           seenAt: at,
           heldAt,
           stillAt,
           dragging,
-          far,
-          checked: items[far].getAttribute("aria-checked"),
+          // The press was at the thumb's middle, so this is the option it landed on.
+          under: Math.floor(at + 0.5),
+          checked: items.findIndex((item) => item.getAttribute("aria-checked") === "true"),
         };
       }
     }
@@ -203,9 +205,37 @@ test("a throw carries the thumb past where it was let go, and it can be caught m
   expect(caught.dragging).toBe(true);
   expect(caught.stillAt).toBe(caught.heldAt);
   expect(Math.abs(caught.heldAt - caught.seenAt)).toBeLessThan(0.2);
-  // Letting go without dragging lets it carry on to the option that was clicked.
-  expect(caught.checked).toBe("true");
-  await expect.poll(async () => (await measure(control)).position).toBeCloseTo(caught.far, 2);
+  // Letting go without dragging is a click, and it chooses the option under the pointer rather than
+  // the one the thumb was on its way to.
+  expect(caught.checked).toBe(caught.under);
+  await expect.poll(async () => (await measure(control)).position).toBeCloseTo(caught.under, 2);
+});
+
+test("every quick click chooses its option, even under a thumb that is passing over", async ({ page }) => {
+  await page.goto(route);
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await revealed(page);
+  const control = page.locator(".demo-frame").getByRole("radiogroup", { name: "Range" });
+  await control.scrollIntoViewIfNeeded();
+  for (const dir of ["ltr", "rtl"]) {
+    await control.evaluate((element, value) => element.parentElement!.setAttribute("dir", value), dir);
+    const { items } = await measure(control);
+    const y = items[0].top + items[0].height / 2;
+    for (const gap of [0, 50, 120]) {
+      for (const [first, second, third] of [
+        [0, 1, 0],
+        [0, 2, 1],
+        [3, 0, 2],
+      ]) {
+        for (const index of [first, second, third]) {
+          await page.mouse.click(items[index].left + items[index].width / 2, y);
+          await page.waitForTimeout(gap);
+        }
+        await expect(control.getByRole("radio").nth(third)).toHaveAttribute("aria-checked", "true");
+        await expect.poll(async () => (await measure(control)).position).toBeCloseTo(third, 2);
+      }
+    }
+  }
 });
 
 test("is a radio group for the keyboard, in both writing directions", async ({ page }) => {
@@ -236,8 +266,7 @@ test("is a radio group for the keyboard, in both writing directions", async ({ p
   await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Tab");
   for (const name of names) await expect(radio(name)).not.toBeFocused();
-  // Let the thumb come to rest on Week first. While it is still crossing Month from the keys
-  // above, a press there picks the thumb up instead of choosing the option.
+  // The thumb comes to rest on Week, and a click then carries it on to Month.
   await expect.poll(async () => (await measure(view)).position).toBeCloseTo(1, 2);
   await radio("Month").click();
   await expect(radio("Month")).toHaveAttribute("aria-checked", "true");
