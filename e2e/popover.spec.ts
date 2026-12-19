@@ -163,3 +163,17 @@ test("catalog, registry, and agent docs include the popover", async ({ page, req
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/popover");
 });
+
+test("morph panel slides back on screen when its trigger is at either edge", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const direction of ["ltr", "rtl"]) {
+    await page.goto(`/break-ui?data=demo&only=popover&dir=${direction}`);
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    await page.locator('[data-slot="popover-anchor"] [data-slot="popover-trigger"]').click();
+    const panel = page.locator('[data-slot="popover-content"][data-morph]');
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
+});

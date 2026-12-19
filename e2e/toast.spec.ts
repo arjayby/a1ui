@@ -133,3 +133,24 @@ test("catalog, registry, and agent docs include the toast", async ({ page, reque
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/toast");
 });
+
+test("long words and action labels wrap inside the toast, clear of its close button", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/break-ui?data=worst&only=toast");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.getByRole("button", { name: "Show toasts" }).click();
+  await expect(page.locator('[data-slot="toast"]')).toHaveCount(3);
+  const overflow = await page.locator('[data-slot="toast"]').evaluateAll((toasts) =>
+    toasts.map((toast) => {
+      const close = toast.querySelector('[data-slot="toast-close"]')!.getBoundingClientRect();
+      const parts = [...toast.querySelectorAll<HTMLElement>("[data-slot^=toast-]")].filter((part) =>
+        ["toast-title", "toast-description", "toast-action"].includes(part.dataset.slot!),
+      );
+      return parts.map((part) => ({
+        hidden: Math.max(part.scrollWidth - part.clientWidth, part.scrollHeight - part.clientHeight),
+        underClose: part.getBoundingClientRect().right > close.left + 1,
+      }));
+    }),
+  );
+  for (const part of overflow.flat()) expect(part).toEqual({ hidden: 0, underClose: false });
+});

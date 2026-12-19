@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ComponentProps,
+  type FocusEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -25,6 +26,14 @@ function criticalSpring(visualDuration: number) {
 // A damped side-to-side shake, in pixels, played when the backdrop is clicked. It starts from
 // wherever the popup is, so clicking again mid-shake does not snap it back to the middle first.
 const SHAKE = [null, -10, 9, -6, 4, -2, 0];
+
+// A label too long for one line wraps and the button grows with it. One line keeps the usual height.
+const WRAPPING_BUTTON = "h-auto min-h-9 max-w-full shrink py-1.5 whitespace-normal [overflow-wrap:anywhere]";
+
+// Scrolls a focused control out from under the pinned title and footer.
+function keepInView({ target, currentTarget }: FocusEvent<HTMLElement>) {
+  if (target !== currentTarget) target.scrollIntoView?.({ block: "nearest" });
+}
 
 type AlertDialogContextValue = {
   open: boolean;
@@ -155,8 +164,13 @@ export function AlertDialogContent({
         data-shaking={shaking || undefined}
         initialFocus={initialFocus}
         finalFocus={finalFocus}
+        onFocus={keepInView}
         style={{ pointerEvents: dialog.open ? undefined : "none" }}
-        className={`bg-background text-foreground border-border fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border p-6 shadow-xl outline-none ${className ?? ""}`}
+        // The popup scrolls under its title and footer, which stay pinned. They paint over the text
+        // with the popup's own color, which any element wrapped around them passes on. The scroll
+        // margins keep a focused control in between clear of them; `keepInView` applies them in
+        // Safari, whose own scroll on focus ignores them.
+        className={`bg-background text-foreground border-border fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl border p-6 shadow-xl outline-none [:where(&_:has([data-slot=alert-dialog-title],[data-slot=alert-dialog-footer]))]:bg-inherit [:where(&_:not([data-slot=alert-dialog-footer]_*))]:scroll-mt-20 [:where(&_:not([data-slot=alert-dialog-footer]_*))]:scroll-mb-36 ${className ?? ""}`}
         render={
           <motion.div
             variants={{ open: { opacity: 1, scale: 1 }, closed: { opacity: 0, scale: 0.94 } }}
@@ -175,6 +189,10 @@ export function AlertDialogContent({
   );
 }
 
+// Pinned parts let go on very short screens, where they would leave no room to scroll.
+const PINNED =
+  "sticky z-10 bg-inherit before:absolute before:-inset-x-6 before:-z-10 before:bg-inherit [@media(max-height:20rem)]:relative [@media(max-height:20rem)]:inset-auto!";
+
 export interface AlertDialogTitleProps {
   className?: string;
   children?: ReactNode;
@@ -184,7 +202,7 @@ export function AlertDialogTitle({ className, children }: AlertDialogTitleProps)
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={`text-lg leading-snug font-semibold ${className ?? ""}`}
+      className={`${PINNED} top-0 text-lg leading-snug font-semibold [overflow-wrap:anywhere] before:-top-6 before:-bottom-2 ${className ?? ""}`}
     >
       {children}
     </AlertDialogPrimitive.Title>
@@ -200,7 +218,7 @@ export function AlertDialogDescription({ className, children }: AlertDialogDescr
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={`text-muted-foreground mt-2 text-sm leading-relaxed ${className ?? ""}`}
+      className={`text-muted-foreground mt-2 text-sm leading-relaxed [overflow-wrap:anywhere] ${className ?? ""}`}
     >
       {children}
     </AlertDialogPrimitive.Description>
@@ -216,7 +234,7 @@ export function AlertDialogFooter({ className, children }: AlertDialogFooterProp
   return (
     <div
       data-slot="alert-dialog-footer"
-      className={`mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end ${className ?? ""}`}
+      className={`${PINNED} bottom-0 mt-6 flex flex-col-reverse gap-2 before:-top-4 before:-bottom-6 sm:flex-row sm:flex-wrap sm:justify-end ${className ?? ""}`}
     >
       {children}
     </div>
@@ -229,7 +247,7 @@ export function AlertDialogCancel(props: AlertDialogCancelProps) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      render={<Button variant="outline" />}
+      render={<Button variant="outline" className={WRAPPING_BUTTON} />}
       {...props}
     />
   );
@@ -244,7 +262,7 @@ export function AlertDialogAction({ variant = "default", ...props }: AlertDialog
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-action"
-      render={<Button variant={variant} />}
+      render={<Button variant={variant} className={WRAPPING_BUTTON} />}
       {...props}
     />
   );

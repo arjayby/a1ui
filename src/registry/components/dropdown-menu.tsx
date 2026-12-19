@@ -50,7 +50,7 @@ export function DropdownMenuContent({ className = "", ...props }: DropdownMenuCo
       <LayoutGroup id={id}>
         <BaseContent
           {...props}
-          className={`bg-popover/80 [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate origin-(--transform-origin) text-left backdrop-blur-xl backdrop-saturate-150 transition-[opacity,scale] duration-150 ease-out data-closed:animate-none data-ending-style:scale-95 data-ending-style:opacity-0 data-open:animate-none data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none motion-reduce:duration-0 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className}`}
+          className={`bg-popover/80 [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-w-[calc(100vw-2rem)] origin-(--transform-origin) text-left [overflow-wrap:anywhere] backdrop-blur-xl backdrop-saturate-150 transition-[opacity,scale] duration-150 ease-out data-closed:animate-none data-ending-style:scale-95 data-ending-style:opacity-0 data-open:animate-none data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none motion-reduce:duration-0 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className}`}
         />
       </LayoutGroup>
     </LastHighlightContext.Provider>

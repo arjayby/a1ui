@@ -399,7 +399,7 @@ export function ContextMenuContent({
 }
 
 const ROW =
-  "relative flex min-h-7 cursor-default items-center gap-2 rounded-[calc(var(--radius-md)-var(--spacing))] px-2 py-1 text-xs font-medium outline-none select-none data-disabled:opacity-50 data-inset:pl-8 data-[variant=destructive]:text-destructive pointer-coarse:min-h-11 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "relative flex min-h-7 cursor-default items-center gap-2 rounded-[calc(var(--radius-md)-var(--spacing))] px-2 py-1 text-xs font-medium [overflow-wrap:anywhere] outline-none select-none data-disabled:opacity-50 data-inset:pl-8 data-[variant=destructive]:text-destructive pointer-coarse:min-h-11 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 type RowState = { highlighted: boolean; open?: boolean; checked?: boolean };
 
@@ -587,7 +587,7 @@ export function ContextMenuLabel({ className = "", inset, ...props }: ContextMen
       {...props}
       data-slot="context-menu-label"
       data-inset={inset ? "" : undefined}
-      className={`text-muted-foreground px-2 py-1.5 text-xs data-inset:pl-8 ${className}`}
+      className={`text-muted-foreground px-2 py-1.5 text-xs [overflow-wrap:anywhere] data-inset:pl-8 ${className}`}
     />
   );
 }
@@ -615,7 +615,7 @@ export function ContextMenuShortcut({ className = "", ...props }: ContextMenuSho
       {...props}
       aria-hidden="true"
       data-slot="context-menu-shortcut"
-      className={`text-muted-foreground ml-auto pl-4 text-xs tracking-widest contrast-more:text-inherit ${className}`}
+      className={`text-muted-foreground ml-auto shrink-0 pl-4 text-xs tracking-widest contrast-more:text-inherit ${className}`}
     />
   );
 }

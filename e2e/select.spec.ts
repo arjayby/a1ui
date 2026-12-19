@@ -191,3 +191,19 @@ test("catalog, registry, and agent docs include the select", async ({ page, requ
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/select");
 });
+
+test("a list with long labels stays on a 320px screen and cuts them with an ellipsis", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/break-ui?data=worst&only=select");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.getByRole("combobox").first().click();
+  const list = page.locator('[data-slot="select-content"]');
+  await expect(list).toHaveCSS("opacity", "1");
+  await expect(list).toHaveCSS("transform", "none");
+  const box = (await list.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  const label = list.locator('[data-slot="select-item-text"]').first();
+  expect(await label.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  await expect(label).toHaveAttribute("title", (await label.textContent())!);
+});
