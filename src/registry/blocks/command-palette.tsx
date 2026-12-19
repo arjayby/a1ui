@@ -92,16 +92,53 @@ function positionBonus(text: string, index: number) {
   return 0;
 }
 
+// Letters that are a variant of another one without carrying a separate accent to take off.
+const LETTERS: Record<string, string> = {
+  ı: "i",
+  ł: "l",
+  đ: "d",
+  ð: "d",
+  ħ: "h",
+  ø: "o",
+  ß: "ss",
+  æ: "ae",
+  œ: "oe",
+  þ: "th",
+  ς: "σ",
+};
+
 /**
- * Matches the query's characters in order anywhere in the text, and picks the alignment that favors
- * word starts and unbroken runs. Returns `null` when a character is missing.
+ * Lowercases text and takes its accents off, one written character at a time, so "wisniewska" finds
+ * "Wiśniewska". `sources[i]` is where in the text the character behind `folded[i]` starts and ends.
+ * Only the accents of Latin, Greek and Cyrillic go: marks in other scripts make different letters.
+ */
+function fold(text: string) {
+  let folded = "";
+  const sources: [start: number, end: number][] = [];
+  for (const { 0: character, index } of text.matchAll(/\P{M}\p{M}*|\p{M}+/gu)) {
+    let plain = character.toLowerCase();
+    // Plain English letters have nothing to take off, and a long list folds thousands of them.
+    if (plain.length > 1 || plain > "\x7f") {
+      plain = plain
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .normalize("NFC")
+        .replace(/[ıłđðħøßæœþς]/g, (letter) => LETTERS[letter]);
+    }
+    folded += plain;
+    for (let unit = 0; unit < plain.length; unit++) sources.push([index, index + character.length]);
+  }
+  return { folded, sources };
+}
+
+/**
+ * Matches the query's characters in order anywhere in the text, ignoring case and accents, and picks
+ * the alignment that favors word starts and unbroken runs. Returns `null` when a character is missing.
  */
 export function matchCommand(query: string, text: string): CommandMatch | null {
-  const needle = query.toLowerCase().replace(/\s+/g, "");
+  const needle = fold(query).folded.replace(/\s+/g, "");
   if (!needle) return { score: 0, indices: [] };
-  const lowered = text.toLowerCase();
-  // A few characters change length when lowercased, which would shift the indices.
-  const hay = lowered.length === text.length ? lowered : text;
+  const { folded: hay, sources } = fold(text);
   const rows = needle.length;
   const columns = hay.length;
   if (rows > columns) return null;
@@ -118,9 +155,12 @@ export function matchCommand(query: string, text: string): CommandMatch | null {
     for (let j = 0; j < columns; j++) {
       if (needle[i] === hay[j]) {
         let score = NO_MATCH;
-        if (i === 0) score = j * GAP_OUTER + positionBonus(text, j);
+        if (i === 0) score = j * GAP_OUTER + positionBonus(text, sources[j][0]);
         else if (j > 0) {
-          score = Math.max(within[i - 1][j - 1] + positionBonus(text, j), ending[i - 1][j - 1] + RUN);
+          score = Math.max(
+            within[i - 1][j - 1] + positionBonus(text, sources[j][0]),
+            ending[i - 1][j - 1] + RUN,
+          );
         }
         endingRow[j] = score;
         best = Math.max(score, best + gap);
@@ -137,15 +177,23 @@ export function matchCommand(query: string, text: string): CommandMatch | null {
   if (score === NO_MATCH) return null;
 
   // Walk back from the end to recover which characters the best alignment used.
-  const indices = new Array<number>(rows);
+  const used = new Array<number>(rows);
   let inRun = false;
   for (let i = rows - 1, j = columns - 1; i >= 0; i--) {
     for (; j >= 0; j--) {
       if (ending[i][j] !== NO_MATCH && (inRun || ending[i][j] === within[i][j])) {
         inRun = i > 0 && j > 0 && within[i][j] === ending[i - 1][j - 1] + RUN;
-        indices[i] = j--;
+        used[i] = j--;
         break;
       }
+    }
+  }
+  // The whole character is marked, with its accent, even when only part of it was typed.
+  const indices: number[] = [];
+  for (const position of used) {
+    const [start, end] = sources[position];
+    for (let index = start; index < end; index++) {
+      if (index > (indices.at(-1) ?? -1)) indices.push(index);
     }
   }
   return { score, indices };

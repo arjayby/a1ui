@@ -569,3 +569,13 @@ test("the palette fits a phone screen and rows run on tap", async ({ page }) => 
   await expect(page.getByText("Ran “Blocks”")).toBeVisible();
   await expect(page.locator(popup)).toHaveCount(0);
 });
+
+test("search finds accented names typed without their accents and marks them whole", async ({ page }) => {
+  await page.goto("/break-ui?data=worst&only=command-palette");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  await page.locator(trigger).click();
+  await page.locator(input).fill("istanbul");
+  const hit = page.locator('[data-slot="command-palette-item"]').filter({ hasText: "İstanbul office" });
+  await expect(hit).toBeVisible();
+  await expect(hit.locator("mark")).toHaveText(["İstanbul"]);
+});
