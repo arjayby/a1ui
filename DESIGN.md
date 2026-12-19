@@ -113,6 +113,7 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 | `mono-sm`    | 11 / 18     | 0        | Durations, counters, keyboard hints.                                                       |
 
 - Emphasise with size or by stepping from `ink-muted` to `ink`; `<strong>` in docs prose is weight 600. Inter is loaded upright only, and `font-synthesis: none` on `body` stops the browser faking an italic.
+- Until the two files arrive, text is set in local fonts sized to match (`Inter Placeholder` and `Geist Mono Placeholder` in `globals.css`), so the swap changes the letters and not the layout. Size columns of text in `em`, not `ch`, which changes with the font.
 - Inter is preloaded for Latin; its other subsets load when a page needs them. Typographic quotes and dashes are fine in new copy.
 - `mono-label` is the only uppercase style besides the wordmark. Write labels in sentence case and let the style uppercase them.
 - Keep running text under 62 characters wide (`--container-reading`).

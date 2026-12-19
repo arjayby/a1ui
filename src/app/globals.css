@@ -5,6 +5,31 @@
 @import "./stipple-components.css";
 
 /*
+ * What text is set in until next/font's files arrive (src/app/layout.tsx), sized like them so the swap
+ * changes the letters and not the layout. Arial at 107.5% runs as wide as Inter over the docs' copy.
+ * Geist Mono needs a monospace: next/font's own fallback is a stretched Arial, so inline code, badges
+ * and labels all changed width. Every font listed for it is 0.6em a character, the same as Geist Mono.
+ * The overrides are each web font's ascent and descent, divided by the size adjustment.
+ */
+@font-face {
+  font-family: "Inter Placeholder";
+  src: local("Arial");
+  size-adjust: 107.5%;
+  ascent-override: 90.14%;
+  descent-override: 22.42%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Mono Placeholder";
+  src:
+    local("Menlo"), local("Menlo Regular"), local("Courier New"), local("Liberation Mono"),
+    local("DejaVu Sans Mono"), local("Droid Sans Mono");
+  ascent-override: 100.5%;
+  descent-override: 29.5%;
+  line-gap-override: 0%;
+}
+
+/*
  * Tailwind reads Stipple through its own theme names. --font-sans, --font-mono and
  * --radius-sm/md/lg come straight from stipple-tokens.css; the rest is set here.
  */
@@ -98,7 +123,9 @@
   /* Header rows and other bands that read as a strip inside a well. */
   --well-band: var(--paper-200);
   --tracking-normal: var(--type-body-tracking);
-  --container-reading: 62ch;
+  /* 62 characters of Inter (its 0 is 0.631em). In em, not ch, which is the width of whichever font is
+     showing: the column was 40px narrower until Inter arrived, then widened and re-wrapped. */
+  --container-reading: 39.11em;
   --container-content: 1120px;
   --opacity-disabled: 50%;
   --opacity-muted: 64%;
