@@ -1,4 +1,4 @@
-/* Site components in Stipple: flat paper, cobalt for the one primary action, mono labels,
+/* Site components in Stipple: flat paper, a solid brand fill for the one primary action, mono labels,
    120ms colour changes and nothing that travels (see DESIGN.md). */
 
 @layer components {
@@ -14,8 +14,8 @@
     border: 1px solid transparent;
     border-radius: var(--radius-md);
     padding: 0 calc(var(--space-4) - 1px);
-    background: var(--cobalt-500);
-    color: var(--on-cobalt);
+    background: var(--brand);
+    color: var(--on-brand);
     font-family: var(--font-sans);
     font-size: var(--type-label-size);
     font-weight: 400;
@@ -30,14 +30,14 @@
       background-color var(--motion-fast) ease,
       color var(--motion-fast) ease;
   }
-  /* Primary: the one cobalt fill a view may have. */
+  /* Primary: the one brand fill a view may have. */
   .ui-button:hover,
   .ui-button[data-preview-state="hover"] {
-    background: var(--cobalt-600);
+    background: var(--brand-hover);
   }
   .ui-button:active:not(:disabled),
   .ui-button[data-preview-state="active"] {
-    background: var(--cobalt-700);
+    background: var(--brand-active);
   }
   /* Quiet: everything else. */
   .ui-button[data-variant="secondary"],
@@ -63,18 +63,18 @@
     background: var(--paper-200);
   }
   /* Destructive is local too: a solid danger fill with on-danger ink, matching Swipe Row's
-     destructive action, and darkening on hover and press like the primary fill. */
+     destructive action, and darkening on hover and press. */
   .ui-button[data-variant="destructive"] {
-    background: var(--danger);
+    background: var(--danger-fill);
     color: var(--on-danger);
   }
   .ui-button[data-variant="destructive"]:hover,
   .ui-button[data-variant="destructive"][data-preview-state="hover"] {
-    background: color-mix(in srgb, var(--danger) 88%, black);
+    background: color-mix(in srgb, var(--danger-fill) 88%, black);
   }
   .ui-button[data-variant="destructive"]:active:not(:disabled),
   .ui-button[data-variant="destructive"][data-preview-state="active"] {
-    background: color-mix(in srgb, var(--danger) 78%, black);
+    background: color-mix(in srgb, var(--danger-fill) 78%, black);
   }
   .ui-button[data-size="sm"] {
     min-height: 28px;
@@ -105,7 +105,7 @@
   .ui-button:disabled {
     pointer-events: none;
   }
-  /* Focus: a solid 2px cobalt-ink outline, offset 2px, on every control. */
+  /* Focus: a solid 2px brand outline, offset 2px, on every control. */
   .ui-button:focus-visible,
   .ui-button[data-preview-state="focus"],
   .ui-icon-button:focus-visible,
@@ -331,7 +331,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-full);
-    background: var(--cobalt-ink);
+    background: var(--brand);
   }
   .ui-badge[data-variant="outline"] {
     background: transparent;
@@ -377,7 +377,7 @@
   .ui-overlay:is([data-starting-style], [data-ending-style]) {
     opacity: 0;
   }
-  /* Floating layers are paper-50 sheets with one line-strong edge. They appear; they do not travel. */
+  /* Floating layers are paper-float sheets with one line-strong edge. They appear; they do not travel. */
   .ui-dialog {
     position: fixed;
     top: 50%;
@@ -392,7 +392,7 @@
     transform: translate(-50%, -50%);
     border-radius: var(--radius-lg);
     padding: var(--space-6);
-    background: var(--card);
+    background: var(--popover);
     color: var(--foreground);
     box-shadow: var(--shadow-overlay);
     transition: opacity var(--motion-fast) ease;
@@ -526,7 +526,7 @@
     text-align: left;
     text-transform: uppercase;
   }
-  /* Segmented control: a paper-200 track; the current tab is a paper-50 chip in cobalt-ink. */
+  /* Segmented control: a paper-200 track; the current tab is a paper-50 chip in ink. */
   .ui-tabs-list {
     display: flex;
     flex-wrap: wrap;
@@ -552,11 +552,11 @@
       color var(--motion-fast) ease;
   }
   .ui-tabs-trigger:not([data-active]):hover {
-    color: var(--cobalt-ink);
+    color: var(--ink);
   }
   .ui-tabs-trigger[data-active] {
     background: var(--paper-50);
-    color: var(--cobalt-ink);
+    color: var(--ink);
   }
   .ui-tabs-trigger:disabled {
     opacity: var(--opacity-disabled);

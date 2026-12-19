@@ -34,6 +34,13 @@
       "source": "https://ui.bridger.to",
       "change": "Endless and JetBrains Mono became Inter and Geist Mono, with brijr/ui's tracking. Values are in tokens.json.",
       "publishedTo": null
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "colour",
+      "source": "https://ui.bridger.to",
+      "change": "Bone paper and cobalt became neutral greys with a near-black (Paper) or near-white (Night) brand fill; cobalt-* tokens were renamed brand-* and window-*. This supersedes the 2026-11-14 colour change. Values are in tokens.json.",
+      "publishedTo": null
     }
   ]
 }

@@ -56,6 +56,9 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--danger);
   --color-destructive-foreground: var(--on-danger);
+  /* As a fill, destructive is one solid red in both themes; as text it is lifted at night. */
+  --background-color-destructive: var(--danger-fill);
+  --background-color-danger: var(--danger-fill);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -173,7 +176,7 @@
   --color-fd-card: var(--card);
   --color-fd-card-foreground: var(--card-foreground);
   --color-fd-border: var(--border);
-  --color-fd-primary: var(--cobalt-ink);
+  --color-fd-primary: var(--ink);
   --color-fd-primary-foreground: var(--background);
   --color-fd-secondary: var(--secondary);
   --color-fd-secondary-foreground: var(--secondary-foreground);
@@ -195,7 +198,7 @@
     font-size: var(--type-label-size);
   }
 
-  /* Focus is a solid 2px cobalt-ink outline, offset 2px, on every interactive element. */
+  /* Focus is a solid 2px brand outline, offset 2px, on every interactive element. */
   a:focus-visible,
   button:focus-visible,
   select:focus-visible {
@@ -257,8 +260,13 @@ h6 {
   text-wrap: balance;
 }
 
+/* The badge puts page-coloured text on its destructive fill, which is too dark for it at night. */
+.dark [data-slot="badge"][data-variant="destructive"] {
+  color: var(--on-danger);
+}
+
 ::selection {
-  background: var(--cobalt-wash);
+  background: var(--brand-wash);
   color: var(--ink);
 }
 
@@ -272,7 +280,7 @@ h6 {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  background: var(--cobalt-ink);
+  background: var(--brand);
   /* The bare mark. The favicon (src/app/icon.svg) has a background, so it cannot be the mask. */
   mask: url("/brand-mark.svg") center / contain no-repeat;
   mask-mode: alpha;
@@ -283,9 +291,9 @@ h6 {
   height: 32px;
 }
 
-/* The wordmark: the name in Inter, uppercase, tracked 0.14em, in cobalt-ink. */
+/* The wordmark: the name in Inter, uppercase, tracked 0.14em, in brand. */
 .wordmark {
-  color: var(--cobalt-ink);
+  color: var(--brand);
   font-family: var(--font-sans);
   font-size: 18px;
   letter-spacing: 0.14em;
@@ -353,7 +361,7 @@ h6 {
 [data-sidebar="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]) {
   height: 34px;
   border-radius: var(--radius-md);
-  color: var(--foreground);
+  color: var(--muted-foreground);
   font-family: var(--font-sans);
   font-size: var(--type-label-size);
   letter-spacing: var(--type-label-tracking);
@@ -380,9 +388,10 @@ h6 {
   text-transform: uppercase;
 }
 
-/* Hovered rows turn cobalt-ink. The current page keeps its ink and is marked by the menu's dot. */
-[data-sidebar="sidebar"] :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):hover {
-  color: var(--cobalt-ink);
+/* Rows rest in ink-muted and turn ink on hover. The current page stays ink, beside the menu's dot. */
+[data-sidebar="sidebar"]
+  :is([data-sidebar="menu-button"], [data-sidebar="menu-sub-button"]):is(:hover, [data-active]) {
+  color: var(--ink);
 }
 
 [data-sidebar="sidebar"] [data-menu-item] {
@@ -537,8 +546,8 @@ h6 {
   }
 }
 
-.catalog-row:is(:hover, :focus-within) :is(.catalog-row-link, .catalog-row-arrow) {
-  color: var(--cobalt-ink);
+.catalog-row:is(:hover, :focus-within) .catalog-row-arrow {
+  color: var(--ink);
 }
 
 .catalog-row:is(:hover, :focus-within) .catalog-row-arrow {
@@ -646,7 +655,7 @@ h6 {
 }
 
 .docs-toc-link:hover {
-  color: var(--cobalt-ink);
+  color: var(--ink);
 }
 
 /* The current section is marked by the menu's dot; its text only steps up from muted to ink. */
@@ -722,12 +731,12 @@ h6 {
 
 /* The one place prose takes weight. */
 .docs-article-body :where(strong):not(:where(.not-prose, .not-prose *)) {
-  color: var(--cobalt-ink);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .docs-article-body :where(a):not(:where(.not-prose, .not-prose *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)) {
-  color: var(--cobalt-ink);
+  color: var(--ink);
   font-weight: 400;
 }
 

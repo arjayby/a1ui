@@ -15,10 +15,10 @@ export default function AppleIcon() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#ece9df",
+        background: "#f9f9f9",
       }}
     >
-      <svg width="100" height="100" viewBox="0 0 256 256" fill="#3444da">
+      <svg width="100" height="100" viewBox="0 0 256 256" fill="#171717">
         <path d={brandMarkPath} />
       </svg>
     </div>,

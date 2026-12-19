@@ -1,8 +1,8 @@
 # Stipple design system
 
-Stipple is the design system for a1ui's site chrome and its local UI components: dotted ink on bone paper. It has three materials. Warm paper stays flat and nearly empty. One electric cobalt appears as ink and as a floating window. Mono type marks whatever came from the machine. This file is the reference for people and agents building on it.
+Stipple is the design system for a1ui's site chrome and its local UI components: dotted ink on neutral paper. It has three materials. Paper stays flat and nearly empty. One solid brand fill, near-black on light and near-white on dark, marks the action and whatever is on. Mono type marks whatever came from the machine. This file is the reference for people and agents building on it.
 
-The source is the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)). It was drawn for a landing page, so it defines nine components and no form controls, overlays or state colours beyond a tool log's. Where a1ui needs more, this repository extends it; every extension is marked **local** below. The typefaces and tracking come from [brijr/ui](https://ui.bridger.to).
+The structure comes from the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)), which was drawn for a landing page; every extension this repository needed is marked **local** below. The colours, typefaces and tracking come from [brijr/ui](https://ui.bridger.to), in both themes.
 
 ## In this repository
 
@@ -16,7 +16,7 @@ The source is the **Stipple** design system in Claude Design ([artifact](https:/
 | Fonts                                                                | `next/font/google` in [`src/app/layout.tsx`](src/app/layout.tsx); share images in [`src/lib/og-image.tsx`](src/lib/og-image.tsx) |
 
 - Paper (light) is the default theme; the theme toggle switches to Night (`<html class="dark">`).
-- Use the Stipple tokens (`var(--paper-100)`, `var(--cobalt-ink)`) in site CSS, and the shadcn roles (`bg-background`, `text-muted-foreground`) in components. Never use raw hex values.
+- Use the Stipple tokens (`var(--paper-100)`, `var(--ink-muted)`) in site CSS, and the shadcn roles (`bg-background`, `text-muted-foreground`) in components. Never use raw hex values.
 - Tailwind's `rounded-sm`/`md`/`lg` resolve to Stipple's 4/8/10px radii. `rounded-xs` is 4px and `rounded-xl` and above stop at 10px, so nothing is rounder than a window.
 - Tailwind's `text-xl` to `text-4xl` resolve to 22, 32, 48 and 64px (`heading-sm`, `heading-md`, `display-lg`, `display-xl`). `text-xs` to `text-lg` keep Tailwind's defaults so registry demos render as they install; site chrome sets Stipple's 13 and 15px sizes through the `--type-*` tokens.
 - Numbers that tick, count or line up take `tabular-nums`; Inter and Geist Mono both have tabular figures. Use `font-mono` as well only where the number is a machine readout.
@@ -30,10 +30,10 @@ To change a token, edit `docs/stipple/tokens.json` (or re-export it from Claude 
 ## Principles
 
 - **Paper first.** Most of every page is `paper-100` with nothing on it. If a page feels busy, remove something before you shrink anything.
-- **One cobalt.** Cobalt is the only hue with a job. It is ink (`cobalt-ink`) for the wordmark, links, hovered rows, the current page and the focus ring, and a fill for the primary Button, the landing window and every control that is on or selected. Nothing else is coloured.
-- **Dots, not drawings.** Pictures are dots in one ink: the landing's particle menu is drawn in `cobalt-ink`. No gradients outside the window, no 3D.
+- **One solid fill.** `brand` is the only fill with a job: the primary Button and every control that is on or selected. It is near-black in Paper and near-white in Night. The landing window is the one other filled area. Hue is kept for status.
+- **Dots, not drawings.** Pictures are dots in one ink: the landing's particle menu is drawn in `brand`. No gradients outside the window, no 3D.
 - **Show the work.** Mono type means "this came from the machine": code, install commands, counts, durations, keyboard shortcuts and the small labels.
-- **Regular first.** Site chrome is set in Inter Regular. Hierarchy comes from size, colour and space. Weight 600 is kept for `<strong>` in prose, and nothing is italic.
+- **Regular first.** Site chrome is set in Inter Regular. Hierarchy comes from size, ink and space. Weight 600 is kept for `<strong>` in prose, and nothing is italic.
 
 ## Voice
 
@@ -41,53 +41,56 @@ Stipple's source writes as one person talking to another, dry and specific: shor
 
 ## Colour
 
-Two themes share the same token names: **Paper** (light, the default) and **Night** (dark, derived from it).
+Two themes share the same token names: **Paper** (light, the default) and **Night** (dark). Both are neutral greys; colour appears only as status.
 
-- Set pages on `paper-100`. Use `paper-50` for raised things (inputs, menus, dialogs, cards) and `paper-200` for quiet fills (the quiet Button, badges, the tabs track, skeletons). `paper-300` is the hover of `paper-200`.
-- Set headings and body copy in `ink`, secondary copy in `ink-muted`, and mono labels, durations and fine print in `ink-faint`. `ink-faint` reads on `paper-50` and `paper-100` only.
-- Use `cobalt-ink` whenever cobalt is text or a mark on paper. Do not use `cobalt-500` or `cobalt-600` as text.
-- **Local:** Night's cobalts stay close to Paper's. The fills are identical. `cobalt-ink` is `#5b66e6`: Paper's `#3444da` lifted a third of the way toward Stipple's `#a9acff`. On Night's grounds it is 3.9:1 on `paper-100` and 3.6:1 on `paper-50`, enough for the focus ring and marks but below the 4.5:1 that small text needs (flagged).
-- **Local:** Night's `success` and `--warning` are lifted the same way: `#2f9057` and `#a17518`, 4.5:1 and 4.4:1 on Night's `paper-100`. `danger` is Paper's `#b62f25` in both themes, so the destructive fill looks the same in each; as text on Night it is 3.0:1 on `paper-100` and 2.7:1 on `paper-50`, below the 4.5:1 that small text needs (flagged).
-- Use `cobalt-500` and `cobalt-600` only as fills, with `on-cobalt` on top.
-- Mark the current row with `cobalt-wash` behind `ink`: the sidebar does this for the current page.
+- Set pages on `paper-100`. Use `paper-50` for raised things (inputs, cards), `paper-float` for layers above the page (menus, dialogs, toasts) and `paper-200` for quiet fills (the quiet Button, badges, the tabs track, skeletons). `paper-300` is the hover of `paper-200`. In Night each step up is a little lighter.
+- Set headings, body copy and links in `ink`, secondary copy and resting navigation in `ink-muted`, and mono labels, durations and fine print in `ink-faint`. Do not set `ink-faint` on `paper-300`.
+- Colour does not mark hover or links. A navigation label rests in `ink-muted` and turns `ink` on hover and when current; a link in prose is underlined `ink`; `<strong>` is weight 600.
+- `brand` fills an area for the primary Button and the on or selected state of a control: checked checkboxes and radios, switches that are on, pressed chips, the selected segment, page or tab, a slider's filled track and a completed key combo. Use the `primary` role for that fill and `on-primary` for anything on top of it, never `foreground` or a fixed white: the fill is light in Night. `brand` is also the ink of the mark, the wordmark, the particles and the focus ring.
+- Mark a selected row in a list or menu with `brand-wash` behind `ink`, not a fill.
+- Keep idle and neutral parts on paper and ink: unchecked controls, slider knobs, carets, tooltips and badges.
+- The landing window uses the `window` tokens and stays dark in both themes.
 - Use `line` for decorative hairlines and `line-strong` for any border that is the only edge of a control or a floating layer.
+- Use `success`, `warning` and `danger` as text or an icon, always beside a word or a sign. Night lifts them so they read as text. A solid destructive fill is `danger-fill` with `on-danger` text, the same red in both themes; Tailwind's `bg-destructive` resolves to it and `text-destructive` to `danger`.
 - `signal-red`, `signal-amber` and `signal-green` are the three window dots and nothing else.
-- Cobalt fills an area for the primary Button, the landing window and the on or selected state of a control: checked checkboxes and radios, switches that are on, pressed chips, the selected segment, page or tab, a slider's filled track and a completed key combo. Use the `primary` role for that fill and `on-primary` for anything on top of it, never `foreground` or a raw cobalt, so the colour changes in one place (`--primary` in `src/app/stipple-tokens.css`).
-- Keep idle and neutral parts on paper and ink: unchecked controls, slider knobs, carets, tooltips and badges. A selected row in a list or menu is still `accent` (`cobalt-wash` behind `ink`), not a fill.
 
 ### Roles
 
-Components read shadcn role names. Each one points at a Stipple token.
+Components read shadcn role names. Each one points at a Stipple token. Ratios are Paper, then Night.
 
-| Role                                   | Token                 | Notes                                                                                                |
-| -------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| `background`, `sidebar`                | `paper-100`           | The page, the sidebar, demo wells.                                                                   |
-| `card`, `popover`, `control`           | `paper-50`            | Raised ground.                                                                                       |
-| `muted`, `secondary`, `sidebar-accent` | `paper-200`           | Quiet fills and hover rows.                                                                          |
-| `foreground` and the `-foreground` set | `ink`                 | 12.4:1 on `paper-100` in Paper, 15.0:1 in Night.                                                     |
-| `muted-foreground`                     | `ink-muted`           | 6.7:1 on `paper-100`, 5.9:1 on `paper-200` in Paper.                                                 |
-| `subtle-foreground`                    | `ink-faint`           | 4.7:1 on `paper-100` in Paper. Not for `paper-200`.                                                  |
-| `accent` / `accent-foreground`         | `cobalt-wash` / `ink` | A selected or current row.                                                                           |
-| `border`, `hairline`, `sidebar-border` | `line`                | Decorative.                                                                                          |
-| `input`                                | `line-strong`         | 3.3:1 on `paper-100`, 3.6:1 on `paper-50` in Paper.                                                  |
-| `ring`, `sidebar-ring`                 | `cobalt-ink`          | 5.8:1 on `paper-100` in Paper, 3.9:1 in Night.                                                       |
-| `primary`, `sidebar-primary`           | `cobalt-500`          | Fill only: the primary Button and on or selected controls. Hover `cobalt-600`, pressed `cobalt-700`. |
-| `on-primary`                           | `on-cobalt`           | 6.0:1 on `cobalt-500`.                                                                               |
-| `success`, `danger`                    | `success`, `danger`   | 5.0:1 on `paper-100` in Paper; 4.5:1 and 3.0:1 in Night. Always beside an icon or a sign.            |
-| `chart-1` to `chart-5`                 | cobalt ramp           | `cobalt-300`, a 300/500 mix, `cobalt-500`, `cobalt-700`, a darker mix.                               |
+| Role                                   | Token                | Notes                                                                      |
+| -------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
+| `background`, `sidebar`                | `paper-100`          | The page, the sidebar, demo wells.                                         |
+| `card`, `control`                      | `paper-50`           | Raised ground.                                                             |
+| `popover`                              | `paper-float`        | Menus, popovers, tooltips, dialogs, toasts.                                |
+| `muted`, `secondary`, `sidebar-accent` | `paper-200`          | Quiet fills and hover rows.                                                |
+| `foreground` and the `-foreground` set | `ink`                | 18.8:1 and 19.0:1 on `paper-100`.                                          |
+| `muted-foreground`                     | `ink-muted`          | 5.5:1 and 7.7:1 on `paper-100`; 5.0:1 and 5.9:1 on `paper-200`.            |
+| `subtle-foreground`                    | `ink-faint`          | 5.0:1 and 7.7:1 on `paper-100`. Not for `paper-300`.                       |
+| `accent` / `accent-foreground`         | `brand-wash` / `ink` | A selected or current row.                                                 |
+| `border`, `hairline`, `sidebar-border` | `line`               | Decorative.                                                                |
+| `input`                                | `line-strong`        | 3.2:1 and 3.9:1 on `paper-100`; 3.4:1 and 3.6:1 on `paper-50`.             |
+| `ring`, `sidebar-ring`                 | `brand`              | 17.0:1 and 15.7:1 on `paper-100`.                                          |
+| `primary`, `sidebar-primary`           | `brand`              | Fill only. Hover `brand-hover`, pressed `brand-active`.                    |
+| `on-primary`, `primary-foreground`     | `on-brand`           | 17.2:1 and 14.2:1 on `brand`.                                              |
+| `success`, `warning`, `danger`         | same names           | 5.6, 5.9 and 6.6:1 in Paper, 9.5, 10.4 and 8.0:1 in Night, on `paper-100`. |
+| `chart-1` to `chart-5`                 | grey ramp            | Lightest to darkest, the same in both themes.                              |
+
+### Where this differs from brijr/ui
+
+- `paper-200` is `#f0f0f0`, not `#f5f5f5`: the quiet Button, badges and tab tracks have no edge here and need to show on the page.
+- `ink-muted` is `#666666`, not `#6c6c6c`, so secondary copy keeps 4.5:1 on `paper-300`.
+- `line-strong` takes brijr/ui's `control` colour and edges inputs, outline buttons and floating layers, where brijr/ui uses a fainter line and a soft shadow. Stipple is flat, so the edge does that work. Night's is the opaque `#6e6e6e`, because `chart-other` also uses it as a fill.
 
 ### Local colours
 
-Stipple does not define these. They exist because the component library needs them.
-
-| Token                                               | Paper                          | Night              | Why                                                                                  |
-| --------------------------------------------------- | ------------------------------ | ------------------ | ------------------------------------------------------------------------------------ |
-| `--warning`                                         | `#7d5400`                      | `#a17518`          | Password strength and warning badges. 5.5:1 on `paper-100` in Paper, 4.4:1 in Night. |
-| `--on-danger`                                       | `#ffffff`                      | same               | Text on a solid `danger` fill. 6.1:1 in both themes.                                 |
-| `--overlay`                                         | `rgb(42 38 31 / 0.32)`         | `rgb(0 0 0 / 0.6)` | The scrim behind modal dialogs and the mobile sidebar.                               |
-| `--success-soft`, `--warning-soft`, `--danger-soft` | 12% of the colour              | same               | Tints behind state text; `--danger-soft-hover` is 20%.                               |
-| `--chart-2`, `--chart-5`, `--chart-other`           | mixed from the Stipple cobalts | same               | Avatar tones and unread dots need five steps of one ramp.                            |
-| `--shadow-overlay`                                  | `0 0 0 1px` `line-strong`      | same               | The edge of a floating layer, in place of a shadow.                                  |
+| Token                                               | Paper                     | Night              | Why                                                       |
+| --------------------------------------------------- | ------------------------- | ------------------ | --------------------------------------------------------- |
+| `--on-danger`                                       | `#ffffff`                 | same               | Text on a solid `danger-fill`. 7.0:1 in both themes.      |
+| `--overlay`                                         | `rgb(10 10 10 / 0.32)`    | `rgb(0 0 0 / 0.6)` | The scrim behind modal dialogs and the mobile sidebar.    |
+| `--success-soft`, `--warning-soft`, `--danger-soft` | 12% of the colour         | same               | Tints behind state text; `--danger-soft-hover` is 20%.    |
+| `--chart-1` to `--chart-5`, `--chart-other`         | five greys, `line-strong` | same               | Avatar tones and unread dots need five steps of one ramp. |
+| `--shadow-overlay`                                  | `0 0 0 1px` `line-strong` | same               | The edge of a floating layer, in place of a shadow.       |
 
 ## Type
 
@@ -108,7 +111,7 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 | `mono-body`  | 13 / 24     | 0        | Code and terminal output.                                                                  |
 | `mono-sm`    | 11 / 18     | 0        | Durations, counters, keyboard hints.                                                       |
 
-- Emphasise with `cobalt-ink` or with size; `<strong>` in docs prose is `cobalt-ink` at weight 600. Inter is loaded upright only, and `font-synthesis: none` on `body` stops the browser faking an italic.
+- Emphasise with size or by stepping from `ink-muted` to `ink`; `<strong>` in docs prose is weight 600. Inter is loaded upright only, and `font-synthesis: none` on `body` stops the browser faking an italic.
 - Inter is preloaded for Latin; its other subsets load when a page needs them. Typographic quotes and dashes are fine in new copy.
 - `mono-label` is the only uppercase style besides the wordmark. Write labels in sentence case and let the style uppercase them.
 - Keep running text under 62 characters wide (`--container-reading`).
@@ -124,7 +127,7 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 - Corners are small: `radius-sm` 4px for chips, checkboxes and menu rows, `radius-md` 8px for buttons and inputs, `radius-lg` 10px for cards, dialogs and the window. `radius-full` is for dots, radios and switch tracks.
 - Paper surfaces are flat. There are no shadows; the landing window alone takes `shadow-window`. Cards and demo wells are set apart by a `line` hairline, catalog rows by a `line` rule between them, and floating layers (menus, popovers, tooltips, dialogs, toasts) by one `line-strong` edge.
 - Nothing is translucent and nothing blurs in the site chrome. Registry components keep their own backdrop blur.
-- Focus is a solid 2px `cobalt-ink` outline, offset 2px, on every interactive element. Inside the landing window it is `on-cobalt`.
+- Focus is a solid 2px `brand` outline, offset 2px, on every interactive element. Inside the landing window it is `on-window`.
 
 ## Motion
 
@@ -140,7 +143,7 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 
 ## Name and logo
 
-The a1ui name is set as a Stipple wordmark (`.wordmark`): Inter, uppercase, tracked 0.14em, in `cobalt-ink`. The brand mark beside it, the favicon and the Open Graph image use the same `cobalt-ink` on paper.
+The a1ui name is set as a Stipple wordmark (`.wordmark`): Inter, uppercase, tracked 0.14em, in `brand`. The brand mark beside it, the favicon and the Open Graph image use the same colour on paper.
 
 ## Components
 
@@ -148,25 +151,25 @@ a1ui implements these in `src/components/ui`, built on Base UI, styled in `src/a
 
 ### From Stipple
 
-| Stipple component                               | On this site                                                                                                                                                                                              |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Button                                          | `Button`. `default` is Stipple's primary (`cobalt-500`, hover `cobalt-600`, pressed `cobalt-700`); `secondary` is its quiet (`paper-200`, hover `paper-300`). 36px tall, `sm` 28px. One primary per view. |
-| Eyebrow                                         | `.stipple-eyebrow`, and the same `mono-label` style on badges, sidebar group titles and table column titles.                                                                                              |
-| WindowCard                                      | The landing card and the 404 card (`.landing-card`): a cobalt window with three window dots, a `heading-sm` title and `body-sm` copy, floating on `shadow-window`.                                        |
-| TopNav                                          | Its wordmark, in the sidebar header.                                                                                                                                                                      |
-| RuleLabel, ToolLog, Accordion, Footer, Halftone | Not built into the site chrome. Read them in the Claude Design artifact before adding one.                                                                                                                |
+| Stipple component                               | On this site                                                                                                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Button                                          | `Button`. `default` is Stipple's primary (`brand`, hover `brand-hover`, pressed `brand-active`); `secondary` is its quiet (`paper-200`, hover `paper-300`). 36px tall, `sm` 28px. One primary per view. |
+| Eyebrow                                         | `.stipple-eyebrow`, and the same `mono-label` style on badges, sidebar group titles and table column titles.                                                                                            |
+| WindowCard                                      | The landing card and the 404 card (`.landing-card`): a dark window with three window dots, a `heading-sm` title and `body-sm` copy, floating on `shadow-window`.                                        |
+| TopNav                                          | Its wordmark, in the sidebar header.                                                                                                                                                                    |
+| RuleLabel, ToolLog, Accordion, Footer, Halftone | Not built into the site chrome. Read them in the Claude Design artifact before adding one.                                                                                                              |
 
 ### Local
 
 Stipple has no equivalents for these; each follows its rules.
 
-- **Button** `outline` (a `line-strong` edge) and `ghost` (no fill at rest) hover to a paper fill, never to cobalt. `destructive` is a solid `danger` fill with `on-danger` text, the same as Swipe Row's destructive action, and darkens toward black on hover and press the way the primary fill does.
+- **Button** `outline` (a `line-strong` edge) and `ghost` (no fill at rest) hover to a paper fill, never to the brand fill. `destructive` is a solid `danger-fill` with `on-danger` text, the same as Swipe Row's destructive action, and darkens toward black on hover and press.
 - **Input, Textarea, Select**: `paper-50` inside a 1px `line-strong` edge, `radius-md`, 36px tall, `body` text. Hover turns the edge `ink`; invalid turns it `danger`.
 - **Checkbox, RadioGroup, Switch**: `paper-50` with a `line-strong` edge when off, `primary` with an `on-primary` mark when on.
-- **Card**: a `paper-50` sheet inside a `line` hairline. Catalog rows sit on `paper-100` and their name and arrow turn `cobalt-ink` on hover.
-- **Badge**: a `mono-label` on a `paper-200` chip; `outline` takes a `line-strong` edge, the state variants take their colour as text and edge, and `dot` is an 8px `cobalt-ink` dot.
-- **Tabs**: a `paper-200` track; the current tab is a `paper-50` chip with `cobalt-ink` text.
-- **Dialog, Sheet, Popover, Tooltip, DropdownMenu, Toast**: `paper-50` sheets with one `line-strong` edge. Menu group labels are `mono-label`.
+- **Card**: a `paper-50` sheet inside a `line` hairline. Catalog rows sit on `paper-100` and an `ink` arrow arrives on hover.
+- **Badge**: a `mono-label` on a `paper-200` chip; `outline` takes a `line-strong` edge, the state variants take their colour as text and edge, and `dot` is an 8px `brand` dot.
+- **Tabs**: a `paper-200` track; the current tab is a `paper-50` chip with `ink` text.
+- **Dialog, Sheet, Popover, Tooltip, DropdownMenu, Toast**: `paper-float` sheets with one `line-strong` edge. Menu group labels are `mono-label`.
 - **Alert**: a `paper-50` sheet inside a `line` hairline; the variant colours its text and always comes with an icon.
 - **Skeleton**: a still `paper-200` block.
-- **Code blocks**: syntax colours come from the default GitHub Shiki themes (light in Paper, dark in Night), not from Stipple. This is the one place besides cobalt where the page is coloured.
+- **Code blocks**: syntax colours come from the default GitHub Shiki themes (light in Paper, dark in Night), not from Stipple. Besides status, this is the one place where the page is coloured.

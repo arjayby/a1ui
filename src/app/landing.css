@@ -1,4 +1,4 @@
-/* Landing page: one cobalt window that says what this is, and a particle menu
+/* Landing page: one dark window that says what this is, and a particle menu
    for where to go next, centred together as a single group on empty paper. */
 
 .landing {
@@ -13,37 +13,37 @@
   overflow-x: clip;
 }
 
-/* The Stipple WindowCard: the one place on the page where cobalt fills an area. */
+/* The Stipple WindowCard: the one filled area on the page, dark in both themes. */
 .landing-card {
-  /* Everything inside reads on cobalt: text, marks and the focus ring are on-cobalt. */
-  --foreground: var(--on-cobalt);
-  --muted-foreground: var(--on-cobalt);
-  --background: var(--cobalt-700);
-  --ring: var(--on-cobalt);
+  /* Everything inside reads on the window: text, marks and the focus ring are on-window. */
+  --foreground: var(--on-window);
+  --muted-foreground: var(--on-window);
+  --background: var(--window);
+  --ring: var(--on-window);
   position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   border-radius: var(--radius-lg);
   padding: var(--space-4) var(--space-6) var(--space-4);
-  background-color: var(--cobalt-600);
+  background-color: var(--window);
   background-image:
     radial-gradient(
       85% 16% at 108% 46%,
-      color-mix(in srgb, var(--cobalt-300) 75%, transparent),
+      color-mix(in srgb, var(--window-streak) 75%, transparent),
       transparent 72%
     ),
     radial-gradient(
       110% 22% at 112% 62%,
-      color-mix(in srgb, var(--cobalt-300) 45%, transparent),
+      color-mix(in srgb, var(--window-streak) 45%, transparent),
       transparent 70%
     ),
-    linear-gradient(180deg, var(--cobalt-600), var(--cobalt-500));
+    linear-gradient(180deg, var(--window), var(--window-lift));
   box-shadow: var(--shadow-window);
-  color: var(--on-cobalt);
+  color: var(--on-window);
 }
 .landing-card :is(a, button):focus-visible {
-  outline-color: var(--on-cobalt);
+  outline-color: var(--on-window);
 }
 /* The three window dots: decoration, never state. */
 .landing-card-dots {
@@ -89,9 +89,9 @@
   justify-content: space-between;
   gap: var(--space-4);
   margin-top: var(--space-6);
-  border-top: 1px solid color-mix(in srgb, var(--on-cobalt) 22%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--on-window) 22%, transparent);
   padding-top: var(--space-3);
-  color: var(--on-cobalt);
+  color: var(--on-window);
   font-family: var(--font-mono);
   font-size: var(--type-mono-sm-size);
   font-variant-numeric: tabular-nums;
@@ -109,7 +109,7 @@
 }
 .landing-card-links a {
   border-radius: var(--radius-sm);
-  color: var(--on-cobalt);
+  color: var(--on-window);
   text-decoration: none;
 }
 .landing-card-links a:hover {
@@ -120,12 +120,13 @@
 .landing-menu > ul {
   gap: 40px 56px;
 }
-/* The particles are the page's dotted picture: cobalt-ink on paper. */
+/* The particles are the page's dotted picture: brand on paper. */
 .landing-menu svg:not(.landing-vortex nav *) {
-  color: var(--cobalt-ink);
+  color: var(--brand);
 }
-/* Navigation labels; the hovered one turns cobalt-ink. */
+/* Navigation labels rest in ink-muted; the hovered one turns ink. */
 .landing-menu span:not(.landing-vortex nav *) {
+  color: var(--ink-muted);
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
   letter-spacing: var(--type-body-tracking);
@@ -134,7 +135,7 @@
   transition: color var(--motion-fast) ease;
 }
 .landing-menu :is(a, button):hover > span:not(.landing-vortex nav *) {
-  color: var(--cobalt-ink);
+  color: var(--ink);
 }
 
 @media (max-width: 1200px) {

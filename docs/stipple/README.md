@@ -4,17 +4,15 @@ The design rules, tokens and component guidelines are in [DESIGN.md](../../DESIG
 
 ## Source status
 
-The source is the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)), version `1794650883-043f`, last changed November 14, 2026. Its tokens were copied on November 14, 2026 and are edited in [tokens.json](./tokens.json); [source.json](./source.json) records the version, the hashes and each change.
+The structure (spacing, radii, type sizes, components) comes from the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)), version `1794650883-043f`, copied on November 14, 2026.
 
-The typefaces and tracking come from [brijr/ui](https://ui.bridger.to), read from its published stylesheet on December 19, 2026. They replaced Endless and JetBrains Mono.
-
-Stipple's own notes say its colours were sampled from a single landing-page screenshot and that the Night theme is derived from Paper, not sourced.
+The colours, typefaces and tracking come from [brijr/ui](https://ui.bridger.to), read from its published stylesheet in light and dark on December 19, 2026. They replaced Stipple's bone paper, cobalt, Endless and JetBrains Mono. [tokens.json](./tokens.json) holds the current values and is edited here; [source.json](./source.json) records each change.
 
 This replaces Graphite, which the site used from November 6 to November 14, 2026. The Graphite tokens, fonts and component styles were removed; nothing reads them any more.
 
 ## Theme and typography
 
-`src/app/stipple-tokens.css` has two parts. Part 1 mirrors `tokens.json`: Stipple's colours for Paper on `:root` and for Night on `.dark`, and its spacing, radius, halftone and type-style tokens. Part 2 maps the shadcn role names (`background`, `card`, `primary`, `ring` and the rest) onto those tokens and holds the local colours Stipple does not define. `src/app/globals.css` maps the roles to Tailwind and Fumadocs. Paper is the default theme and the theme toggle switches to Night. Night changes the grounds, lines and inks, and keeps the cobalt fills. On November 14, 2026 its `cobalt-ink` and `success` were set to Paper's hues lifted a third of the way toward Stipple's Night values: `#5b66e6` and `#2f9057` in place of `#a9acff` and `#5fd08d`. On November 17, 2026 `danger` was set to Paper's `#b62f25` in place of `#ff8f80`, so destructive fills match in both themes. The local `--warning` follows the same rule. `tokens.json` still holds Stipple's values; [source.json](./source.json) records the override.
+`src/app/stipple-tokens.css` has two parts. Part 1 mirrors `tokens.json`: the colours for Paper on `:root` and for Night on `.dark`, and the spacing, radius, halftone and type-style tokens. Part 2 maps the shadcn role names (`background`, `card`, `primary`, `ring` and the rest) onto those tokens. `src/app/globals.css` maps the roles to Tailwind and Fumadocs. Paper is the default theme and the theme toggle switches to Night, where the greys turn over and the brand fill becomes near-white.
 
 Tailwind's `rounded-sm`, `rounded-md` and `rounded-lg` resolve to Stipple's 4, 8 and 10px radii. Its `text-xl` to `text-4xl` sizes resolve to Stipple's heading and display sizes, and its shadows to nothing or to a single `line-strong` edge. Font weights are Tailwind's own. Spacing tokens (`--space-1` to `--space-32`) are CSS variables and leave Tailwind's numeric spacing scale untouched.
 

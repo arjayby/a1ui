@@ -26,10 +26,10 @@ const loadFonts = () =>
   }));
 
 // Stipple colours (Paper theme) from docs/stipple/tokens.json.
-const paper = "#ece9df";
-const ink = "#2a261f";
-const inkFaint = "#6a665c";
-const cobaltInk = "#3444da";
+const paper = "#f9f9f9";
+const ink = "#0a0a0a";
+const inkFaint = "#6c6c6c";
+const brand = "#171717";
 
 // The mono-label style: Geist Mono 500, uppercase, tracked 0.12em, in ink-faint.
 const monoLabel = {
@@ -69,7 +69,7 @@ export async function renderOgImage({
         fontFamily: "Inter",
       }}
     >
-      {/* The wordmark: uppercase, tracked 0.14em, in cobalt-ink. */}
+      {/* The wordmark: uppercase, tracked 0.14em, in brand. */}
       <div
         style={{
           display: "flex",
@@ -78,10 +78,10 @@ export async function renderOgImage({
           fontSize: 36,
           letterSpacing: "0.14em",
           textTransform: "uppercase",
-          color: cobaltInk,
+          color: brand,
         }}
       >
-        <svg width="44" height="44" viewBox="0 0 256 256" fill={cobaltInk}>
+        <svg width="44" height="44" viewBox="0 0 256 256" fill={brand}>
           <path d={brandMarkPath} />
         </svg>
         a1ui

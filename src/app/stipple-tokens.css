@@ -1,5 +1,6 @@
 /*
- * Stipple: dotted ink on bone paper (Claude Design, "Stipple").
+ * Stipple: dotted ink on neutral paper. Structure from Claude Design's "Stipple"; colours and
+ * typefaces from brijr/ui (https://ui.bridger.to), both themes.
  * Part 1 mirrors docs/stipple/tokens.json; edit that file and keep this one in step.
  * Part 2 maps the shadcn role names the site and the registry read onto those tokens.
  */
@@ -70,58 +71,75 @@
   --type-mono-sm-leading: 18px;
 }
 
-/* Paper, the default theme. */
+/*
+ * Paper, the default theme. Neutral greys: a near-white page with white sheets on it,
+ * near-black ink, and a near-black brand fill.
+ */
 :root {
-  --paper-50: #f5f3e8;
-  --paper-100: #ece9df;
-  --paper-200: #dedbd1;
-  --paper-300: #d1cdc1;
-  --line: #dedbd1;
-  --line-strong: #837f73;
-  --ink: #2a261f;
-  --ink-muted: #524f47;
-  --ink-faint: #6a665c;
-  --cobalt-300: #8d93f0;
-  --cobalt-500: #4c4aee;
-  --cobalt-600: #2f3fd7;
-  --cobalt-700: #2434ce;
-  --cobalt-ink: #3444da;
-  --cobalt-wash: #dcdaeb;
-  --on-cobalt: #ffffff;
-  --success: #18703d;
-  --danger: #b62f25;
+  --paper-50: #ffffff;
+  --paper-100: #f9f9f9;
+  --paper-200: #f0f0f0;
+  --paper-300: #e5e5e5;
+  --paper-float: #ffffff;
+  --line: #e5e5e5;
+  --line-strong: #8c8c8c;
+  --ink: #0a0a0a;
+  --ink-muted: #666666;
+  --ink-faint: #6c6c6c;
+  --brand: #171717;
+  --brand-hover: #2e2e2e;
+  --brand-active: #404040;
+  --brand-wash: #e5e5e5;
+  --on-brand: #fafafa;
+  --window: #171717;
+  --window-lift: #2e2e2e;
+  --window-streak: #737373;
+  --on-window: #fafafa;
+  --success: #0b743a;
+  --warning: #8b5511;
+  --danger: #b50b14;
+  --danger-fill: #b50b14;
   --signal-red: #e5604f;
   --signal-amber: #e9b949;
   --signal-green: #3fb46c;
-  --shadow-window: 0 28px 48px -20px rgba(36, 52, 206, 0.45), 0 4px 10px -2px rgba(36, 52, 206, 0.25);
+  --shadow-window: 0 28px 48px -20px rgba(0, 0, 0, 0.35), 0 4px 10px -2px rgba(0, 0, 0, 0.2);
 }
 
 /*
- * Night, derived from Paper. The grounds, lines and inks change. The cobalt fills are
- * the same in both themes, and so is danger. cobalt-ink and success are Paper's hues lifted
- * a third of the way toward Stipple's Night values (#a9acff, #5fd08d): close to the light
- * theme's colours, but readable on the dark ground.
+ * Night. The greys turn over: each raised step is a little lighter than the page, and the
+ * brand fill becomes near-white with dark text. Status colours are lifted so they read as
+ * text. Two things stay dark or solid on purpose: the landing window, and the danger fill,
+ * which is the same red in both themes.
  */
 .dark {
-  --paper-50: #1d1d26;
-  --paper-100: #15151c;
-  --paper-200: #262630;
-  --paper-300: #33333f;
-  --line: #2b2b36;
-  --line-strong: #6f6f7e;
-  --ink: #ece9df;
-  --ink-muted: #b5b2a8;
-  --ink-faint: #918e85;
-  --cobalt-ink: #5b66e6;
-  --cobalt-wash: #20213f;
-  --success: #2f9057;
+  --paper-50: #131313;
+  --paper-100: #0a0a0a;
+  --paper-200: #262626;
+  --paper-300: #333333;
+  --paper-float: #1c1c1c;
+  --line: #ffffff1a;
+  --line-strong: #6e6e6e;
+  --ink: #fafafa;
+  --ink-muted: #a1a1a1;
+  --ink-faint: #a1a1a1;
+  --brand: #e5e5e5;
+  --brand-hover: #d4d4d4;
+  --brand-active: #bfbfbf;
+  --brand-wash: #333333;
+  --on-brand: #171717;
+  --window: #1c1c1c;
+  --window-lift: #262626;
+  --window-streak: #525252;
+  --success: #42cb80;
+  --warning: #f0b13f;
+  --danger: #fd7f7d;
   --shadow-window: 0 28px 56px -20px rgba(0, 0, 0, 0.7), 0 4px 10px -2px rgba(0, 0, 0, 0.5);
 }
 
 /* 2. Roles ---------------------------------------------------------------- */
 
 /*
- * shadcn names for the same paper, ink and cobalt. Values marked "local" are not in
+ * shadcn names for the same paper, ink and brand. Values marked "local" are not in
  * Stipple, which was drawn for a landing page; DESIGN.md lists each one and why it exists.
  */
 :root {
@@ -129,7 +147,7 @@
   --foreground: var(--ink);
   --card: var(--paper-50);
   --card-foreground: var(--ink);
-  --popover: var(--paper-50);
+  --popover: var(--paper-float);
   --popover-foreground: var(--ink);
   --muted: var(--paper-200);
   --muted-hover: var(--paper-300);
@@ -137,46 +155,46 @@
   --subtle-foreground: var(--ink-faint);
   --secondary: var(--paper-200);
   --secondary-foreground: var(--ink);
-  /* A selected or current row: cobalt-wash behind ink. */
-  --accent: var(--cobalt-wash);
+  /* A selected or current row: brand-wash behind ink. */
+  --accent: var(--brand-wash);
   --accent-foreground: var(--ink);
   --border: var(--line);
   --hairline: var(--line);
   --input: var(--line-strong);
-  --ring: var(--cobalt-ink);
-  --primary: var(--cobalt-500);
-  --primary-hover: var(--cobalt-600);
-  --primary-active: var(--cobalt-700);
-  --on-primary: var(--on-cobalt);
+  --ring: var(--brand);
+  --primary: var(--brand);
+  --primary-hover: var(--brand-hover);
+  --primary-active: var(--brand-active);
+  --on-primary: var(--on-brand);
+  --primary-foreground: var(--on-brand); /* the name published components read */
   --control: var(--paper-50);
   --on-danger: #ffffff; /* local */
-  --warning: #7d5400; /* local */
-  --overlay: rgb(42 38 31 / 0.32); /* local: ink as a scrim */
+  --overlay: rgb(10 10 10 / 0.32); /* local: ink as a scrim */
   --success-soft: color-mix(in srgb, var(--success) 12%, transparent); /* local */
   --warning-soft: color-mix(in srgb, var(--warning) 12%, transparent); /* local */
   --danger-soft: color-mix(in srgb, var(--danger) 12%, transparent); /* local */
   --danger-soft-hover: color-mix(in srgb, var(--danger) 20%, transparent); /* local */
-  /* One cobalt ramp, lightest to darkest. Steps 2 and 5 are mixed from the Stipple cobalts. */
-  --chart-1: var(--cobalt-300);
-  --chart-2: color-mix(in srgb, var(--cobalt-300), var(--cobalt-500));
-  --chart-3: var(--cobalt-500);
-  --chart-4: var(--cobalt-700);
-  --chart-5: color-mix(in srgb, var(--cobalt-700) 65%, #000000);
+  /* One grey ramp, lightest to darkest, the same in both themes: Avatar Group's tones put
+     fixed black or white text on each step. */
+  --chart-1: #d4d4d4;
+  --chart-2: #a1a1a1;
+  --chart-3: #737373;
+  --chart-4: #404040;
+  --chart-5: #171717;
   --chart-other: var(--line-strong);
   --sidebar: var(--paper-100);
   --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--cobalt-500);
-  --sidebar-primary-foreground: var(--on-cobalt);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--on-brand);
   --sidebar-accent: var(--paper-200);
   --sidebar-accent-foreground: var(--ink);
   --sidebar-border: var(--line);
-  --sidebar-ring: var(--cobalt-ink);
-  /* Paper is flat. A floating layer is a paper-50 sheet with one drawn edge. Local. */
+  --sidebar-ring: var(--brand);
+  /* Paper is flat. A floating layer is a paper-float sheet with one drawn edge. Local. */
   --shadow-overlay: 0 0 0 1px var(--line-strong);
 }
 
 .dark {
-  --warning: #a17518;
   --overlay: rgb(0 0 0 / 0.6);
 }
 
