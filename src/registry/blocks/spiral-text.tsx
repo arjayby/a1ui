@@ -625,7 +625,7 @@ export function SpiralText({
       aria-label={text.trim()}
       data-interaction="resting"
       className={[
-        "bg-background text-foreground relative isolate aspect-square w-full touch-none overflow-hidden select-none",
+        "bg-background text-foreground relative isolate aspect-square w-full touch-pan-y overflow-hidden select-none",
         className,
       ]
         .filter(Boolean)

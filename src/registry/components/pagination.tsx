@@ -118,7 +118,7 @@ export interface PaginationProps {
 }
 
 const controlClass =
-  "focus-visible:ring-ring/30 relative inline-flex h-8 min-w-8 cursor-pointer items-center justify-center gap-1 rounded-md px-1.5 text-sm font-medium tabular-nums whitespace-nowrap outline-none transition-[color,background-color,scale] duration-100 ease-out select-none focus-visible:ring-3 motion-safe:active:scale-[0.96] sm:h-9 sm:min-w-9 sm:px-2";
+  "focus-visible:ring-ring/30 relative inline-flex h-8 min-w-8 cursor-pointer touch-manipulation items-center justify-center gap-1 rounded-md px-1.5 text-sm font-medium tabular-nums whitespace-nowrap outline-none transition-[color,background-color,scale] duration-100 ease-out select-none focus-visible:ring-3 motion-safe:active:scale-[0.96] sm:h-9 sm:min-w-9 sm:px-2";
 
 const enterVariants = {
   hidden: (direction: number) => ({ opacity: 0, x: direction * 12, scale: 0.8 }),

@@ -198,7 +198,7 @@ export function TagInput({
           autoComplete="off"
           enterKeyHint="enter"
           aria-describedby={[descriptionId, countId].filter(Boolean).join(" ") || undefined}
-          className="placeholder:text-muted-foreground h-6 min-w-24 flex-1 bg-transparent px-1.5 outline-none disabled:cursor-not-allowed"
+          className="placeholder:text-muted-foreground h-6 min-w-24 flex-1 bg-transparent px-1.5 outline-none disabled:cursor-not-allowed pointer-coarse:text-base"
           onChange={(event) => {
             setArmed(false);
             setDraft(event.currentTarget.value);

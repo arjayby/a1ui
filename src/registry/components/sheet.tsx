@@ -335,7 +335,7 @@ function SheetLayer({
   // Past the smallest detent the sheet leaves whole instead of squeezing its content.
   const inset = useTransform(() => {
     const hidden = clamp(offset.get(), 0, extent.get() * (1 - smallest / largest));
-    return vertical ? `calc(${hidden}px + env(safe-area-inset-bottom, 0px))` : `${hidden}px`;
+    return `calc(${hidden}px + env(safe-area-inset-${side}, 0px))`;
   });
 
   const gesture = useRef<Gesture | null>(null);
@@ -742,7 +742,7 @@ function SheetLayer({
           <motion.div
             data-slot="sheet-frame"
             // Side sheets have no handle row above the header, so the frame supplies the top spacing.
-            className={`flex min-h-0 min-w-0 flex-1 flex-col ${vertical ? (resizable ? "" : "pb-[env(safe-area-inset-bottom)]") : "pt-5"}`}
+            className={`flex min-h-0 min-w-0 flex-1 flex-col ${vertical ? (resizable ? "" : "pb-[env(safe-area-inset-bottom)]") : `pt-[calc(1.25rem+env(safe-area-inset-top,0px))] pb-[env(safe-area-inset-bottom)] ${resizable ? "" : side === "right" ? "pr-[env(safe-area-inset-right)]" : "pl-[env(safe-area-inset-left)]"}`}`}
             style={
               resizable
                 ? vertical

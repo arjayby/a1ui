@@ -43,6 +43,19 @@ const positions: Record<ToastPosition, string> = {
   "bottom-right": "bottom-4 right-4",
 };
 
+// On the screen itself, the same corners clear a phone's notch and home indicator.
+const fixedPositions: Record<ToastPosition, string> = {
+  "top-left": "top-[max(1rem,env(safe-area-inset-top,0px))] left-[max(1rem,env(safe-area-inset-left,0px))]",
+  "top-center": "top-[max(1rem,env(safe-area-inset-top,0px))] left-1/2 -translate-x-1/2",
+  "top-right":
+    "top-[max(1rem,env(safe-area-inset-top,0px))] right-[max(1rem,env(safe-area-inset-right,0px))]",
+  "bottom-left":
+    "bottom-[max(1rem,env(safe-area-inset-bottom,0px))] left-[max(1rem,env(safe-area-inset-left,0px))]",
+  "bottom-center": "bottom-[max(1rem,env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2",
+  "bottom-right":
+    "bottom-[max(1rem,env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right,0px))]",
+};
+
 /** Creates a toast manager to add toasts from outside React. Pass it to `ToastProvider`. */
 export const createToastManager = ToastPrimitive.createToastManager;
 
@@ -113,7 +126,7 @@ export function Toaster({
       data-slot="toaster"
       data-position={position}
       aria-label={label}
-      className={`${contained ? "absolute" : "fixed"} ${positions[position]} z-50 h-(--toast-frontmost-height) w-[min(22rem,calc(100%-2rem))] outline-none ${className ?? ""}`}
+      className={`${contained ? `absolute ${positions[position]}` : `fixed ${fixedPositions[position]}`} z-50 h-(--toast-frontmost-height) w-[min(22rem,calc(100%-2rem))] outline-none ${className ?? ""}`}
     >
       {toasts.map((toast, domIndex) => (
         <ToastItem

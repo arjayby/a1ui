@@ -118,7 +118,7 @@ export function OtpInput({
               data-slot="otp-input-slot"
               data-active={active || undefined}
               data-filled={char !== undefined || undefined}
-              className={`text-foreground relative grid aspect-5/6 w-10 min-w-0 place-items-center rounded-sm border bg-(--control-background) font-mono text-lg tabular-nums transition-[border-color] duration-150 ${success ? "border-success" : invalid ? "border-destructive" : disabled ? "border-input" : "border-input group-[:hover:not(:focus-within)]:border-foreground/28"}`}
+              className={`text-foreground relative grid aspect-5/6 w-10 min-w-0 place-items-center rounded-sm border bg-(--control-background) font-mono text-lg tabular-nums transition-[border-color] duration-150 ${success ? "border-success" : invalid ? "border-destructive" : disabled ? "border-input" : "border-input [@media(hover:hover)]:group-[:hover:not(:focus-within)]:border-foreground/28"}`}
               animate={{ y: success && !reducedMotion ? [null, -3, 0] : 0 }}
               transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion ? 0 : index * 0.035 }}
             >

@@ -269,7 +269,7 @@ export function ActivityPill({
     <div
       data-slot="activity-pill-root"
       data-position={position}
-      className={`pointer-events-none inset-x-4 z-50 flex ${contained ? "absolute" : "fixed"} ${top ? "top-4" : "bottom-4"} ${justify} ${className ?? ""}`}
+      className={`pointer-events-none z-50 flex ${contained ? `absolute inset-x-4 ${top ? "top-4" : "bottom-4"}` : `fixed right-[max(1rem,env(safe-area-inset-right,0px))] left-[max(1rem,env(safe-area-inset-left,0px))] ${top ? "top-[max(1rem,env(safe-area-inset-top,0px))]" : "bottom-[max(1rem,env(safe-area-inset-bottom,0px))]"}`} ${justify} ${className ?? ""}`}
       {...props}
     >
       {/* Both live regions stay mounted so screen readers pick up the first change too. */}

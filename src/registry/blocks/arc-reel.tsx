@@ -405,7 +405,7 @@ function ReelButton({
       whileTap={disabled ? undefined : "pressed"}
       variants={reducedMotion ? undefined : PRESSED}
       transition={PRESS}
-      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm transition-[background-color] duration-150 ease-out hover:bg-[var(--arc-reel-image)] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)] disabled:cursor-default disabled:opacity-25 motion-reduce:transition-none"
+      className="grid size-11 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm transition-[background-color] duration-150 ease-out hover:bg-[var(--arc-reel-image)] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)] disabled:cursor-default disabled:opacity-25 motion-reduce:transition-none"
     >
       <motion.svg
         aria-hidden="true"
