@@ -104,15 +104,15 @@ test("documentation shares the component geometry in both themes", async ({ page
     );
     await expect(page.getByRole("button", { name: "Copy prompt for agent" })).toHaveCSS(
       "font-family",
-      /^Endless/,
+      /^Inter/,
     );
     await expect(page.locator(".demo-frame")).toHaveCSS("border-radius", "10px");
-    await expect(page.getByRole("tab", { name: "Usage", exact: true })).toHaveCSS("font-family", /^Endless/);
+    await expect(page.getByRole("tab", { name: "Usage", exact: true })).toHaveCSS("font-family", /^Inter/);
     await expect(
       page
         .getByRole("navigation", { name: "Components", exact: true })
         .getByRole("button", { name: "Buttons & Actions", exact: true }),
-    ).toHaveCSS("font-family", /^Endless/);
+    ).toHaveCSS("font-family", /^Inter/);
     await page.getByRole("switch", { name: "Dark theme" }).click();
   }
 });

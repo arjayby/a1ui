@@ -128,7 +128,7 @@
 .landing-menu span:not(.landing-vortex nav *) {
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
-  letter-spacing: var(--type-label-tracking);
+  letter-spacing: var(--type-body-tracking);
   text-transform: none;
   white-space: nowrap;
   transition: color var(--motion-fast) ease;

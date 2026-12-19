@@ -10,11 +10,13 @@
   "files": {
     "project/tokens.json": {
       "copiedTo": "docs/stipple/tokens.json",
-      "sha256": "46fc59fd77d2015977cc379dc8ba14e925eabd4c18cc75cab597daf46fe6d370"
+      "sha256": "46fc59fd77d2015977cc379dc8ba14e925eabd4c18cc75cab597daf46fe6d370",
+      "note": "Edited locally since 2026-12-19, so the hash is the original file's. The copy is in git history at 9aa4cbd."
     },
     "project/fonts/Endless-Regular.ttf": {
-      "copiedTo": "public/fonts/stipple/endless-400.ttf",
-      "sha256": "bf6a1f6ba111921364727c49d1ed4b9e6354f3fd64c62454888754655cd60d5e"
+      "copiedTo": null,
+      "sha256": "bf6a1f6ba111921364727c49d1ed4b9e6354f3fd64c62454888754655cd60d5e",
+      "note": "Removed 2026-12-19."
     }
   },
   "replaces": "Graphite (https://claude.ai/artifact/9MqfgLG4LdqrErKqj4Xnxk, version 1793897822-33b3, retrieved 2026-11-06, with local colour changes through 2026-11-14)",
@@ -24,6 +26,13 @@
       "scope": "colour",
       "tokens": ["cobalt-ink", "success", "danger"],
       "change": "Night uses Paper's cobalt-ink and success lifted a third of the way toward Stipple's Night values: #5b66e6 and #2f9057 in place of #a9acff and #5fd08d. Night's danger is Paper's #b62f25 in place of #ff8f80, so destructive fills match in both themes. tokens.json is left as copied; the override is in src/app/stipple-tokens.css.",
+      "publishedTo": null
+    },
+    {
+      "date": "2026-12-19",
+      "scope": "typeface",
+      "source": "https://ui.bridger.to",
+      "change": "Endless and JetBrains Mono became Inter and Geist Mono, with brijr/ui's tracking. Values are in tokens.json.",
       "publishedTo": null
     }
   ]

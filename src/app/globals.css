@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
-@import "./stipple-fonts.css";
 @import "./stipple-tokens.css";
 @import "./stipple-components.css";
 
@@ -10,12 +9,7 @@
  * --radius-sm/md/lg come straight from stipple-tokens.css; the rest is set here.
  */
 @theme {
-  --font-heading: "Endless", "Avenir Next", "Century Gothic", "Segoe UI", system-ui, sans-serif;
-
-  /* Endless has one weight. Hierarchy comes from size, colour and space. */
-  --font-weight-medium: 400;
-  --font-weight-semibold: 400;
-  --font-weight-bold: 400;
+  --font-heading: var(--font-sans);
 
   /* Corners stay small: nothing is rounder than a window (radius-lg). */
   --radius-xs: 4px;
@@ -99,7 +93,7 @@
   --well-edge: 0 0 0 1px var(--line);
   /* Header rows and other bands that read as a strip inside a well. */
   --well-band: var(--paper-200);
-  --tracking-normal: 0em;
+  --tracking-normal: var(--type-body-tracking);
   --container-reading: 62ch;
   --container-content: 1120px;
   --opacity-disabled: 50%;
@@ -227,7 +221,7 @@ body {
   font-family: var(--font-sans);
   font-size: var(--type-body-size);
   font-weight: 400;
-  /* Endless has no bold or italic; never let the browser fake one. */
+  /* Inter is loaded upright only; never let the browser fake an italic. */
   font-synthesis: none;
   letter-spacing: var(--tracking-normal);
   line-height: 1.6;
@@ -246,6 +240,11 @@ pre {
   font-family: var(--font-mono);
 }
 
+/* Inter is tracked in; Geist Mono keeps its natural spacing unless a style says otherwise. */
+:where(code, pre, kbd, samp, .font-mono) {
+  letter-spacing: 0;
+}
+
 h1,
 h2,
 h3,
@@ -256,14 +255,6 @@ h6 {
   font-weight: 400;
   letter-spacing: var(--type-heading-sm-tracking);
   text-wrap: balance;
-}
-
-/*
- * Endless has no tabular figures, so numbers that tick, count or line up in columns
- * are set in the mono: they are readouts, and mono is the machine's voice.
- */
-.tabular-nums {
-  font-family: var(--font-mono);
 }
 
 ::selection {
@@ -292,7 +283,7 @@ h6 {
   height: 32px;
 }
 
-/* The wordmark: the name in Endless, uppercase, tracked 0.14em, in cobalt-ink. */
+/* The wordmark: the name in Inter, uppercase, tracked 0.14em, in cobalt-ink. */
 .wordmark {
   color: var(--cobalt-ink);
   font-family: var(--font-sans);
@@ -451,6 +442,7 @@ h6 {
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--type-body-lg-size);
+  letter-spacing: var(--type-body-lg-tracking);
   line-height: var(--type-body-lg-leading);
 }
 
@@ -620,6 +612,7 @@ h6 {
   margin: var(--space-4) 0 0;
   color: var(--muted-foreground);
   font-size: var(--type-body-lg-size);
+  letter-spacing: var(--type-body-lg-tracking);
   line-height: var(--type-body-lg-leading);
 }
 
@@ -727,10 +720,10 @@ h6 {
   line-height: var(--type-body-leading);
 }
 
-/* No bold in Endless: emphasis is cobalt-ink. */
+/* The one place prose takes weight. */
 .docs-article-body :where(strong):not(:where(.not-prose, .not-prose *)) {
   color: var(--cobalt-ink);
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .docs-article-body :where(a):not(:where(.not-prose, .not-prose *, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *)) {

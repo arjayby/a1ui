@@ -108,7 +108,7 @@ test("theme changes recolor cached text without rasterizing the glyphs again", a
   await watchForTextRedraws(page);
   for (const theme of ["dark", "light", "dark"]) {
     await page.getByRole("switch", { name: "Dark theme", exact: true }).click();
-    await expect(page.locator("html")).toHaveClass(theme);
+    await expect(page.locator("html")).toContainClass(theme);
     await expect(page.locator("html")).not.toHaveAttribute("data-text-redrawn", "true");
     await expect
       .poll(() =>

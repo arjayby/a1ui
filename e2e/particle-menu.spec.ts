@@ -33,7 +33,7 @@ test.describe("particle menu demo", () => {
     test(`${label} scatters on hover and gradually returns after leaving`, async ({ page }) => {
       const menu = page.getByRole("navigation", { name: "Particle menu demo" });
       const button = menu.getByRole("button", { name: label, exact: true });
-      await expect(button).toHaveCSS("font-family", /^Endless/);
+      await expect(button).toHaveCSS("font-family", /^Inter/);
       const path = button.locator("path");
       const resting = await path.getAttribute("d");
       expect(resting).toBeTruthy();

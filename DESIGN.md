@@ -2,25 +2,25 @@
 
 Stipple is the design system for a1ui's site chrome and its local UI components: dotted ink on bone paper. It has three materials. Warm paper stays flat and nearly empty. One electric cobalt appears as ink and as a floating window. Mono type marks whatever came from the machine. This file is the reference for people and agents building on it.
 
-The source is the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)). It was drawn for a landing page, so it defines nine components and no form controls, overlays or state colours beyond a tool log's. Where a1ui needs more, this repository extends it; every extension is marked **local** below.
+The source is the **Stipple** design system in Claude Design ([artifact](https://claude.ai/artifact/UyvMnnHovgDXzJZUY45QoZ)). It was drawn for a landing page, so it defines nine components and no form controls, overlays or state colours beyond a tool log's. Where a1ui needs more, this repository extends it; every extension is marked **local** below. The typefaces and tracking come from [brijr/ui](https://ui.bridger.to).
 
 ## In this repository
 
-| What                                                                 | Where                                                                                                          |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| Token source, copied unchanged from Claude Design                    | [`docs/stipple/tokens.json`](docs/stipple/tokens.json)                                                         |
-| Token CSS: Stipple's own names, then the shadcn roles mapped to them | [`src/app/stipple-tokens.css`](src/app/stipple-tokens.css)                                                     |
-| Tailwind and Fumadocs mapping, plus local extensions                 | [`src/app/globals.css`](src/app/globals.css)                                                                   |
-| Component styles (`.ui-*`)                                           | [`src/app/stipple-components.css`](src/app/stipple-components.css)                                             |
-| React components                                                     | `src/components/ui/<name>.tsx`                                                                                 |
-| Fonts                                                                | [`public/fonts/stipple`](public/fonts/stipple), hashes in [`docs/stipple/fonts.json`](docs/stipple/fonts.json) |
+| What                                                                 | Where                                                                                                                            |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Token source, edited here                                            | [`docs/stipple/tokens.json`](docs/stipple/tokens.json)                                                                           |
+| Token CSS: Stipple's own names, then the shadcn roles mapped to them | [`src/app/stipple-tokens.css`](src/app/stipple-tokens.css)                                                                       |
+| Tailwind and Fumadocs mapping, plus local extensions                 | [`src/app/globals.css`](src/app/globals.css)                                                                                     |
+| Component styles (`.ui-*`)                                           | [`src/app/stipple-components.css`](src/app/stipple-components.css)                                                               |
+| React components                                                     | `src/components/ui/<name>.tsx`                                                                                                   |
+| Fonts                                                                | `next/font/google` in [`src/app/layout.tsx`](src/app/layout.tsx); share images in [`src/lib/og-image.tsx`](src/lib/og-image.tsx) |
 
 - Paper (light) is the default theme; the theme toggle switches to Night (`<html class="dark">`).
 - Use the Stipple tokens (`var(--paper-100)`, `var(--cobalt-ink)`) in site CSS, and the shadcn roles (`bg-background`, `text-muted-foreground`) in components. Never use raw hex values.
 - Tailwind's `rounded-sm`/`md`/`lg` resolve to Stipple's 4/8/10px radii. `rounded-xs` is 4px and `rounded-xl` and above stop at 10px, so nothing is rounder than a window.
 - Tailwind's `text-xl` to `text-4xl` resolve to 22, 32, 48 and 64px (`heading-sm`, `heading-md`, `display-lg`, `display-xl`). `text-xs` to `text-lg` keep Tailwind's defaults so registry demos render as they install; site chrome sets Stipple's 13 and 15px sizes through the `--type-*` tokens.
-- `tabular-nums` also switches to `font-mono`. Endless has no tabular figures, so numbers that tick, count or line up are set in the mono.
-- `font-medium`, `font-semibold` and `font-bold` all resolve to 400, because Endless has one weight.
+- Numbers that tick, count or line up take `tabular-nums`; Inter and Geist Mono both have tabular figures. Use `font-mono` as well only where the number is a machine readout.
+- `font-medium`, `font-semibold` and `font-bold` keep Tailwind's weights, so registry demos render as they install. Site chrome stays at 400.
 - Tailwind's `shadow-xs` and `shadow-sm` resolve to nothing, and `shadow-md` and above to one 1px `line-strong` edge.
 - Spacing tokens are Stipple's steps: `var(--space-4)` is 16px, not 4px. They do not replace Tailwind's numeric spacing scale.
 - Registry blocks and components keep their own styles so they install cleanly into any shadcn theme. On this site they pick up Stipple through the roles above.
@@ -33,7 +33,7 @@ To change a token, edit `docs/stipple/tokens.json` (or re-export it from Claude 
 - **One cobalt.** Cobalt is the only hue with a job. It is ink (`cobalt-ink`) for the wordmark, links, hovered rows, the current page and the focus ring, and a fill for the primary Button, the landing window and every control that is on or selected. Nothing else is coloured.
 - **Dots, not drawings.** Pictures are dots in one ink: the landing's particle menu is drawn in `cobalt-ink`. No gradients outside the window, no 3D.
 - **Show the work.** Mono type means "this came from the machine": code, install commands, counts, durations, keyboard shortcuts and the small labels.
-- **One weight.** Endless ships in Regular only. Hierarchy comes from size, colour and space. Never bold, never italic, never a faked version of either.
+- **Regular first.** Site chrome is set in Inter Regular. Hierarchy comes from size, colour and space. Weight 600 is kept for `<strong>` in prose, and nothing is italic.
 
 ## Voice
 
@@ -91,25 +91,25 @@ Stipple does not define these. They exist because the component library needs th
 
 ## Type
 
-Two families. **Endless** (`font-sans`, and `font-heading`, which is the same family) sets everything a person wrote. **JetBrains Mono** (`font-mono`) sets everything a machine wrote, plus the small labels. Both are served from `public/fonts/stipple`.
+Two families. **Inter** (`font-sans`, and `font-heading`, which is the same family) sets everything a person wrote. **Geist Mono** (`font-mono`) sets everything a machine wrote, plus the small labels. Both are loaded by `next/font`. Inter is tracked tighter as it gets larger; Geist Mono keeps its natural spacing.
 
 | Style        | Size / line | Tracking | Use on this site                                                                           |
 | ------------ | ----------- | -------- | ------------------------------------------------------------------------------------------ |
-| `display-xl` | 64 / 64     | -0.02em  | Not used yet: a hero line.                                                                 |
-| `display-lg` | 48 / 52     | -0.02em  | Page titles (`.page-heading`, docs `h1`).                                                  |
-| `heading-lg` | 40 / 44     | -0.015em | Not used yet: section headings on a landing page.                                          |
-| `heading-md` | 32 / 36     | -0.01em  | Docs `h2`; page titles on phones.                                                          |
-| `heading-sm` | 22 / 28     | -0.005em | Dialog titles, the landing window title.                                                   |
-| `body-lg`    | 18 / 28     | 0        | Page descriptions.                                                                         |
-| `body`       | 15 / 24     | 0        | Running text, inputs.                                                                      |
-| `body-sm`    | 13 / 20     | 0        | Captions, card copy, tables, the contents rail.                                            |
-| `label`      | 13 / 16     | 0.01em   | Buttons, tabs, menu items, sidebar rows.                                                   |
+| `display-xl` | 64 / 64     | -0.05em  | Not used yet: a hero line.                                                                 |
+| `display-lg` | 48 / 52     | -0.05em  | Page titles (`.page-heading`, docs `h1`).                                                  |
+| `heading-lg` | 40 / 44     | -0.045em | Not used yet: section headings on a landing page.                                          |
+| `heading-md` | 32 / 36     | -0.04em  | Docs `h2`; page titles on phones.                                                          |
+| `heading-sm` | 22 / 28     | -0.034em | Dialog titles, the landing window title.                                                   |
+| `body-lg`    | 18 / 28     | -0.028em | Page descriptions.                                                                         |
+| `body`       | 15 / 24     | -0.018em | Running text, inputs.                                                                      |
+| `body-sm`    | 13 / 20     | -0.014em | Captions, card copy, tables, the contents rail.                                            |
+| `label`      | 13 / 16     | -0.014em | Buttons, tabs, menu items, sidebar rows.                                                   |
 | `mono-label` | 11 / 16     | 0.12em   | Eyebrows, badges, sidebar group titles, table column titles. Weight 500, always uppercase. |
 | `mono-body`  | 13 / 24     | 0        | Code and terminal output.                                                                  |
 | `mono-sm`    | 11 / 18     | 0        | Durations, counters, keyboard hints.                                                       |
 
-- Endless is always weight 400 and `font-synthesis: none` is set on `body`. Emphasise with `cobalt-ink` or with size: `<strong>` in docs prose is `cobalt-ink`.
-- Endless covers basic Latin only (letters, digits and ASCII punctuation). Curly quotes, dashes, the middle dot and accented letters fall back to the next family in the stack. Prefer straight quotes and hyphens in new copy. The Open Graph image replaces them with their ASCII forms.
+- Emphasise with `cobalt-ink` or with size; `<strong>` in docs prose is `cobalt-ink` at weight 600. Inter is loaded upright only, and `font-synthesis: none` on `body` stops the browser faking an italic.
+- Inter is preloaded for Latin; its other subsets load when a page needs them. Typographic quotes and dashes are fine in new copy.
 - `mono-label` is the only uppercase style besides the wordmark. Write labels in sentence case and let the style uppercase them.
 - Keep running text under 62 characters wide (`--container-reading`).
 
@@ -140,7 +140,7 @@ Two families. **Endless** (`font-sans`, and `font-heading`, which is the same fa
 
 ## Name and logo
 
-The a1ui name is set as a Stipple wordmark (`.wordmark`): Endless, uppercase, tracked 0.14em, in `cobalt-ink`. The brand mark beside it, the favicon and the Open Graph image use the same `cobalt-ink` on paper.
+The a1ui name is set as a Stipple wordmark (`.wordmark`): Inter, uppercase, tracked 0.14em, in `cobalt-ink`. The brand mark beside it, the favicon and the Open Graph image use the same `cobalt-ink` on paper.
 
 ## Components
 

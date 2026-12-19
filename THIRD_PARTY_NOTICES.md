@@ -1,12 +1,8 @@
 # Third-party notices
 
-## Stipple fonts
+## Inter and Geist Mono
 
-The documentation site serves Endless locally from `public/fonts/stipple/endless-400.ttf`. The file comes from the Stipple design system in Claude Design; its name table reads "Copyright (c) 2025, sreej" and it carries no licence text. Its licence has not been confirmed. Confirm the terms with the font's author before redistributing the file.
-
-The site also serves JetBrains Mono (weights 400, 500 and 700) locally. It uses the SIL Open Font License, Version 1.1; the complete license and copyright notice are in `public/fonts/stipple/jetbrainsmono-OFL.txt`. The original distribution is in [Google Fonts](https://github.com/google/fonts).
-
-Each file's source and hash are recorded in [docs/stipple/fonts.json](./docs/stipple/fonts.json).
+The documentation site serves Inter and Geist Mono through `next/font`, which downloads them from [Google Fonts](https://github.com/google/fonts) and self-hosts them. The share images load the same families from Google Fonts when they are rendered. Both use the SIL Open Font License, Version 1.1. Inter is copyright The Inter Project Authors (https://github.com/rsms/inter); Geist Mono is copyright The Geist Project Authors (https://github.com/vercel/geist-font).
 
 ## Commit Mono
 
