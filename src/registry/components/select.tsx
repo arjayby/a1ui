@@ -37,7 +37,7 @@ type SelectContextValue = {
   value: string | null;
   items?: SelectItems;
   open: boolean;
-  /** Increments each time the list opens, so the selected check redraws. */
+  /** Increments each time the list opens from fully closed, so the selected check redraws. */
   opens: number;
   /** Increments on every selection so the trigger text can cross-fade. */
   change: number;
@@ -116,9 +116,13 @@ export function Select({
   const isOpen = open ?? internalOpen;
   const seconds = reducedMotion ? 0 : Number.isFinite(duration) ? Math.max(0, duration) : 0.3;
 
-  // Base UI keeps the closed list mounted, so count opens to replay the check each time.
-  const [opened, setOpened] = useState({ open: isOpen, count: isOpen ? 1 : 0 });
-  if (opened.open !== isOpen) setOpened({ open: isOpen, count: opened.count + (isOpen ? 1 : 0) });
+  // Base UI keeps the closed list mounted, so count opens to replay the check each time. A list
+  // reopened while it is still closing never left, so its check stays drawn.
+  const [opened, setOpened] = useState({ open: isOpen, count: isOpen ? 1 : 0, closed: !isOpen });
+  if (opened.open !== isOpen) {
+    const fresh = isOpen && (opened.closed || seconds === 0);
+    setOpened({ open: isOpen, count: opened.count + (fresh ? 1 : 0), closed: false });
+  }
 
   // Count selections during render so the trigger text knows which way to slide.
   const [shown, setShown] = useState({ value: current, change: 0, direction: 1 });
@@ -140,7 +144,9 @@ export function Select({
         direction: shown.direction,
         seconds,
         onPopupSettled: (settledOpen) => {
-          if (!settledOpen) actionsRef.current?.unmount();
+          if (settledOpen) return;
+          setOpened((last) => (last.open ? last : { ...last, closed: true }));
+          actionsRef.current?.unmount();
         },
       }}
     >

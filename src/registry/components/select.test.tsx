@@ -76,6 +76,21 @@ describe("Select", () => {
     expect(document.querySelectorAll('[data-slot="select-check"]')).toHaveLength(1);
   });
 
+  it("keeps the check drawn when reopened while the list is still closing", async () => {
+    render(<Fruits duration={0.4} defaultValue="banana" />);
+    const trigger = screen.getByRole("combobox", { name: "Fruit" });
+    fireEvent.click(trigger);
+    await screen.findByRole("listbox");
+    const check = () => document.querySelector('[data-slot="select-check"] path');
+    const drawn = check();
+    expect(drawn).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole("listbox"), { key: "Escape" });
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+    fireEvent.click(trigger);
+    await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "true"));
+    expect(check()).toBe(drawn);
+  });
+
   it("ignores disabled items and follows a controlled value", async () => {
     function Controlled() {
       const [value, setValue] = useState<string | null>("apple");
