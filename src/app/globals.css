@@ -302,9 +302,14 @@ h6 {
   text-transform: uppercase;
 }
 
-/* One sheet of paper: the sidebar and the main pane share the page ground. */
+/* One sheet of paper: the sidebar and the main pane share the page ground, parted by a
+   full-height hairline that meets the toolbar's. It slides away with the sidebar. */
 .docs-shell {
   min-height: 100dvh;
+}
+
+.docs-sidebar {
+  border-right: 1px solid var(--line);
 }
 
 .docs-main {
