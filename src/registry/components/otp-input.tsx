@@ -69,7 +69,8 @@ export function OtpInput({
       data-invalid={invalid || undefined}
       data-success={success || undefined}
       className={`group relative flex w-full max-w-max items-center gap-1.5 sm:gap-2 ${disabled ? "cursor-not-allowed opacity-50" : ""} ${className ?? ""}`}
-      animate={{ x: invalid && !reducedMotion ? [0, -6, 6, -4, 4, 0] : 0 }}
+      // `null` starts from the current offset, so retyping a code mid-shake does not snap it back.
+      animate={{ x: invalid && !reducedMotion ? [null, -6, 6, -4, 4, 0] : 0 }}
       transition={{ duration: reducedMotion ? 0 : 0.36 }}
     >
       <input
@@ -118,7 +119,7 @@ export function OtpInput({
               data-active={active || undefined}
               data-filled={char !== undefined || undefined}
               className={`text-foreground relative grid aspect-5/6 w-10 min-w-0 place-items-center rounded-sm border bg-(--control-background) font-mono text-lg tabular-nums transition-[border-color] duration-150 ${success ? "border-success" : invalid ? "border-destructive" : disabled ? "border-input" : "border-input group-[:hover:not(:focus-within)]:border-foreground/28"}`}
-              animate={{ y: success && !reducedMotion ? [0, -3, 0] : 0 }}
+              animate={{ y: success && !reducedMotion ? [null, -3, 0] : 0 }}
               transition={{ duration: reducedMotion ? 0 : 0.28, delay: reducedMotion ? 0 : index * 0.035 }}
             >
               {active && (
