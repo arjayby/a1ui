@@ -112,7 +112,7 @@ export function LoadingButton({
   }
 
   return (
-    <span className="inline-flex flex-col items-start gap-2">
+    <span className="inline-flex max-w-full flex-col items-start gap-2">
       <Button
         variant="outline"
         data-slot="loading-button"
@@ -121,45 +121,61 @@ export function LoadingButton({
         aria-label={currentLabel}
         aria-busy={loading}
         aria-describedby={state === "error" ? statusId : undefined}
+        title={currentLabel}
         disabled={disabled || loading || succeeded}
         onClick={run}
-        className={`w-32 ${pressClasses} ${className ?? ""}`}
+        className={`max-w-full min-w-32 ${pressClasses} ${className ?? ""}`}
       >
-        {showIcon && (
-          <span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
-            <AnimatePresence initial={!icon}>
-              <motion.span
-                key={loading ? "spinner" : succeeded ? "check" : "idle"}
-                className="col-start-1 row-start-1 inline-flex"
-                initial={reducedMotion ? false : preset.icon.initial}
-                animate={visible}
-                exit={reducedMotion ? visible : preset.icon.exit}
-                transition={swapTransition(transitionDuration)}
-              >
-                {loading ? (
-                  <SpinnerGapIcon size={14} className="size-3.5 motion-safe:animate-spin" />
-                ) : succeeded ? (
-                  <CheckIcon size={14} className="size-3.5" weight="bold" />
-                ) : (
-                  icon
-                )}
-              </motion.span>
-            </AnimatePresence>
-          </span>
-        )}
-        <span aria-hidden="true" className="relative grid h-5 overflow-hidden text-center">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.span
-              key={currentLabel}
-              className="col-start-1 row-start-1 whitespace-nowrap"
-              initial={reducedMotion ? false : preset.label.initial}
-              animate={visible}
-              exit={reducedMotion ? visible : preset.label.exit}
-              transition={swapTransition(transitionDuration)}
+        <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] [gap:inherit]">
+          {/* Every label takes up its width from the start, so the button fits the longest one and
+              never resizes between states. Drawn as generated content, so it is not found as text. */}
+          {[label, loadingLabel, successLabel, errorLabel].map((text, index) => (
+            <span
+              key={index}
+              className="invisible col-start-1 row-start-1 flex h-0 [gap:inherit] overflow-hidden"
             >
-              {currentLabel}
-            </motion.span>
-          </AnimatePresence>
+              {(icon || index === 1 || index === 2) && <span className="w-4 shrink-0" />}
+              <span data-label={text} className="whitespace-nowrap before:content-[attr(data-label)]" />
+            </span>
+          ))}
+          <span className="col-start-1 row-start-1 flex min-w-0 items-center justify-center [gap:inherit]">
+            {showIcon && (
+              <span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
+                <AnimatePresence initial={!icon}>
+                  <motion.span
+                    key={loading ? "spinner" : succeeded ? "check" : "idle"}
+                    className="col-start-1 row-start-1 inline-flex"
+                    initial={reducedMotion ? false : preset.icon.initial}
+                    animate={visible}
+                    exit={reducedMotion ? visible : preset.icon.exit}
+                    transition={swapTransition(transitionDuration)}
+                  >
+                    {loading ? (
+                      <SpinnerGapIcon size={14} className="size-3.5 motion-safe:animate-spin" />
+                    ) : succeeded ? (
+                      <CheckIcon size={14} className="size-3.5" weight="bold" />
+                    ) : (
+                      icon
+                    )}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            )}
+            <span aria-hidden="true" className="relative grid h-5 min-w-0 overflow-hidden text-center">
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={currentLabel}
+                  className="col-start-1 row-start-1 truncate"
+                  initial={reducedMotion ? false : preset.label.initial}
+                  animate={visible}
+                  exit={reducedMotion ? visible : preset.label.exit}
+                  transition={swapTransition(transitionDuration)}
+                >
+                  {currentLabel}
+                </motion.span>
+              </AnimatePresence>
+            </span>
+          </span>
         </span>
       </Button>
       <span id={statusId} role="status" aria-atomic="true" className="sr-only">

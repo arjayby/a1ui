@@ -57,15 +57,15 @@ export function LoadingButtonExample() {
 
 ## API reference
 
-| Prop           | Type                             | Default        | Description                                                                                                     |
-| -------------- | -------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------- |
-| `onClick`      | `() => void \| Promise<unknown>` | Required       | Action to run. Return the promise so loading lasts until the action finishes. Throw or reject to show an error. |
-| `label`        | `string`                         | `"Submit"`     | Idle label and accessible name.                                                                                 |
-| `loadingLabel` | `string`                         | `"Loading..."` | Label and live announcement while the action runs.                                                              |
-| `successLabel` | `string`                         | `"Done"`       | Label and live announcement after success.                                                                      |
-| `errorLabel`   | `string`                         | `"Try again"`  | Button label and live announcement after failure.                                                               |
-| `icon`         | `ReactNode`                      | Arrow right    | Idle icon. Loading shows a spinner, and success shows a checkmark.                                              |
-| `animation`    | `"blur" \| "slide" \| "flip"`    | `"slide"`      | Blur, slide, or flip transitions for the icon and label.                                                        |
-| `duration`     | `number`                         | `0.2`          | Fade time in seconds; movement settles on a spring of the same length. Zero switches instantly.                 |
-| `disabled`     | `boolean`                        | `false`        | Prevents starting the action. The button also disables itself during loading and success.                       |
-| `className`    | `string`                         | None           | Additional classes for the button. Override `w-32` to change its fixed width.                                   |
+| Prop           | Type                             | Default        | Description                                                                                                                                              |
+| -------------- | -------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onClick`      | `() => void \| Promise<unknown>` | Required       | Action to run. Return the promise so loading lasts until the action finishes. Throw or reject to show an error.                                          |
+| `label`        | `string`                         | `"Submit"`     | Idle label and accessible name.                                                                                                                          |
+| `loadingLabel` | `string`                         | `"Loading..."` | Label and live announcement while the action runs.                                                                                                       |
+| `successLabel` | `string`                         | `"Done"`       | Label and live announcement after success.                                                                                                               |
+| `errorLabel`   | `string`                         | `"Try again"`  | Button label and live announcement after failure.                                                                                                        |
+| `icon`         | `ReactNode`                      | Arrow right    | Idle icon. Loading shows a spinner, and success shows a checkmark.                                                                                       |
+| `animation`    | `"blur" \| "slide" \| "flip"`    | `"slide"`      | Blur, slide, or flip transitions for the icon and label.                                                                                                 |
+| `duration`     | `number`                         | `0.2`          | Fade time in seconds; movement settles on a spring of the same length. Zero switches instantly.                                                          |
+| `disabled`     | `boolean`                        | `false`        | Prevents starting the action. The button also disables itself during loading and success.                                                                |
+| `className`    | `string`                         | None           | Additional classes for the button. The button is at least `min-w-32` wide and fits its longest label; override `min-w-32` or set a width to change that. |
