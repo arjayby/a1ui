@@ -199,7 +199,10 @@ export function HoverCardContent({
                             scale: 0.96,
                             x: nudge.x / 2,
                             y: nudge.y / 2,
-                            transition: { duration: Math.min(0.15, seconds * 0.45), ease: [0.4, 0, 1, 1] },
+                            transition: {
+                              duration: Math.min(0.15, seconds * 0.45),
+                              ease: [0.23, 1, 0.32, 1],
+                            },
                           }
                     }
                     transition={seconds === 0 ? { duration: 0 } : criticalSpring(seconds)}

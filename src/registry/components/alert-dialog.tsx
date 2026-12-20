@@ -128,7 +128,7 @@ export function AlertDialogContent({
   const shakes = useRef(0);
   const { seconds } = dialog;
   const enter: Transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds);
-  const exit: Transition = { duration: seconds * 0.6, ease: [0.4, 0, 1, 1] };
+  const exit: Transition = { duration: seconds * 0.6, ease: [0.23, 1, 0.32, 1] };
   const transition = dialog.open ? enter : exit;
 
   // Alert dialogs ignore outside clicks, so the popup shakes to say "answer me first".

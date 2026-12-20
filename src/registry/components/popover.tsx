@@ -243,7 +243,7 @@ export function PopoverContent({
                   <motion.div
                     initial={false}
                     animate={{ opacity: 1, transition: { duration: seconds * 0.2 } }}
-                    exit={{ opacity: 0, transition: { duration: seconds * 0.35, ease: [0.4, 0, 1, 1] } }}
+                    exit={{ opacity: 0, transition: { duration: seconds * 0.35, ease: "linear" } }}
                   />
                 }
               >
@@ -313,7 +313,7 @@ export function PopoverContent({
                     opacity: 0,
                     scale: seconds === 0 ? 1 : 0.94,
                     filter: seconds === 0 ? "blur(0px)" : "blur(2px)",
-                    transition: { duration: seconds * 0.5, ease: [0.4, 0, 1, 1] },
+                    transition: { duration: seconds * 0.5, ease: [0.23, 1, 0.32, 1] },
                   }}
                 />
               }

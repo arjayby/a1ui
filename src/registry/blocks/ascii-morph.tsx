@@ -321,7 +321,7 @@ export function AsciiMorph({
         { opacity: 0 },
         {
           duration: 0.1,
-          ease: "easeIn",
+          ease: "linear",
           onComplete() {
             swapping = false;
             if (disposed) return;

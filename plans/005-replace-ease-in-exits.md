@@ -1,6 +1,6 @@
 # 005: Replace the ease-in exits
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 7e3e0d9
 - **Severity**: MEDIUM
 - **Category**: Easing & duration

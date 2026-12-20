@@ -245,7 +245,7 @@ export function Breadcrumb({
     exit: ({ reveal }: Custom) => ({
       opacity: 0,
       x: reveal ? -8 : 16,
-      transition: seconds === 0 ? { duration: 0 } : { duration: seconds * 0.6, ease: "easeIn" },
+      transition: seconds === 0 ? { duration: 0 } : { duration: seconds * 0.6, ease: [0.23, 1, 0.32, 1] },
     }),
   };
   const fade: Transition = seconds === 0 ? { duration: 0 } : { duration: seconds, delay: seconds * 0.3 };

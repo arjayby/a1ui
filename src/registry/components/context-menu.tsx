@@ -320,7 +320,7 @@ function Surface({
       scale,
       transition: {
         scale: spring(seconds * 0.6),
-        opacity: { duration: seconds * 0.6, ease: [0.4, 0, 1, 1] },
+        opacity: { duration: seconds * 0.6, ease: "linear" },
       },
     },
     open: {

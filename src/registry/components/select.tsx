@@ -316,7 +316,7 @@ export function SelectContent({
       scale: 0.92,
       transition: {
         scale: seconds === 0 ? { duration: 0 } : criticalSpring(seconds * 0.6),
-        opacity: { duration: seconds * 0.6, ease: [0.4, 0, 1, 1] },
+        opacity: { duration: seconds * 0.6, ease: "linear" },
       },
     },
     open: {
