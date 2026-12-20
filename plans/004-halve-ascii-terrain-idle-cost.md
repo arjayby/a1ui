@@ -1,6 +1,6 @@
 # 004: Draw the idle ASCII Terrain at 30fps
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 7e3e0d9
 - **Severity**: MEDIUM
 - **Category**: Performance

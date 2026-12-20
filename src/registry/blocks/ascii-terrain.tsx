@@ -87,6 +87,9 @@ function jump(follow: Follower, value: number) {
   Object.assign(follow, follower(value));
 }
 
+// Milliseconds between drawings while the terrain only drifts: 30fps, less 1ms for timer jitter.
+const IDLE_FRAME = 1000 / 30 - 1;
+
 export function AsciiTerrain({
   cellSize = 10,
   amplitude = 1,
@@ -134,6 +137,8 @@ export function AsciiTerrain({
     let wasStill = motion.matches;
     let visible = false;
     let running = false;
+    // Milliseconds of drift since the last drawing.
+    let undrawn = 0;
     let width = 0;
     let viewHeight = 0;
     let color = "";
@@ -245,7 +250,13 @@ export function AsciiTerrain({
           timeRef.current - ripple.started < life &&
           (ripple.released === undefined || timeRef.current - ripple.released < 0.24),
       );
-      draw();
+      // The idle drift moves a glyph by a fraction of a pixel per frame, so it is drawn at 30fps. A hill
+      // or a ripple answers the pointer, so it is drawn on every frame.
+      undrawn += delta;
+      if (ripples.length > 0 || !settled() || !moving() || undrawn >= IDLE_FRAME) {
+        undrawn = 0;
+        draw();
+      }
       // Everything has come to rest, so the loop rests too until the next input wakes it.
       if (!moving()) stop();
     }
