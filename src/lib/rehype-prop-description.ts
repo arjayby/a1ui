@@ -17,7 +17,8 @@ const isElement = (node: Node, tagName?: string): node is Element =>
 const textOf = (node: Node): string =>
   node.type === "text" ? (node.value ?? "") : (node.children ?? []).map(textOf).join("");
 
-const cellsOf = (row: Element) => row.children.filter((n) => isElement(n, "th") || isElement(n, "td")) as Element[];
+const cellsOf = (row: Element) =>
+  row.children.filter((n) => isElement(n, "th") || isElement(n, "td")) as Element[];
 
 const rowsOf = (section: Element) => section.children.filter((n) => isElement(n, "tr")) as Element[];
 

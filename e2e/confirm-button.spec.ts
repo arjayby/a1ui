@@ -212,7 +212,7 @@ test("touch holds cancel on release and confirm only after the full duration", a
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage();
-    await page.goto("http://localhost:3000/components/confirm-button");
+    await page.goto("/components/confirm-button");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     await page.clock.install();
     const button = page.locator('.demo-frame [data-direction="right"]');
