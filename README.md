@@ -16,6 +16,7 @@
 - [Letter Wheel](https://ui.arjayby1.xyz/blocks/letter-wheel): a ring of letters that turns with a long list, and scrolls it when you spin it.
 - [Stretch Rail](https://ui.arjayby1.xyz/blocks/stretch-rail): a scrollbar of dotted shapes that stretch where you are on the page.
 - [Dust Menu](https://ui.arjayby1.xyz/blocks/dust-menu): words made of dust that clear into letters around the pointer.
+- [Thread Index](https://ui.arjayby1.xyz/blocks/thread-index): two lists tied together by strings you can strum.
 - [Arc Reel](https://ui.arjayby1.xyz/blocks/arc-reel): an endless reel of curved cards.
 - [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.
 

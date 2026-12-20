@@ -9,6 +9,7 @@ for (const [name, exportedComponent] of [
   ["letter-wheel", "LetterWheel"],
   ["stretch-rail", "StretchRail"],
   ["dust-menu", "DustMenu"],
+  ["thread-index", "ThreadIndex"],
   ["spiral-text", "SpiralText"],
   ["particle-menu", "ParticleMenu"],
   ["command-palette", "CommandPalette"],

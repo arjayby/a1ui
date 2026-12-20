@@ -461,6 +461,32 @@
       }
     },
     {
+      "name": "thread-index",
+      "type": "registry:block",
+      "title": "Thread Index",
+      "description": "Two lists tied together by strings that ring when the pointer runs across them and show what belongs to what.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "src/registry/blocks/thread-index.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/thread-index.tsx"
+        }
+      ],
+      "categories": ["navigation", "index", "animation"],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "An index of things that belong to each other, such as projects and clients, posts and topics, or people and teams."
+          ],
+          "limitations": [
+            "Best with up to twelve labels a side and thirty threads; more becomes a tangle. Long labels are cut short on a phone."
+          ],
+          "requirements": ["React 19, Tailwind CSS 4, Motion, and theme tokens --foreground and --ring."]
+        }
+      }
+    },
+    {
       "name": "task-steps",
       "type": "registry:block",
       "title": "Task Steps",

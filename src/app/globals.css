@@ -1390,6 +1390,12 @@ h6 {
   letter-spacing: -0.06em;
 }
 
+.thread-index-demo {
+  padding: 2.5rem clamp(1rem, 6cqi, 4rem);
+  font-size: clamp(0.8125rem, 2.4cqi, 1.125rem);
+  letter-spacing: -0.02em;
+}
+
 /* On a phone the wheel sits under the list, in reach of a thumb. */
 @media (max-width: 40rem) {
   .letter-wheel-demo {
