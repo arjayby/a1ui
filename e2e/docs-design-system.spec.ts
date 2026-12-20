@@ -267,7 +267,10 @@ test.describe("on a phone in landscape", () => {
     await page.getByRole("button", { name: "Search documentation" }).tap();
     const search = page.getByRole("dialog");
     await search.getByRole("textbox").fill("button");
-    await expect(search.getByRole("button", { name: /Confirm Button/ }).first()).toBeVisible();
+    // The first search on a fresh dev server waits for the search index to be built.
+    await expect(search.getByRole("button", { name: /Confirm Button/ }).first()).toBeVisible({
+      timeout: 15_000,
+    });
     await expect
       .poll(async () => {
         const { y, height } = (await search.boundingBox())!;

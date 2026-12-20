@@ -238,7 +238,8 @@ test("reduced motion cross-fades the changed digits on mobile", async ({ page })
   expect(seen.frames.every(({ moved }) => !moved)).toBe(true);
   // The thousands digit did not change, so it never faded.
   expect(seen.frames.every(({ opacities }) => opacities[0].length === 1 && opacities[0][0] === 1)).toBe(true);
-  expect(seen.shifted).toBeLessThan(0.5);
+  // Nearly still: Linux rounds each digit to whole pixels, so equal-width digits can differ by one.
+  expect(seen.shifted).toBeLessThan(2);
 
   const chip = frame.locator('[data-slot="rolling-number-delta"]');
   await expect(chip).toHaveText("+69");

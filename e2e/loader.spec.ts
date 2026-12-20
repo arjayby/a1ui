@@ -53,11 +53,15 @@ test("every variant loops, and the size and cycle controls reach them", async ({
   const dash = frame.locator('[data-variant="infinity"] path').last();
   expect(await distinctFrames(dash, 'element.getAttribute("stroke-dashoffset")')).toBeGreaterThan(5);
 
-  // Staggered parts are out of step from the first frame.
-  const offsets = await frame
-    .locator('[data-variant="dots"] [data-slot="loader-glyph"] > span > span')
-    .evaluateAll((dots: HTMLElement[]) => dots.map((dot) => getComputedStyle(dot).transform));
-  expect(new Set(offsets).size).toBeGreaterThan(1);
+  // Staggered parts are out of step. Polled, because they all rest together for part of each loop.
+  const dots = frame.locator('[data-variant="dots"] [data-slot="loader-glyph"] > span > span');
+  await expect
+    .poll(() =>
+      dots.evaluateAll(
+        (all: HTMLElement[]) => new Set(all.map((dot) => getComputedStyle(dot).transform)).size,
+      ),
+    )
+    .toBeGreaterThan(1);
 
   await page.getByRole("button", { name: /^Size:/ }).click();
   await page.getByRole("menuitem", { name: "48", exact: true }).click();
