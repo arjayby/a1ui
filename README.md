@@ -12,6 +12,9 @@
 
 - [Card Vortex](https://ui.arjayby1.xyz/blocks/card-vortex): a ring of link cards that fans out from any element on hover, focus or tap.
 - [Particle Menu](https://ui.arjayby1.xyz/blocks/particle-menu): grainy symbols that scatter around the pointer and spring back into place.
+- [Page Slivers](https://ui.arjayby1.xyz/blocks/page-slivers): a row of pages cut into slivers that widen under the pointer and open when you choose one.
+- [Letter Wheel](https://ui.arjayby1.xyz/blocks/letter-wheel): a ring of letters that turns with a long list, and scrolls it when you spin it.
+- [Stretch Rail](https://ui.arjayby1.xyz/blocks/stretch-rail): a scrollbar of dotted shapes that stretch where you are on the page.
 - [Arc Reel](https://ui.arjayby1.xyz/blocks/arc-reel): an endless reel of curved cards.
 - [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.
 

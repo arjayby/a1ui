@@ -1202,6 +1202,205 @@ h6 {
   margin-top: 0.75rem;
 }
 
+/* Each sliver shows a page of its own: one pattern in ink and the name set across it. */
+.page-slivers-demo {
+  --sliver-ink: var(--foreground);
+  --sliver-paper: var(--background);
+  height: 30rem;
+  background: var(--sliver-paper);
+}
+
+.page-slivers-demo-page {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background-color: var(--sliver-paper);
+  color: var(--sliver-ink);
+}
+
+.page-slivers-demo-page > span {
+  padding: 0 0.12em 0.06em;
+  background: var(--sliver-paper);
+  font-size: 15cqw;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.page-slivers-demo-page[data-pattern="solid"] {
+  background-color: var(--sliver-ink);
+  color: var(--sliver-paper);
+}
+
+.page-slivers-demo-page[data-pattern="solid"] > span {
+  background: none;
+}
+
+.page-slivers-demo-page[data-pattern="dots"] {
+  background-image: radial-gradient(circle, var(--sliver-ink) 3px, transparent 3.5px);
+  background-position: center;
+  background-size: 14px 14px;
+}
+
+.page-slivers-demo-page[data-pattern="stripes"] {
+  background-image: repeating-linear-gradient(90deg, var(--sliver-ink) 0 7px, transparent 7px 14px);
+}
+
+.page-slivers-demo-page[data-pattern="rules"] {
+  background-image: repeating-linear-gradient(var(--sliver-ink) 0 2px, transparent 2px 12px);
+}
+
+.page-slivers-demo-page[data-pattern="checks"] {
+  background-image: conic-gradient(
+    var(--sliver-ink) 25%,
+    transparent 0 50%,
+    var(--sliver-ink) 0 75%,
+    transparent 0
+  );
+  background-position: center;
+  background-size: 48px 48px;
+}
+
+.page-slivers-demo-page[data-pattern="steps"] {
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--sliver-ink) 8%, var(--sliver-paper)) 0 12.5%,
+    color-mix(in oklab, var(--sliver-ink) 20%, var(--sliver-paper)) 0 25%,
+    color-mix(in oklab, var(--sliver-ink) 32%, var(--sliver-paper)) 0 37.5%,
+    color-mix(in oklab, var(--sliver-ink) 45%, var(--sliver-paper)) 0 50%,
+    color-mix(in oklab, var(--sliver-ink) 58%, var(--sliver-paper)) 0 62.5%,
+    color-mix(in oklab, var(--sliver-ink) 72%, var(--sliver-paper)) 0 75%,
+    color-mix(in oklab, var(--sliver-ink) 86%, var(--sliver-paper)) 0 87.5%,
+    var(--sliver-ink) 0
+  );
+}
+
+.page-slivers-demo-page[data-pattern="gray"] {
+  background-color: color-mix(in oklab, var(--sliver-ink) 16%, var(--sliver-paper));
+}
+
+.page-slivers-demo-page[data-pattern="gray"] > span {
+  background: none;
+}
+
+.letter-wheel-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 30rem;
+}
+
+.letter-wheel-demo-list {
+  position: relative;
+  height: 100%;
+  padding: 0 1.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.letter-wheel-demo-list section {
+  padding: 0.75rem 0 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.letter-wheel-demo-list section:first-child {
+  border-top: 0;
+}
+
+.letter-wheel-demo-list h3 {
+  margin: 0 0 0.25rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-sm-size, 11px);
+  font-weight: 400;
+}
+
+.letter-wheel-demo-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letter-wheel-demo-list li {
+  font-size: 1.375rem;
+  letter-spacing: -0.034em;
+  line-height: 1.75rem;
+}
+
+.letter-wheel-demo-stage {
+  display: grid;
+  border-left: 1px solid var(--border);
+  padding: 1rem;
+  place-items: center;
+}
+
+.letter-wheel-demo-count {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stretch-rail-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  height: 30rem;
+}
+
+.stretch-rail-demo-copy {
+  position: relative;
+  height: 100%;
+  padding: 0 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.stretch-rail-demo-copy section {
+  padding: 1.5rem 0 2.5rem;
+}
+
+.stretch-rail-demo-copy h3 {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 2.25rem;
+}
+
+.stretch-rail-demo-copy p {
+  max-width: 34rem;
+  margin: 0 0 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+
+.stretch-rail-demo-rail {
+  display: grid;
+  padding: 1.25rem 0;
+  justify-items: center;
+}
+
+/* On a phone the wheel sits under the list, in reach of a thumb. */
+@media (max-width: 40rem) {
+  .letter-wheel-demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 38rem;
+  }
+
+  .letter-wheel-demo-stage {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .stretch-rail-demo {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+  }
+
+  .stretch-rail-demo-copy {
+    padding: 0 0.5rem 0 1rem;
+  }
+}
+
 .spiral-demo {
   display: grid;
   place-items: center;

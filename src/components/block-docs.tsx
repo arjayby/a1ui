@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { Fragment } from "react";
 
 import { DocsTab, InstallationTabs } from "@/components/docs-tabs";
 import { HighlightedCode } from "@/components/highlighted-code";
@@ -58,9 +59,22 @@ export function Dependencies({ name }: { name: string }) {
 }
 
 export async function BlockSource({ name }: { name: BlockSlug }) {
-  const source = await readFile(path.join(process.cwd(), "src", "registry", "blocks", `${name}.tsx`), "utf8");
+  const read = (file: string) =>
+    readFile(path.join(process.cwd(), "src", "registry", "blocks", path.basename(file)), "utf8");
+  // A block that shares code with another one installs that file too, so it is shown as well.
+  const files = registry.items.find((item) => item.name === name)?.files ?? [];
+  const sources = await Promise.all(files.map(({ path: file }) => read(file)));
 
-  return <HighlightedCode lang="tsx" code={source} />;
+  return sources.map((source, index) => (
+    <Fragment key={files[index].path}>
+      {sources.length > 1 && (
+        <p>
+          <code>{path.basename(files[index].path)}</code>
+        </p>
+      )}
+      <HighlightedCode lang="tsx" code={source} />
+    </Fragment>
+  ));
 }
 
 export async function ComponentSource({

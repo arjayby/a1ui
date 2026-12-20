@@ -340,6 +340,85 @@
     scale: 1 1;
   }
 }
+/* Page Slivers in miniature: strips of plain, dotted and striped ink, one of them wide. */
+.landing-preview-slivers {
+  display: flex;
+  width: 4rem;
+  height: 2.75rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.landing-preview-slivers i {
+  flex: 1 1 0;
+  transition: flex-grow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-preview-slivers i[data-active] {
+  flex-grow: 5;
+}
+.landing-preview-slivers i:nth-child(1) {
+  background: var(--foreground);
+}
+.landing-preview-slivers i:nth-child(2) {
+  background: radial-gradient(circle, var(--foreground) 1px, transparent 1.4px) center / 5px 5px;
+}
+.landing-preview-slivers i:nth-child(3) {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.landing-preview-slivers i:nth-child(4) {
+  background: repeating-linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px 4px);
+}
+/* Letter Wheel in miniature: the ring turns a letter at a time and the one at the top is dark. */
+.landing-preview-wheel {
+  position: relative;
+  width: 3.5rem;
+  height: 3.5rem;
+  transition: rotate 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-preview-wheel i {
+  position: absolute;
+  inset: 0;
+  font-size: 0.625rem;
+  font-style: normal;
+  line-height: 1;
+  text-align: center;
+  opacity: 0.4;
+  rotate: var(--turn);
+  transition: opacity 240ms ease-out;
+}
+.landing-preview-wheel i[data-active] {
+  opacity: 1;
+}
+/* Stretch Rail in miniature: the column keeps its height and the current mark takes most of it. */
+.landing-preview-stretch {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 1.125rem;
+  height: 3.5rem;
+}
+.landing-preview-stretch i {
+  flex: 1 1 0;
+  border-radius: 50%;
+  background: var(--foreground);
+  opacity: 0.35;
+  transition:
+    flex-grow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease-out;
+}
+.landing-preview-stretch i[data-active] {
+  flex-grow: 5;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-preview-slivers i,
+  .landing-preview-wheel {
+    transition: none;
+  }
+  .landing-preview-stretch i {
+    transition: opacity 240ms ease-out;
+  }
+}
 /* Two symbols side by side, without their labels. At the top of the ring the cards either side
    cover the edges of this one, so the pair keeps to the middle that stays in view. */
 .landing-preview .landing-preview-particles ul {

@@ -390,10 +390,62 @@ function SectionRailPreview() {
   );
 }
 
+const SLIVERS = 5;
+
+function PageSliversPreview() {
+  // Drawn as well. The wide sliver moves along the row and back, as if a pointer crossed it.
+  const tick = useTick(800);
+  const wide = SLIVERS - 1 - Math.abs((tick % ((SLIVERS - 1) * 2)) - (SLIVERS - 1));
+  return (
+    <span className="landing-preview-slivers">
+      {Array.from({ length: SLIVERS }, (_, index) => (
+        <i key={index} data-active={wide === index ? "" : undefined} />
+      ))}
+    </span>
+  );
+}
+
+const wheelLetters = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+function LetterWheelPreview() {
+  // Drawn as well. It keeps turning the same way, one letter a beat, so it never spins back.
+  const tick = useTick(900);
+  return (
+    <span className="landing-preview-wheel" style={{ rotate: `${tick * -45}deg` }}>
+      {wheelLetters.map((letter, index) => (
+        <i
+          key={letter}
+          data-active={tick % wheelLetters.length === index ? "" : undefined}
+          style={{ "--turn": `${index * 45}deg` } as CSSProperties}
+        >
+          {letter}
+        </i>
+      ))}
+    </span>
+  );
+}
+
+const STRETCH_MARKS = 5;
+
+function StretchRailPreview() {
+  // Drawn as well. The tall mark moves down the rail and the others make room for it.
+  const tick = useTick(800);
+  return (
+    <span className="landing-preview-stretch">
+      {Array.from({ length: STRETCH_MARKS }, (_, index) => (
+        <i key={index} data-active={tick % STRETCH_MARKS === index ? "" : undefined} />
+      ))}
+    </span>
+  );
+}
+
 /** In ring order: the first sits at the top and the rest go round clockwise. */
 export const showcasePreviews: Record<string, () => ReactNode> = {
   "card-vortex": CardVortexPreview,
   "particle-menu": ParticleMenuPreview,
+  "page-slivers": PageSliversPreview,
+  "letter-wheel": LetterWheelPreview,
+  "stretch-rail": StretchRailPreview,
   "arc-reel": ArcReelPreview,
   "section-rail": SectionRailPreview,
 };

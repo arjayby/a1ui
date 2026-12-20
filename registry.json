@@ -339,6 +339,100 @@
       }
     },
     {
+      "name": "page-slivers",
+      "type": "registry:block",
+      "title": "Page Slivers",
+      "description": "A row of pages cut into slivers that widen under the pointer, until the one you choose opens to fill the frame.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "src/registry/blocks/page-slivers.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/page-slivers.tsx"
+        }
+      ],
+      "categories": ["navigation", "gallery", "animation"],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "A home page or section index that shows a slice of every destination, such as projects, case studies, or chapters."
+          ],
+          "limitations": [
+            "Best with four to twelve pages; more makes the slivers hard to tap on a phone. Opening a page delays its link by about a third of a second. Supply your own pages; the demo's are not installed."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --background, --foreground, and --ring. Give the block a height."
+          ]
+        }
+      }
+    },
+    {
+      "name": "letter-wheel",
+      "type": "registry:block",
+      "title": "Letter Wheel",
+      "description": "A ring of letters that turns as you scroll a long list, and scrolls the list when you spin it.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "src/registry/blocks/letter-wheel.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/letter-wheel.tsx"
+        },
+        {
+          "path": "src/registry/blocks/use-section-position.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-section-position.ts"
+        }
+      ],
+      "categories": ["navigation", "reading-progress"],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "An A to Z index, directory, glossary, or archive by year, where readers jump around a long list."
+          ],
+          "limitations": [
+            "Tracks existing DOM sections; it does not create the list. Labels are one or two characters. Best with five to thirty letters."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --foreground and --ring. Match every item ID to a section element on the page."
+          ]
+        }
+      }
+    },
+    {
+      "name": "stretch-rail",
+      "type": "registry:block",
+      "title": "Stretch Rail",
+      "description": "A scrollbar made of dotted shapes, one for each section, that stretch where you are and squash where you are not.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "src/registry/blocks/stretch-rail.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/stretch-rail.tsx"
+        },
+        {
+          "path": "src/registry/blocks/use-section-position.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-section-position.ts"
+        }
+      ],
+      "categories": ["navigation", "reading-progress"],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "A table of contents and scrollbar in one for a long page, such as a case study or an essay."
+          ],
+          "limitations": [
+            "Tracks existing DOM sections; it does not create the page content. Best with four to twelve sections. It leaves the browser's own scrollbar in place."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --foreground, --popover, --popover-foreground, --border, and --ring. Match every item ID to a section element on the page."
+          ]
+        }
+      }
+    },
+    {
       "name": "task-steps",
       "type": "registry:block",
       "title": "Task Steps",

@@ -9,8 +9,11 @@ import { ArcReel } from "@/registry/blocks/arc-reel";
 import { CardVortex } from "@/registry/blocks/card-vortex";
 import { CommandPalette } from "@/registry/blocks/command-palette";
 import { ParticleMenu } from "@/registry/blocks/particle-menu";
+import { LetterWheel } from "@/registry/blocks/letter-wheel";
+import { PageSlivers } from "@/registry/blocks/page-slivers";
 import { SectionRail } from "@/registry/blocks/section-rail";
 import { SpiralText } from "@/registry/blocks/spiral-text";
+import { StretchRail } from "@/registry/blocks/stretch-rail";
 import { TaskSteps } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
@@ -638,6 +641,46 @@ function RailCase({ data }: CaseProps) {
   );
 }
 
+function SliversCase({ data }: CaseProps) {
+  return (
+    <PageSlivers
+      items={data.sections.map((title, index) => ({
+        id: `${index}`,
+        title,
+        href: "#slivers",
+        page: <span className="text-7xl">{title}</span>,
+      }))}
+      className="border"
+    />
+  );
+}
+
+function LetterCase({ data }: CaseProps) {
+  return (
+    <LetterWheel
+      items={data.sections.map((label, index) => ({
+        id: `wheel-${index}`,
+        label: [...label].slice(0, 2).join(""),
+        name: label,
+      }))}
+    >
+      {({ name }) => <span className="line-clamp-3 text-sm break-words">{name}</span>}
+    </LetterWheel>
+  );
+}
+
+function StretchCase({ data }: CaseProps) {
+  return (
+    <div className="flex justify-between gap-6">
+      <p className="min-w-0 text-sm break-words">{data.note}</p>
+      <StretchRail
+        sections={data.sections.map((label, index) => ({ id: `stretch-${index}`, label }))}
+        className="shrink-0"
+      />
+    </div>
+  );
+}
+
 function BannerCase({ data }: CaseProps) {
   return <TextBanner items={data.phrases} />;
 }
@@ -689,6 +732,9 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "particle-menu", title: "Particle Menu", render: ParticleCase },
   { id: "card-vortex", title: "Card Vortex", render: VortexCase },
   { id: "section-rail", title: "Section Rail", render: RailCase },
+  { id: "page-slivers", title: "Page Slivers", render: SliversCase },
+  { id: "letter-wheel", title: "Letter Wheel", render: LetterCase },
+  { id: "stretch-rail", title: "Stretch Rail", render: StretchCase },
   { id: "text-banner", title: "Text Banner", render: BannerCase },
   { id: "text-scramble", title: "Text Scramble", render: ScrambleCase },
   { id: "spiral-text", title: "Spiral Text", render: SpiralCase },

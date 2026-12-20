@@ -12,7 +12,11 @@ for (const width of [1440, 390, 320]) {
     await page.goto("/showcase");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
-    await page.locator(".showcase-piece").getByRole("link", { name: "Particle Menu", exact: true }).click();
+    await page
+      .locator(".showcase-piece")
+      .getByRole("heading", { level: 2 })
+      .getByRole("link", { name: "Particle Menu", exact: true })
+      .click();
     await expect(page).toHaveURL(/\/blocks\/particle-menu$/);
     await expect(page.getByRole("navigation", { name: "Particle menu demo" }).getByRole("button")).toHaveText(
       labels,

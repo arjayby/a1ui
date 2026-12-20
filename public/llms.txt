@@ -33,6 +33,9 @@ Navigation worth playing with. Every piece still works as plain links and button
 
 - [Card Vortex](http://localhost:3000/docs/blocks/card-vortex.md): A ring of link cards that fans out from the center of any element on hover, focus, or tap, each card curving into its place on the ring. Revealing a handful of projects, case studies, or destinations around a logo, nav label, or button.
 - [Particle Menu](http://localhost:3000/docs/blocks/particle-menu.md): Grainy symbols that scatter around your pointer and spring back into place. Artistic navigation with interactive particle symbols.
+- [Page Slivers](http://localhost:3000/docs/blocks/page-slivers.md): A row of pages cut into slivers that widen under the pointer, until the one you choose opens to fill the frame. A home page or section index that shows a slice of every destination, such as projects, case studies, or chapters.
+- [Letter Wheel](http://localhost:3000/docs/blocks/letter-wheel.md): A ring of letters that turns as you scroll a long list, and scrolls the list when you spin it. An A to Z index, directory, glossary, or archive by year, where readers jump around a long list.
+- [Stretch Rail](http://localhost:3000/docs/blocks/stretch-rail.md): A scrollbar made of dotted shapes, one for each section, that stretch where you are and squash where you are not. A table of contents and scrollbar in one for a long page, such as a case study or an essay.
 - [Arc Reel](http://localhost:3000/docs/blocks/arc-reel.md): An infinitely looping reel with curved provider cards and synchronized scroll controls. Looping galleries, provider cards, or logo reels with drag and keyboard controls.
 - [Section Rail](http://localhost:3000/docs/blocks/section-rail.md): A compact reading rail that tracks progress through page sections. Table of contents and reading progress for long pages with sections.
 

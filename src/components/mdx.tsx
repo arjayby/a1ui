@@ -8,6 +8,9 @@ import { Card } from "@/components/ui/card";
 import { ActivityPillDemo } from "@/components/block-demos/activity-pill-demo";
 import { ArcReelDemo } from "@/components/block-demos/arc-reel-demo";
 import { CardVortexDemo } from "@/components/block-demos/card-vortex-demo";
+import { LetterWheelDemo } from "@/components/block-demos/letter-wheel-demo";
+import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
+import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
 import { AsciiTerrainDemo } from "@/components/block-demos/ascii-terrain-demo";
 import { AsciiMorphDemo } from "@/components/block-demos/ascii-morph-demo";
 import { AsciiLensDemo } from "@/components/block-demos/ascii-lens-demo";
@@ -71,6 +74,9 @@ export function getMDXComponents(components?: MDXComponents) {
     AsciiLensDemo,
     BlockSource,
     CardVortexDemo,
+    LetterWheelDemo,
+    PageSliversDemo,
+    StretchRailDemo,
     CommandPaletteDemo,
     ComponentSource,
     Dependencies,

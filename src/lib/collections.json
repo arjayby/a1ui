@@ -4,7 +4,18 @@
     "title": "Showcase",
     "description": "Navigation worth playing with. Every piece still works as plain links and buttons.",
     "categories": [
-      { "title": "Navigation", "slugs": ["card-vortex", "particle-menu", "arc-reel", "section-rail"] }
+      {
+        "title": "Navigation",
+        "slugs": [
+          "card-vortex",
+          "particle-menu",
+          "page-slivers",
+          "letter-wheel",
+          "stretch-rail",
+          "arc-reel",
+          "section-rail"
+        ]
+      }
     ]
   },
   {

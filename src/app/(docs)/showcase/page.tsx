@@ -4,7 +4,10 @@ import Link from "next/link";
 import { SectionRailDemo } from "@/components/block-demos";
 import { ArcReelDemo } from "@/components/block-demos/arc-reel-demo";
 import { CardVortexDemo } from "@/components/block-demos/card-vortex-demo";
+import { LetterWheelDemo } from "@/components/block-demos/letter-wheel-demo";
+import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
 import { ParticleMenuDemo } from "@/components/block-demos/particle-menu-demo";
+import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
 import { getCollection } from "@/lib/collections";
 import { collectionStructuredData, JsonLd, pageMetadata } from "@/lib/seo";
 
@@ -14,6 +17,9 @@ const showcase = getCollection("showcase");
 const demos = [
   { slug: "particle-menu", Demo: ParticleMenuDemo },
   { slug: "card-vortex", Demo: CardVortexDemo },
+  { slug: "page-slivers", Demo: PageSliversDemo },
+  { slug: "letter-wheel", Demo: LetterWheelDemo },
+  { slug: "stretch-rail", Demo: StretchRailDemo },
   { slug: "arc-reel", Demo: ArcReelDemo },
   { slug: "section-rail", Demo: SectionRailDemo },
 ];
