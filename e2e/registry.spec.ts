@@ -11,6 +11,7 @@ for (const [name, exportedComponent] of [
   ["dust-menu", "DustMenu"],
   ["thread-index", "ThreadIndex"],
   ["tidy-pile", "TidyPile"],
+  ["tick-dial", "TickDial"],
   ["spiral-text", "SpiralText"],
   ["particle-menu", "ParticleMenu"],
   ["command-palette", "CommandPalette"],

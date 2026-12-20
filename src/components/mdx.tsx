@@ -14,6 +14,7 @@ import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
 import { DustMenuDemo } from "@/components/block-demos/dust-menu-demo";
 import { ThreadIndexDemo } from "@/components/block-demos/thread-index-demo";
 import { TidyPileDemo } from "@/components/block-demos/tidy-pile-demo";
+import { TickDialDemo } from "@/components/block-demos/tick-dial-demo";
 import { AsciiTerrainDemo } from "@/components/block-demos/ascii-terrain-demo";
 import { AsciiMorphDemo } from "@/components/block-demos/ascii-morph-demo";
 import { AsciiLensDemo } from "@/components/block-demos/ascii-lens-demo";
@@ -83,6 +84,7 @@ export function getMDXComponents(components?: MDXComponents) {
     DustMenuDemo,
     ThreadIndexDemo,
     TidyPileDemo,
+    TickDialDemo,
     CommandPaletteDemo,
     ComponentSource,
     Dependencies,

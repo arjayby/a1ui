@@ -40,6 +40,7 @@ Navigation worth playing with. Every piece still works as plain links and button
 - [Thread Index](http://localhost:3000/docs/blocks/thread-index.md): Two lists tied together by strings that ring when the pointer runs across them and show what belongs to what. An index of things that belong to each other, such as projects and clients, posts and topics, or people and teams.
 - [Tidy Pile](http://localhost:3000/docs/blocks/tidy-pile.md): A heap of link cards to pick up and throw around, that tidy into rows with one press and scatter again. A playful index of projects, posts, or photos on a portfolio or personal site, with an orderly view one press away.
 - [Arc Reel](http://localhost:3000/docs/blocks/arc-reel.md): An infinitely looping reel with curved provider cards and synchronized scroll controls. Looping galleries, provider cards, or logo reels with drag and keyboard controls.
+- [Tick Dial](http://localhost:3000/docs/blocks/tick-dial.md): Links on the rim of a large dial that clicks round one item at a time, with the current item's picture beside it. A project index on a portfolio or studio site, where each project's picture shows as it comes round.
 - [Section Rail](http://localhost:3000/docs/blocks/section-rail.md): A compact reading rail that tracks progress through page sections. Table of contents and reading progress for long pages with sections.
 
 ### Basics

@@ -17,6 +17,7 @@ import { StretchRail } from "@/registry/blocks/stretch-rail";
 import { DustMenu } from "@/registry/blocks/dust-menu";
 import { ThreadIndex } from "@/registry/blocks/thread-index";
 import { TidyPile } from "@/registry/blocks/tidy-pile";
+import { TickDial } from "@/registry/blocks/tick-dial";
 import { TaskSteps } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
@@ -722,6 +723,21 @@ function TidyPileCase({ data }: CaseProps) {
   );
 }
 
+function TickDialCase({ data }: CaseProps) {
+  return (
+    <TickDial
+      items={data.sections.map((title, index) => ({
+        id: `${index}`,
+        title,
+        meta: data.phrases[index % Math.max(1, data.phrases.length)],
+        href: "#dial",
+        image: <span className="bg-foreground/10 block" />,
+      }))}
+      className="border"
+    />
+  );
+}
+
 function BannerCase({ data }: CaseProps) {
   return <TextBanner items={data.phrases} />;
 }
@@ -775,6 +791,7 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "section-rail", title: "Section Rail", render: RailCase },
   { id: "page-slivers", title: "Page Slivers", render: SliversCase },
   { id: "letter-wheel", title: "Letter Wheel", render: LetterCase },
+  { id: "tick-dial", title: "Tick Dial", render: TickDialCase },
   { id: "tidy-pile", title: "Tidy Pile", render: TidyPileCase },
   { id: "thread-index", title: "Thread Index", render: ThreadIndexCase },
   { id: "dust-menu", title: "Dust Menu", render: DustMenuCase },

@@ -1403,6 +1403,78 @@ h6 {
   padding: 1.5rem;
 }
 
+.tick-dial-demo {
+  height: 30rem;
+  padding: 1.5rem 1.5rem 1.5rem 0;
+}
+
+/* Each item's picture: one dotted pattern in ink on paper. */
+.tick-dial-demo-picture {
+  --ink: var(--foreground);
+  display: block;
+  background-color: color-mix(in oklab, var(--ink) 6%, var(--well));
+}
+
+.tick-dial-demo-picture[data-pattern="halftone"] {
+  background-image: radial-gradient(circle, var(--ink) 2.5px, transparent 3px);
+  background-position: center;
+  background-size: 10px 10px;
+  mask-image: radial-gradient(circle at 50% 50%, #000 0 22%, rgb(0 0 0 / 0.35) 38%, transparent 56%);
+}
+
+.tick-dial-demo-picture[data-pattern="dots"] {
+  background-image: radial-gradient(circle, var(--ink) 3px, transparent 3.5px);
+  background-position: center;
+  background-size: 18px 18px;
+}
+
+.tick-dial-demo-picture[data-pattern="stripes"] {
+  background-image: repeating-linear-gradient(-45deg, var(--ink) 0 6px, transparent 6px 18px);
+}
+
+.tick-dial-demo-picture[data-pattern="rings"] {
+  background-image: repeating-radial-gradient(circle at 30% 70%, var(--ink) 0 2px, transparent 2px 12px);
+}
+
+.tick-dial-demo-picture[data-pattern="rules"] {
+  background-image: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 12px);
+  mask-image: linear-gradient(90deg, #000, transparent);
+}
+
+.tick-dial-demo-picture[data-pattern="fade"] {
+  background-image: radial-gradient(circle, var(--ink) 2px, transparent 2.5px);
+  background-size: 8px 8px;
+  mask-image: linear-gradient(transparent 10%, #000 90%);
+}
+
+.tick-dial-demo-picture[data-pattern="checks"] {
+  background-image: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0);
+  background-position: center;
+  background-size: 56px 56px;
+}
+
+.tick-dial-demo-picture[data-pattern="steps"] {
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--ink) 10%, transparent) 0 20%,
+    color-mix(in oklab, var(--ink) 28%, transparent) 0 40%,
+    color-mix(in oklab, var(--ink) 48%, transparent) 0 60%,
+    color-mix(in oklab, var(--ink) 70%, transparent) 0 80%,
+    var(--ink) 0
+  );
+}
+
+.tick-dial-demo-picture[data-pattern="grain"] {
+  background-image:
+    radial-gradient(circle, var(--ink) 1.5px, transparent 2px),
+    radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
+  background-position:
+    0 0,
+    6px 6px;
+  background-size: 12px 12px;
+  mask-image: radial-gradient(circle at 70% 30%, transparent 0 18%, #000 19%);
+}
+
 /* On a phone the wheel sits under the list, in reach of a thumb. */
 @media (max-width: 40rem) {
   .letter-wheel-demo {
@@ -1427,6 +1499,11 @@ h6 {
   .tidy-pile-demo {
     --tidy-pile-card-width: 7.5rem;
     padding: 1rem;
+  }
+
+  .tick-dial-demo {
+    height: 34rem;
+    padding: 1rem 1rem 0.25rem;
   }
 }
 

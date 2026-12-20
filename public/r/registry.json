@@ -728,6 +728,43 @@
       "docs": "Read http://localhost:3000/docs/blocks/tidy-pile.md for usage, required props, and integration instructions."
     },
     {
+      "name": "tick-dial",
+      "type": "registry:block",
+      "title": "Tick Dial",
+      "description": "Links on the rim of a large dial that clicks round one item at a time, with the current item's picture beside it.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/tick-dial.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/tick-dial.tsx"
+        }
+      ],
+      "categories": [
+        "navigation",
+        "gallery",
+        "animation"
+      ],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "A project index on a portfolio or studio site, where each project's picture shows as it comes round."
+          ],
+          "limitations": [
+            "Best with five to twenty items and short titles; long ones are cut short. The dial takes scrolling and vertical drags over it until it reaches an end. Supply your own pictures; the demo's are not installed."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --foreground, --muted, --muted-foreground, --background, and --ring. Give the block a height."
+          ],
+          "docsUrl": "http://localhost:3000/docs/blocks/tick-dial.md",
+          "registryUrl": "http://localhost:3000/r/tick-dial.json"
+        }
+      },
+      "docs": "Read http://localhost:3000/docs/blocks/tick-dial.md for usage, required props, and integration instructions."
+    },
+    {
       "name": "task-steps",
       "type": "registry:block",
       "title": "Task Steps",
