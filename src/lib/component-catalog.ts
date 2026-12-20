@@ -9,6 +9,7 @@ export type CatalogComponent = (typeof components)[number];
 
 /** Category order is intentional; components inside each category sort by title. */
 const categorySlugs = [
+  { title: "Navigation", slugs: ["menu", "tabs", "breadcrumb", "pagination"] },
   { title: "Buttons & Actions", slugs: ["confirm-button", "copy-button", "loading-button", "icon-toggle"] },
   {
     title: "Text Inputs",
@@ -27,7 +28,6 @@ const categorySlugs = [
       "select",
     ],
   },
-  { title: "Navigation", slugs: ["menu", "tabs", "breadcrumb", "pagination"] },
   {
     title: "Overlays",
     slugs: [

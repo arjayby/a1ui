@@ -25,9 +25,9 @@ export type CatalogBlock = (typeof blocks)[number];
 
 /** Category order is intentional; blocks inside each category sort by title. */
 const categorySlugs = [
+  { title: "Navigation", slugs: ["section-rail", "particle-menu", "command-palette", "card-vortex"] },
   { title: "ASCII", slugs: ["ascii-morph", "ascii-lens", "ascii-terrain"] },
   { title: "Text Effects", slugs: ["text-scramble", "text-banner", "spiral-text", "shape-flow"] },
-  { title: "Navigation", slugs: ["section-rail", "particle-menu", "command-palette", "card-vortex"] },
   { title: "Carousels", slugs: ["arc-reel"] },
   { title: "Status", slugs: ["activity-pill", "task-steps"] },
 ] as const;

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { HydrationMarker } from "@/components/hydration-marker";
 import { LandingMenu } from "@/components/landing-menu";
 import { ThemeSwitch } from "@/components/site-navigation";
 import { blocks } from "@/lib/block-catalog";
 import { components } from "@/lib/component-catalog";
+import { navigation } from "@/lib/navigation-catalog";
 import {
   absoluteUrl,
   author,
@@ -61,11 +63,14 @@ export default function HomePage() {
         <div className="landing-card-art">
           <AsciiMorph defaultShape="a1" shapes={["a1", "logo"]} ariaLabel="Morph the a1ui monogram" />
         </div>
-        <h1>{siteTitle}</h1>
-        <p>Copy and paste them, or install them with your agent.</p>
+        <h1>Menus worth playing with</h1>
+        <p>
+          Open-source navigation for React, with real links, keyboard and touch support. Copy the source, or{" "}
+          <Link href="/agents">install it with your agent</Link>.
+        </p>
         <footer className="landing-card-footer">
           <span>
-            {components.length} components · {blocks.length} blocks
+            {navigation.length} for navigation · {components.length + blocks.length} in all
           </span>
           <ThemeSwitch />
         </footer>

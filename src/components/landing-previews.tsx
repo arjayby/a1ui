@@ -2,7 +2,7 @@
 
 import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { z } from "zod";
 
 import { ArcReel, type ArcReelItem } from "@/registry/blocks/arc-reel";
@@ -17,9 +17,12 @@ import { Checkbox } from "@/registry/components/checkbox";
 import { ChipGroup, ChipGroupItem } from "@/registry/components/chip-group";
 import { Kbd, KbdGroup } from "@/registry/components/kbd";
 import { Loader } from "@/registry/components/loader";
+import { Menu, MenuItem } from "@/registry/components/menu";
+import { Pagination } from "@/registry/components/pagination";
 import { RadioGroup, RadioGroupItem } from "@/registry/components/radio-group";
 import { RollingNumber } from "@/registry/components/rolling-number";
 import { Switch } from "@/registry/components/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/registry/components/tabs";
 import { ValidatedInput } from "@/registry/components/validated-input";
 
 /** Counts up once every `interval` milliseconds while the preview is mounted. */
@@ -380,4 +383,82 @@ export const blockPreviews: Record<string, () => ReactNode> = {
   "task-steps": TaskStepsPreview,
   "ascii-lens": AsciiLensPreview,
   "text-banner": TextBannerPreview,
+};
+
+// Navigation: the pieces the site leads with.
+
+function CardVortexPreview() {
+  // Drawn, not live: the block's cards are links, and a link can't hold another link.
+  const tick = useTick(1400);
+  return (
+    <span className="landing-preview-vortex" data-open={tick % 2 === 0 ? "" : undefined}>
+      {Array.from({ length: 6 }, (_, index) => (
+        <i key={index} style={{ "--turn": `${index * 60}deg` } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
+const tabLabels = ["Work", "About"];
+
+function TabsPreview() {
+  const tick = useTick(1200);
+  return (
+    <Fit zoom={0.85}>
+      <Tabs value={tabLabels[tick % tabLabels.length]}>
+        <TabsList aria-label="Pages">
+          {tabLabels.map((label) => (
+            <TabsTrigger key={label} value={label}>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+    </Fit>
+  );
+}
+
+const pageSteps = [1, 2, 3, 2];
+
+function PaginationPreview() {
+  const tick = useTick(1000);
+  return (
+    <Fit zoom={0.7}>
+      {/* The card has room for the numbers and arrows only. */}
+      <Pagination
+        page={pageSteps[tick % pageSteps.length]}
+        pageCount={3}
+        previousLabel=""
+        nextLabel=""
+        aria-label="Pages"
+      />
+    </Fit>
+  );
+}
+
+const menuLabels = ["Home", "Work"];
+
+function MenuPreview() {
+  const tick = useTick(1100);
+  return (
+    <Fit zoom={0.8}>
+      <Menu value={menuLabels[tick % menuLabels.length]} className="flex w-28 flex-col gap-0.5">
+        {menuLabels.map((label) => (
+          <MenuItem key={label} value={label} className="flex h-8 items-center rounded-md px-4 text-sm">
+            {label}
+          </MenuItem>
+        ))}
+      </Menu>
+    </Fit>
+  );
+}
+
+/** In ring order, like the blocks above. */
+export const navigationPreviews: Record<string, () => ReactNode> = {
+  "card-vortex": CardVortexPreview,
+  "particle-menu": ParticleMenuPreview,
+  tabs: TabsPreview,
+  "arc-reel": ArcReelPreview,
+  pagination: PaginationPreview,
+  menu: MenuPreview,
 };

@@ -525,6 +525,28 @@ h6 {
   line-height: var(--type-body-lg-leading);
 }
 
+/* The navigation page leads with two live pieces, then lists the rest in the catalog's own rows. */
+.navigation-feature {
+  margin-top: var(--space-16);
+}
+
+.navigation-feature h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-heading-sm-size);
+  letter-spacing: var(--type-heading-sm-tracking);
+  line-height: var(--type-heading-sm-leading);
+}
+
+.navigation-feature h2 a {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+.navigation-feature .demo-frame {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--well-edge);
+}
+
 /* The catalog is an index: one numbered row per entry, set apart by hairlines. */
 .catalog-list {
   margin: var(--space-16) 0 0;

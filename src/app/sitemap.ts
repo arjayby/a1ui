@@ -7,6 +7,7 @@ import { absoluteUrl } from "@/lib/seo";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     "/",
+    "/navigation",
     "/components",
     "/blocks",
     "/agents",

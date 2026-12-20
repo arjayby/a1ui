@@ -1,8 +1,47 @@
 # a1ui
 
-Editable React components and blocks inspired by designs found online. The site has previews, documentation, and a shadcn registry. Blocks contains the installable catalog. Components contains the reusable component catalog. The site is styled with the Stipple design system: see [DESIGN.md](./DESIGN.md) for its rules and tokens, and the [Stipple integration reference](./docs/stipple/README.md) for source status and component APIs.
+**Menus worth playing with.** Open-source navigation for React, with real links, keyboard and touch support, and source you own.
 
-Blocks use React 19, TypeScript, and Tailwind CSS 4.
+[Website](https://ui.arjayby1.xyz) · [Navigation](https://ui.arjayby1.xyz/navigation) · [Components](https://ui.arjayby1.xyz/components) · [Blocks](https://ui.arjayby1.xyz/blocks) · [For agents](https://ui.arjayby1.xyz/agents)
+
+[![The a1ui homepage: a menu of dotted symbols that scatter under the pointer, and a ring of live preview cards that fans out around them](./.github/demo.gif)](https://ui.arjayby1.xyz)
+
+## Start with these
+
+- **[Card Vortex](https://ui.arjayby1.xyz/blocks/card-vortex)**: a ring of link cards that fans out from any element on hover, focus or tap.
+- **[Particle Menu](https://ui.arjayby1.xyz/blocks/particle-menu)**: grainy symbols that scatter around the pointer and spring back into place.
+
+The homepage menu above is the two of them together. There are more [navigation pieces](https://ui.arjayby1.xyz/navigation), such as Arc Reel, Section Rail, Command Palette and Tabs, plus the buttons, inputs, overlays and text effects to go with them.
+
+## Install
+
+Add a piece to a React 19, TypeScript and Tailwind CSS 4 project with the shadcn CLI:
+
+```bash
+pnpm dlx shadcn@latest add https://ui.arjayby1.xyz/r/card-vortex.json
+```
+
+Replace `card-vortex` with any name in the catalog. Blocks are added to `src/components/blocks` and components to `src/components/animated`, and the source is yours to edit.
+
+```tsx
+import { CardVortex } from "@/components/blocks/card-vortex";
+
+const work = [
+  { id: "hades", title: "Hades", href: "/work/hades", image: <img src="/work/hades.jpg" alt="" /> },
+  { id: "raus", title: "Raus", href: "/work/raus", image: <img src="/work/raus.jpg" alt="" /> },
+  { id: "hiro", title: "Hiro", href: "/work/hiro", image: <img src="/work/hiro.jpg" alt="" /> },
+];
+
+export function WorkLink() {
+  return (
+    <CardVortex items={work} ariaLabel="Selected work">
+      <a href="/work">Work</a>
+    </CardVortex>
+  );
+}
+```
+
+To install with a coding agent, use **Copy prompt for agent** on any page, or point the agent to [llms.txt](https://ui.arjayby1.xyz/llms.txt).
 
 ## Run locally
 
@@ -11,19 +50,9 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). The site is styled with the Stipple design system: see [DESIGN.md](./DESIGN.md) for its rules and tokens, and the [Stipple integration reference](./docs/stipple/README.md) for source status and component APIs.
 
-## Add a block
-
-With the site running, install a block from its registry URL:
-
-```bash
-pnpm dlx shadcn@latest add http://localhost:3000/r/section-rail.json
-```
-
-Replace `section-rail` with the name of any block in the catalog. The source is added to `src/components/blocks` in your project, where you can edit it.
-
-To install with a coding agent, use **Copy prompt for agent** on the site. You can also point the agent to [http://localhost:3000/llms.txt](http://localhost:3000/llms.txt) for setup and installation instructions. A remote agent needs the site's public URL instead of `localhost`.
+To try a local build of the registry in another project, install from `http://localhost:3000/r/<name>.json`.
 
 ## Work on the registry
 
@@ -41,6 +70,10 @@ pnpm build
 `pnpm dev` and `pnpm build` generate the registry and agent guides. Run `pnpm registry:build` after changing registry content while the dev server is running. Use `pnpm test:e2e` for browser tests and `pnpm test:consumer` to verify installation in a separate Next.js app.
 
 Before deploying, set `NEXT_PUBLIC_SITE_URL` to the site's public origin and run `pnpm build`. This sets the public URLs used in install commands, copied prompts, registry metadata, canonical URLs, the sitemap, and share cards. On Vercel, the project's production domain is used when the variable is unset.
+
+## Credits
+
+Some pieces are inspired by designs found online.
 
 ## License
 

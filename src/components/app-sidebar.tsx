@@ -32,6 +32,11 @@ type CatalogSection = {
   categories: { title: string; items: { slug: string; title: string; isNew?: boolean }[] }[];
 };
 
+const guides = [
+  { href: "/navigation", label: "Playful navigation" },
+  { href: "/agents", label: "Install with an agent" },
+];
+
 const catalogSections: CatalogSection[] = [
   {
     title: "Components",
@@ -108,26 +113,28 @@ export function AppSidebar() {
           <SidebarGroup className="py-1">
             <SidebarGroupLabel className="h-6 px-3">Get started</SidebarGroupLabel>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  size="sm"
-                  isActive={pathname === "/agents"}
-                  render={
-                    <MenuItem
-                      value="/agents"
-                      render={
-                        <Link
-                          href="/agents"
-                          onClick={closeMobile}
-                          aria-current={pathname === "/agents" ? "page" : undefined}
-                        />
-                      }
-                    />
-                  }
-                >
-                  <span>Install with an agent</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {guides.map(({ href, label }) => (
+                <SidebarMenuItem key={href}>
+                  <SidebarMenuButton
+                    size="sm"
+                    isActive={pathname === href}
+                    render={
+                      <MenuItem
+                        value={href}
+                        render={
+                          <Link
+                            href={href}
+                            onClick={closeMobile}
+                            aria-current={pathname === href ? "page" : undefined}
+                          />
+                        }
+                      />
+                    }
+                  >
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
             </SidebarMenu>
           </SidebarGroup>
         </nav>

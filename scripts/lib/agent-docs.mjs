@@ -69,7 +69,7 @@ export function renderBlockGuide(item, mdx, siteUrl) {
 export function renderAgentIndex(registry, siteUrl) {
   return `# a1ui
 
-> A collection of React components and blocks inspired by designs found online, installed as editable source through the shadcn CLI.
+> Playful navigation for React, such as Card Vortex and Particle Menu, plus the animated components and blocks that go with it. Installed as editable source through the shadcn CLI.
 
 ## Supported projects
 

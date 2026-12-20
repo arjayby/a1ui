@@ -1,6 +1,11 @@
 {
   "title": "Blocks",
   "pages": [
+    "---Navigation---",
+    "card-vortex",
+    "command-palette",
+    "particle-menu",
+    "section-rail",
     "---ASCII---",
     "ascii-lens",
     "ascii-morph",
@@ -10,11 +15,6 @@
     "spiral-text",
     "text-banner",
     "text-scramble",
-    "---Navigation---",
-    "card-vortex",
-    "command-palette",
-    "particle-menu",
-    "section-rail",
     "---Carousels---",
     "arc-reel",
     "---Status---",

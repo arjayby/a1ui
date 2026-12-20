@@ -84,6 +84,11 @@
   font-size: var(--type-body-sm-size);
   line-height: var(--type-body-sm-leading);
 }
+.landing-card p a {
+  color: var(--on-window);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .landing-card-footer {
   display: flex;
   align-items: center;
@@ -125,7 +130,33 @@
 }
 
 .landing-menu > ul {
+  display: grid;
+  width: fit-content;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-inline: auto;
   gap: 40px 56px;
+}
+/* With room to spare, the items sit far enough apart that an open ring covers none of them. Any
+   narrower or shorter and the ring would move away from the window's edge, onto its neighbors. */
+@media (min-width: 1340px) and (min-height: 800px) {
+  .landing {
+    gap: 180px;
+  }
+  .landing-menu > ul {
+    gap: 150px 184px;
+  }
+}
+/* A compact menu can't clear an open ring, so the other items step back while one is open
+   instead of showing through between its cards. */
+@media not ((min-width: 1340px) and (min-height: 800px)) {
+  .landing-menu > ul > li {
+    transition: opacity var(--motion-fast) ease;
+  }
+  .landing-menu
+    > ul:has(> li > [data-card-vortex][data-state="open"])
+    > li:not(:has(> [data-card-vortex][data-state="open"])) {
+    opacity: 0;
+  }
 }
 /* The particles are the page's dotted picture: brand on paper. */
 .landing-menu svg:not(.landing-vortex nav *) {
@@ -150,12 +181,8 @@
   color: var(--ink);
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1199px) {
   .landing-menu > ul {
-    display: grid;
-    width: fit-content;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-inline: auto;
     gap: 32px 40px;
   }
 }
@@ -257,6 +284,35 @@
 }
 .landing-preview-reel [aria-roledescription="slide"] > div {
   padding: 2px;
+}
+/* Card Vortex in miniature: six cards that curve out from the middle and back. */
+.landing-preview-vortex {
+  position: relative;
+  width: 1rem;
+  height: 0.75rem;
+}
+.landing-preview-vortex i {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--foreground);
+  opacity: 0;
+  transform: rotate(calc(var(--turn) + 45deg)) translateY(0) rotate(calc(-1 * (var(--turn) + 45deg)))
+    scale(0.1);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out;
+}
+.landing-preview-vortex[data-open] i {
+  opacity: 1;
+  transform: rotate(var(--turn)) translateY(-1.5rem) rotate(calc(-1 * var(--turn))) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-preview-vortex i {
+    transition: opacity 200ms ease-out;
+    transform: rotate(var(--turn)) translateY(-1.5rem) rotate(calc(-1 * var(--turn)));
+  }
 }
 /* Two symbols side by side, without their labels. At the top of the ring the cards either side
    cover the edges of this one, so the pair keeps to the middle that stays in view. */

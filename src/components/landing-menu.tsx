@@ -2,9 +2,10 @@
 
 import { startTransition, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
-import { blockPreviews, componentPreviews } from "@/components/landing-previews";
+import { blockPreviews, componentPreviews, navigationPreviews } from "@/components/landing-previews";
 import { blocks } from "@/lib/block-catalog";
 import { components } from "@/lib/component-catalog";
+import { navigation } from "@/lib/navigation-catalog";
 import { CardVortex, type CardVortexItem } from "@/registry/blocks/card-vortex";
 import { ParticleMenu, type ParticleMenuItem } from "@/registry/blocks/particle-menu";
 
@@ -14,17 +15,20 @@ const MOUNT_DELAY = 320;
 const UNMOUNT_DELAY = 600;
 
 const sections = {
+  navigation: {
+    label: "Navigation",
+    previews: navigationPreviews,
+    catalog: navigation,
+  },
   components: {
     label: "Components",
-    base: "/components",
     previews: componentPreviews,
-    catalog: components,
+    catalog: components.map((item) => ({ ...item, group: "components" })),
   },
   blocks: {
     label: "Blocks",
-    base: "/blocks",
     previews: blockPreviews,
-    catalog: blocks,
+    catalog: blocks.map((item) => ({ ...item, group: "blocks" })),
   },
 };
 
@@ -44,7 +48,7 @@ function PreviewStage({ children }: { children: ReactNode }) {
 }
 
 function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
-  const { label, base, previews, catalog } = sections[id];
+  const { label, previews, catalog } = sections[id];
   const [open, setOpen] = useState(false);
   const [live, setLive] = useState(false);
 
@@ -65,7 +69,7 @@ function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
       {
         id: slug,
         title: entry.title,
-        href: `${base}/${slug}`,
+        href: `/${entry.group}/${slug}`,
         image: <PreviewStage>{live ? <Preview /> : null}</PreviewStage>,
       },
     ];
@@ -87,10 +91,10 @@ function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
 
 export function LandingMenu({ githubUrl }: { githubUrl: string }) {
   const menu: ParticleMenuItem[] = [
+    { id: "navigation", label: "Navigation", shape: "spiral", href: "/navigation" },
     { id: "components", label: "Components", shape: "ring", href: "/components" },
     { id: "blocks", label: "Blocks", shape: "lattice", href: "/blocks" },
-    { id: "agents", label: "For agents", shape: "halo", href: "/agents" },
-    { id: "github", label: "GitHub", shape: "spiral", href: githubUrl },
+    { id: "github", label: "GitHub", shape: "halo", href: githubUrl },
   ];
 
   return (

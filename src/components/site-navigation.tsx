@@ -93,15 +93,19 @@ function SearchButton() {
   );
 }
 
+const pageTitles: Record<string, string> = {
+  "/agents": "Install with an agent",
+  "/components": "Components",
+  "/navigation": "Navigation",
+};
+
 export function DocsHeader() {
   const pathname = usePathname();
   const item = registry.items.find(
     ({ name, type }) => pathname === `/${type === "registry:block" ? "blocks" : "components"}/${name}`,
   );
   const group = item?.type === "registry:component" ? "Components" : "Blocks";
-  const title =
-    item?.title ??
-    (pathname === "/agents" ? "Install with an agent" : pathname === "/components" ? "Components" : "Blocks");
+  const title = item?.title ?? pageTitles[pathname] ?? "Blocks";
 
   return (
     <header className="docs-header">

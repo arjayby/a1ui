@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { getSiteUrl } from "@/lib/site-url.mjs";
 
 export const siteName = "a1ui";
-export const siteTitle = "a1ui — Animated React components and blocks";
+export const siteTitle = "a1ui — Playful navigation for React";
 export const siteDescription =
-  "Animated React components and blocks. Copy and paste them, or install them with your agent.";
+  "Playful, open-source navigation for React. Real links, keyboard and touch support, and source you own.";
 export const siteUrl = getSiteUrl();
 export const repositoryUrl = "https://github.com/arjayby/a1ui";
 export const author = { name: "Arjay Bayona", url: "https://github.com/arjayby" };
@@ -45,10 +45,14 @@ export function pageMetadata({
   };
 }
 
-type DocGroup = { name: "Components" | "Blocks"; path: "/components" | "/blocks" };
+type DocGroup = {
+  name: "Components" | "Blocks" | "Navigation";
+  path: "/components" | "/blocks" | "/navigation";
+};
 
 export const componentsGroup: DocGroup = { name: "Components", path: "/components" };
 export const blocksGroup: DocGroup = { name: "Blocks", path: "/blocks" };
+export const navigationGroup: DocGroup = { name: "Navigation", path: "/navigation" };
 
 function breadcrumbs(trail: { name: string; path: string }[]) {
   return {
@@ -95,7 +99,8 @@ export function docStructuredData({
   ];
 }
 
-// Describes a catalog page as a breadcrumb trail and the list of pages it links to.
+// Describes a catalog page as a breadcrumb trail and the list of pages it links to. Navigation
+// gathers entries from both catalogs, so its entries name the group their own page is in.
 export function collectionStructuredData({
   group,
   description,
@@ -103,7 +108,7 @@ export function collectionStructuredData({
 }: {
   group: DocGroup;
   description: string;
-  items: { slug: string; title: string }[];
+  items: { slug: string; title: string; group?: "components" | "blocks" }[];
 }) {
   return [
     breadcrumbs([group]),
@@ -117,11 +122,11 @@ export function collectionStructuredData({
       mainEntity: {
         "@type": "ItemList",
         numberOfItems: items.length,
-        itemListElement: items.map(({ slug, title }, index) => ({
+        itemListElement: items.map(({ slug, title, group: own }, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: title,
-          url: absoluteUrl(`${group.path}/${slug}`),
+          url: absoluteUrl(`${own ? `/${own}` : group.path}/${slug}`),
         })),
       },
     },

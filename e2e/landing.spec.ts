@@ -2,16 +2,17 @@ import { expect, test } from "./fixtures";
 
 test("home introduces the library and its menu opens each section", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("a1ui — Animated React components and blocks");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "a1ui — Animated React components and blocks",
-  );
+  await expect(page).toHaveTitle("a1ui — Playful navigation for React");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Menus worth playing with");
   await expect(page.locator('[data-sidebar="sidebar"]')).toHaveCount(0);
   const menu = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(menu.getByRole("link")).toHaveText(["Components", "Blocks", "For agents", "GitHub"], {
+  await expect(menu.getByRole("link")).toHaveText(["Navigation", "Components", "Blocks", "GitHub"], {
     ignoreCase: true,
   });
-  await expect(menu.getByRole("link", { name: "For agents" })).toHaveAttribute("href", "/agents");
+  await expect(page.getByRole("link", { name: "install it with your agent" })).toHaveAttribute(
+    "href",
+    "/agents",
+  );
   await expect(menu.getByRole("link", { name: "GitHub" })).toHaveAttribute(
     "href",
     "https://github.com/arjayby/a1ui",
@@ -21,7 +22,7 @@ test("home introduces the library and its menu opens each section", async ({ pag
   await expect(page).toHaveURL(/\/components$/);
   await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "a1ui", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Animated React");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Menus worth playing with");
   await page
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Blocks", exact: true })
@@ -51,7 +52,7 @@ for (const width of [1440, 390, 320]) {
       await expect(page.locator("html")).toHaveClass(new RegExp(theme));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       const menu = page.getByRole("navigation", { name: "Main navigation" });
-      for (const name of ["Components", "Blocks", "For agents", "GitHub"]) {
+      for (const name of ["Navigation", "Components", "Blocks", "GitHub"]) {
         const link = menu.getByRole("link", { name, exact: true });
         await link.scrollIntoViewIfNeeded();
         await expect(link).toBeVisible();
@@ -60,3 +61,57 @@ for (const width of [1440, 390, 320]) {
     }
   });
 }
+
+const menuItems = ["Navigation", "Components", "Blocks", "GitHub"];
+
+for (const [width, height] of [
+  [1340, 800],
+  [1440, 900],
+  [1920, 1080],
+]) {
+  test(`an open ring covers no other menu item at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    const menu = page.getByRole("navigation", { name: "Main navigation" });
+    for (const name of ["Navigation", "Components", "Blocks"]) {
+      await menu.getByRole("link", { name, exact: true }).hover();
+      const ring = page.locator('.landing-menu [data-card-vortex][data-state="open"]');
+      await expect(ring).toHaveCount(1);
+      await expect(ring.locator("[data-card-vortex-card]").last()).toHaveCSS("opacity", "1");
+      for (const other of menuItems.filter((item) => item !== name)) {
+        const covered = await menu.getByRole("link", { name: other, exact: true }).evaluate((link) => {
+          const cards = [
+            ...document.querySelectorAll('[data-card-vortex][data-state="open"] [data-card-vortex-card]'),
+          ].map((card) => card.getBoundingClientRect());
+          return [...link.querySelectorAll("svg, span")].some((part) => {
+            const box = part.getBoundingClientRect();
+            return cards.some(
+              (card) =>
+                card.left < box.right &&
+                card.right > box.left &&
+                card.top < box.bottom &&
+                card.bottom > box.top,
+            );
+          });
+        });
+        expect(covered, `${name}'s ring covers ${other}`).toBe(false);
+      }
+      await page.mouse.move(2, 2);
+      await expect(ring).toHaveCount(0);
+    }
+  });
+}
+
+test("on a compact screen the other menu items step back while a ring is open", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const items = page.locator(".landing-menu > ul > li");
+  await page.getByRole("link", { name: "Navigation", exact: true }).hover();
+  await expect(items.nth(0)).toHaveCSS("opacity", "1");
+  for (const index of [1, 2, 3]) await expect(items.nth(index)).toHaveCSS("opacity", "0");
+  await page.mouse.move(2, 2);
+  for (const index of [1, 2, 3]) await expect(items.nth(index)).toHaveCSS("opacity", "1");
+});
