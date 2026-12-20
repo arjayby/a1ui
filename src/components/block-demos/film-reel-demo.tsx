@@ -1,11 +1,11 @@
 import Image from "next/image";
 
-import { ArcReel, type ArcReelItem } from "@/registry/blocks/arc-reel";
+import { FilmReel, type FilmReelItem } from "@/registry/blocks/film-reel";
 
 function ReelImage({ scene, eager = false, sizes }: { scene: string; eager?: boolean; sizes: string }) {
   return (
     <Image
-      src={`/images/arc-reel/${scene}.webp`}
+      src={`/images/film-reel/${scene}.webp`}
       alt=""
       fill
       sizes={sizes}
@@ -33,7 +33,7 @@ const startIndex = 3;
 
 // On the block's own page the stage is above the fold and the first picture is the largest paint,
 // so it loads eagerly. The rest wait until they are needed.
-const items: ArcReelItem[] = plates.map(({ scene, title, meta }, index) => ({
+const items: FilmReelItem[] = plates.map(({ scene, title, meta }, index) => ({
   id: scene,
   title,
   meta,
@@ -42,11 +42,11 @@ const items: ArcReelItem[] = plates.map(({ scene, title, meta }, index) => ({
   thumbnail: <ReelImage scene={scene} sizes="120px" />,
 }));
 
-export function ArcReelDemo() {
+export function FilmReelDemo() {
   return (
     <>
       <div className="not-prose demo-frame overflow-hidden">
-        <ArcReel items={items} initialIndex={startIndex} ariaLabel="Photo series" />
+        <FilmReel items={items} initialIndex={startIndex} ariaLabel="Photo series" />
       </div>
       <p className="demo-caption text-center">
         Drag the film strip, or use the arrows. Press the frame in the gate, or the title, to open it.

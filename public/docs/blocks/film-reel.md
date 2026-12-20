@@ -1,22 +1,22 @@
-# Arc Reel
+# Film Reel
 
-A film reel: the item in the gate fills the stage, and a strip of frames curls around a drum below it.
+The item in the gate fills the stage, and a strip of frames curls around a drum below it.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 
 ## Demo
 
-[Interactive preview](http://localhost:3000/blocks/arc-reel)
+[Interactive preview](http://localhost:3000/blocks/film-reel)
 
 ## Installation
 
 Choose the command for the target project's package manager. Run it from that project's directory.
 
 ```text
-npm: npx shadcn@latest add http://localhost:3000/r/arc-reel.json --yes
-pnpm: pnpm dlx shadcn@latest add http://localhost:3000/r/arc-reel.json --yes
-yarn: yarn dlx shadcn@latest add http://localhost:3000/r/arc-reel.json --yes
-bun: bunx --bun shadcn@latest add http://localhost:3000/r/arc-reel.json --yes
+npm: npx shadcn@latest add http://localhost:3000/r/film-reel.json --yes
+pnpm: pnpm dlx shadcn@latest add http://localhost:3000/r/film-reel.json --yes
+yarn: yarn dlx shadcn@latest add http://localhost:3000/r/film-reel.json --yes
+bun: bunx --bun shadcn@latest add http://localhost:3000/r/film-reel.json --yes
 ```
 
 ## Dependencies
@@ -30,7 +30,7 @@ bun: bunx --bun shadcn@latest add http://localhost:3000/r/arc-reel.json --yes
 ### Usage
 
 ```tsx
-import { ArcReel } from "@/components/blocks/arc-reel";
+import { FilmReel } from "@/components/blocks/film-reel";
 
 const plates = [
   {
@@ -64,13 +64,13 @@ const plates = [
 ];
 
 export function Work() {
-  return <ArcReel items={plates} ariaLabel="Selected work" />;
+  return <FilmReel items={plates} ariaLabel="Selected work" />;
 }
 ```
 
 
 ### Source
-[Complete source and dependencies](http://localhost:3000/r/arc-reel.json). Each file's content is embedded in the registry JSON.
+[Complete source and dependencies](http://localhost:3000/r/film-reel.json). Each file's content is embedded in the registry JSON.
 
 
 
@@ -93,18 +93,18 @@ export function Work() {
 
 ## API reference
 
-| Prop            | Type                      | Default      | Description                                         |
-| --------------- | ------------------------- | ------------ | --------------------------------------------------- |
-| `items`         | `ArcReelItem[]`           | Required     | Items in order. An empty array renders nothing.     |
-| `initialIndex`  | `number`                  | `0`          | Starting item, clamped to the available items.      |
-| `onIndexChange` | `(index: number) => void` | None         | Called each time a new frame reaches the gate.      |
-| `ariaLabel`     | `string`                  | `"Arc Reel"` | Accessible name for the carousel.                   |
-| `className`     | `string`                  | None         | Sets layout constraints such as width or placement. |
-| `style`         | `CSSProperties`           | None         | Overrides the reel's CSS variables.                 |
+| Prop            | Type                      | Default       | Description                                         |
+| --------------- | ------------------------- | ------------- | --------------------------------------------------- |
+| `items`         | `FilmReelItem[]`          | Required      | Items in order. An empty array renders nothing.     |
+| `initialIndex`  | `number`                  | `0`           | Starting item, clamped to the available items.      |
+| `onIndexChange` | `(index: number) => void` | None          | Called each time a new frame reaches the gate.      |
+| `ariaLabel`     | `string`                  | `"Film Reel"` | Accessible name for the carousel.                   |
+| `className`     | `string`                  | None          | Sets layout constraints such as width or placement. |
+| `style`         | `CSSProperties`           | None          | Overrides the reel's CSS variables.                 |
 
-The reel is 16:10 with a minimum height of 24rem. Change that with `--arc-reel-aspect` and `--arc-reel-min-height`, the frame size with `--arc-reel-frame-width`, and the colours with `--arc-reel-film`, `--arc-reel-sprocket` and `--arc-reel-shade`.
+The reel is 16:10 with a minimum height of 24rem. Change that with `--film-reel-aspect` and `--film-reel-min-height`, the frame size with `--film-reel-frame-width`, and the colours with `--film-reel-film`, `--film-reel-sprocket` and `--film-reel-shade`.
 
-### ArcReelItem
+### FilmReelItem
 
 | Field       | Type        | Description                                                      |
 | ----------- | ----------- | ---------------------------------------------------------------- |

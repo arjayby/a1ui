@@ -50,7 +50,7 @@ test("hovering the trigger brings the cards into a ring inside the frame", async
 
 test("a card lifts under the pointer, dips from the press and opens its page", async ({ page }) => {
   const stage = page.locator(".card-vortex-demo-stage");
-  const card = stage.getByRole("link", { name: "Arc Reel" });
+  const card = stage.getByRole("link", { name: "Film Reel" });
   const scale = (part: string) =>
     card.locator(part).evaluate((element) => new DOMMatrix(getComputedStyle(element).transform).a);
 
@@ -65,7 +65,7 @@ test("a card lifts under the pointer, dips from the press and opens its page", a
   await expect(page).toHaveURL(/\/blocks\/card-vortex$/);
 
   await page.mouse.up();
-  await expect(page).toHaveURL(/\/blocks\/arc-reel$/);
+  await expect(page).toHaveURL(/\/blocks\/film-reel$/);
 });
 
 test("with reduced motion a card keeps its size and dims while it is pressed", async ({ page }) => {
@@ -75,7 +75,7 @@ test("with reduced motion a card keeps its size and dims while it is pressed", a
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
   const stage = page.locator(".card-vortex-demo-stage");
-  const card = stage.getByRole("link", { name: "Arc Reel" });
+  const card = stage.getByRole("link", { name: "Film Reel" });
   const surface = card.locator("[data-card-vortex-surface]");
   const style = (name: "opacity" | "transform") =>
     surface.evaluate((element, property) => getComputedStyle(element)[property], name);

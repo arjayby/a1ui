@@ -13,7 +13,7 @@ test("the showcase runs all twelve pieces live", async ({ page }) => {
     "Dust Menu",
     "Thread Index",
     "Tidy Pile",
-    "Arc Reel",
+    "Film Reel",
     "Tick Dial",
     "Flip Ring",
     "Section Rail",

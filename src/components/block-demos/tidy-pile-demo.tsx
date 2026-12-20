@@ -8,7 +8,7 @@ const destinations = [
   { id: "letter-wheel", title: "Letter Wheel", pattern: "gray" },
   { id: "dust-menu", title: "Dust Menu", pattern: "checks" },
   { id: "thread-index", title: "Thread Index", pattern: "rules" },
-  { id: "arc-reel", title: "Arc Reel", pattern: "steps" },
+  { id: "film-reel", title: "Film Reel", pattern: "steps" },
   { id: "stretch-rail", title: "Stretch Rail", pattern: "paper" },
 ];
 

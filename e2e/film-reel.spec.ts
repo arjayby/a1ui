@@ -4,7 +4,7 @@ import { expect, test } from "./fixtures";
 const reel = (page: Page) => page.getByRole("region", { name: "Photo series" });
 const strip = (page: Page) => reel(page).getByRole("group", { name: "Film strip.", exact: false });
 const status = (page: Page) => reel(page).getByRole("status");
-const timecode = (page: Page) => reel(page).locator("p[data-arc-reel-bar]");
+const timecode = (page: Page) => reel(page).locator("p[data-film-reel-bar]");
 
 async function expectInGate(page: Page, name: string) {
   await expect(status(page)).toHaveText(name);
@@ -24,9 +24,9 @@ async function opacities(stage: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/blocks/arc-reel");
+  await page.goto("/blocks/film-reel");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-  await expect(page).toHaveTitle("Arc Reel — Animated React block | a1ui");
+  await expect(page).toHaveTitle("Film Reel — Animated React block | a1ui");
   await strip(page).scrollIntoViewIfNeeded();
   await expect(status(page)).toHaveText("Avenue, 4 of 9");
 });
@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
 test("dragging the strip scrubs the stage and runs the timecode, then settles in the gate", async ({
   page,
 }) => {
-  const backdrops = reel(page).locator("[data-arc-reel-backdrop]");
+  const backdrops = reel(page).locator("[data-film-reel-backdrop]");
   const bounds = (await strip(page).boundingBox())!;
   const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
   await page.mouse.move(center.x, center.y);
@@ -51,14 +51,14 @@ test("dragging the strip scrubs the stage and runs the timecode, then settles in
     .poll(async () => (await opacities(backdrops)).filter((opacity) => opacity === 1).length)
     .toBe(1);
   await expect(timecode(page)).toHaveText(/^0\d:00 \/ 09$/);
-  await expect(page).toHaveURL(/\/blocks\/arc-reel$/);
+  await expect(page).toHaveURL(/\/blocks\/film-reel$/);
 });
 
 test("the frames either side of the gate curl away around the drum", async ({ page }) => {
   const width = async (name: string) =>
     (await strip(page)
       .getByRole("group", { name, exact: true })
-      .locator("[data-arc-reel-frame]")
+      .locator("[data-film-reel-frame]")
       .boundingBox())!.width;
   const gate = await width("Avenue, 4 of 9");
   const near = await width("Platform, 5 of 9");
@@ -83,10 +83,10 @@ test("arrows and keys step the gate across the loop seam", async ({ page }) => {
 
 test("a side frame comes to the gate, and the frame in the gate opens its link", async ({ page }) => {
   const side = strip(page).getByRole("group", { name: "Platform, 5 of 9", exact: true });
-  await side.locator("[data-arc-reel-frame]").click();
+  await side.locator("[data-film-reel-frame]").click();
   await expectInGate(page, "Platform, 5 of 9");
-  await expect(page).toHaveURL(/\/blocks\/arc-reel$/);
-  await side.locator("[data-arc-reel-frame]").click();
+  await expect(page).toHaveURL(/\/blocks\/film-reel$/);
+  await side.locator("[data-film-reel-frame]").click();
   await expect(page).toHaveURL(/#plate-railway$/);
 });
 
@@ -102,7 +102,7 @@ test("reduced motion cuts the strip and swaps the picture", async ({ page }) => 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await reel(page).getByRole("button", { name: "Next frame" }).click();
   await expect(status(page)).toHaveText("Platform, 5 of 9");
-  const opacity = await opacities(reel(page).locator("[data-arc-reel-backdrop]"));
+  const opacity = await opacities(reel(page).locator("[data-film-reel-backdrop]"));
   expect(opacity).toEqual([0, 0, 0, 0, 1, 0, 0, 0, 0]);
   const frame = (await reel(page).locator('[aria-current="true"]').boundingBox())!;
   const bounds = (await strip(page).boundingBox())!;
@@ -112,7 +112,7 @@ test("reduced motion cuts the strip and swaps the picture", async ({ page }) => 
 test("touch swipes work on narrow screens without overflowing the page", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
   const page = await context.newPage();
-  await page.goto("/blocks/arc-reel");
+  await page.goto("/blocks/film-reel");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await strip(page).scrollIntoViewIfNeeded();
   const bounds = (await strip(page).boundingBox())!;
@@ -135,13 +135,13 @@ test("touch swipes work on narrow screens without overflowing the page", async (
 test("the registry includes installable source and its Motion and carousel dependencies", async ({
   request,
 }) => {
-  const response = await request.get("/r/arc-reel.json");
+  const response = await request.get("/r/film-reel.json");
   expect(response.ok()).toBeTruthy();
   const item = await response.json();
-  expect(item.name).toBe("arc-reel");
-  expect(item.title).toBe("Arc Reel");
-  expect(item.files[0].path).toBe("src/registry/blocks/arc-reel.tsx");
+  expect(item.name).toBe("film-reel");
+  expect(item.title).toBe("Film Reel");
+  expect(item.files[0].path).toBe("src/registry/blocks/film-reel.tsx");
   expect(item.dependencies).toContain("embla-carousel-react@^8.6.0");
   expect(item.dependencies).toContain("motion");
-  expect(item.files[0].content).toContain("export function ArcReel");
+  expect(item.files[0].content).toContain("export function FilmReel");
 });

@@ -10,7 +10,7 @@ const destinations = [
   { id: "particle-menu", title: "Particle Menu", pattern: "dots" },
   { id: "letter-wheel", title: "Letter Wheel", pattern: "gray" },
   { id: "stretch-rail", title: "Stretch Rail", pattern: "stripes" },
-  { id: "arc-reel", title: "Arc Reel", pattern: "steps" },
+  { id: "film-reel", title: "Film Reel", pattern: "steps" },
   { id: "section-rail", title: "Section Rail", pattern: "rules" },
   { id: "spiral-text", title: "Spiral Text", pattern: "checks" },
   { id: "text-banner", title: "Text Banner", pattern: "paper" },

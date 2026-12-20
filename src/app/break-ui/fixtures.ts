@@ -150,7 +150,7 @@ const demo: Fixture = {
     { label: "Work", shape: "lattice" },
     { label: "Contact", shape: "halo" },
   ],
-  cards: ["Arc Reel", "ASCII Lens", "Shape Flow", "Spiral Text", "Task Steps", "Text Banner"],
+  cards: ["Film Reel", "ASCII Lens", "Shape Flow", "Spiral Text", "Task Steps", "Text Banner"],
   sections: ["Introduction", "Installation", "Usage", "API"],
   phrases: ["a1ui", "Components"],
   headline: "Ship it today",

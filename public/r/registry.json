@@ -424,19 +424,19 @@
       "docs": "Read http://localhost:3000/docs/blocks/command-palette.md for usage, required props, and integration instructions."
     },
     {
-      "name": "arc-reel",
+      "name": "film-reel",
       "type": "registry:block",
-      "title": "Arc Reel",
-      "description": "A film reel: the item in the gate fills the stage, and a strip of frames curls around a drum below it.",
+      "title": "Film Reel",
+      "description": "The item in the gate fills the stage, and a strip of frames curls around a drum below it.",
       "dependencies": [
         "motion",
         "embla-carousel-react@^8.6.0"
       ],
       "files": [
         {
-          "path": "src/registry/blocks/arc-reel.tsx",
+          "path": "src/registry/blocks/film-reel.tsx",
           "type": "registry:component",
-          "target": "components/blocks/arc-reel.tsx"
+          "target": "components/blocks/film-reel.tsx"
         }
       ],
       "categories": [
@@ -455,11 +455,11 @@
           "requirements": [
             "React 19, Tailwind CSS 4, Motion, Embla Carousel, and theme tokens --background, --foreground, --border, and --muted-foreground."
           ],
-          "docsUrl": "http://localhost:3000/docs/blocks/arc-reel.md",
-          "registryUrl": "http://localhost:3000/r/arc-reel.json"
+          "docsUrl": "http://localhost:3000/docs/blocks/film-reel.md",
+          "registryUrl": "http://localhost:3000/r/film-reel.json"
         }
       },
-      "docs": "Read http://localhost:3000/docs/blocks/arc-reel.md for usage, required props, and integration instructions."
+      "docs": "Read http://localhost:3000/docs/blocks/film-reel.md for usage, required props, and integration instructions."
     },
     {
       "name": "card-vortex",

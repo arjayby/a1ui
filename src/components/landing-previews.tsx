@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { z } from "zod";
 
-import { ArcReel, type ArcReelItem } from "@/registry/blocks/arc-reel";
+import { FilmReel, type FilmReelItem } from "@/registry/blocks/film-reel";
 import { AsciiLens, type AsciiLensHandle } from "@/registry/blocks/ascii-lens";
 import { AsciiTerrain, type AsciiTerrainHandle } from "@/registry/blocks/ascii-terrain";
 import { ParticleMenu, type ParticleMenuItem } from "@/registry/blocks/particle-menu";
@@ -183,12 +183,12 @@ function TextBannerPreview() {
 }
 
 const reelScenes = ["astral", "city", "railway", "deep-ocean", "library", "sound-wave"];
-const reelItems: ArcReelItem[] = reelScenes.map((scene) => ({
+const reelItems: FilmReelItem[] = reelScenes.map((scene) => ({
   id: scene,
   title: "",
   image: (
     <Image
-      src={`/images/arc-reel/${scene}.webp`}
+      src={`/images/film-reel/${scene}.webp`}
       alt=""
       fill
       sizes="64px"
@@ -198,7 +198,7 @@ const reelItems: ArcReelItem[] = reelScenes.map((scene) => ({
   ),
 }));
 
-function ArcReelPreview() {
+function FilmReelPreview() {
   const ref = useRef<HTMLSpanElement>(null);
   // The reel has no autoplay, so the preview steps it with its own arrow key on a beat. A click
   // on its next button would bubble up to the card's link and follow it.
@@ -211,7 +211,7 @@ function ArcReelPreview() {
   }, []);
   return (
     <span ref={ref} className="landing-preview-reel">
-      <ArcReel items={reelItems} initialIndex={1} ariaLabel="" />
+      <FilmReel items={reelItems} initialIndex={1} ariaLabel="" />
     </span>
   );
 }
@@ -288,7 +288,7 @@ function AsciiLensPreview() {
   return (
     <AsciiLens
       ref={ref}
-      src="/images/arc-reel/city.webp"
+      src="/images/film-reel/city.webp"
       alt=""
       cellSize={6}
       radius={32}
@@ -467,6 +467,6 @@ export const showcasePreviews: Record<string, () => ReactNode> = {
   "letter-wheel": LetterWheelPreview,
   "stretch-rail": StretchRailPreview,
   "tidy-pile": TidyPilePreview,
-  "arc-reel": ArcReelPreview,
+  "film-reel": FilmReelPreview,
   "section-rail": SectionRailPreview,
 };

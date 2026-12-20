@@ -1,6 +1,6 @@
 import { AsciiLens } from "@/registry/blocks/ascii-lens";
 
-const src = "/images/arc-reel/city.webp";
+const src = "/images/film-reel/city.webp";
 const alt = "City buildings glowing at dusk";
 
 export function AsciiLensDemo() {

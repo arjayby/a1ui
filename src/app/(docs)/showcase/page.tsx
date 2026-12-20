@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { SectionRailDemo } from "@/components/block-demos";
-import { ArcReelDemo } from "@/components/block-demos/arc-reel-demo";
+import { FilmReelDemo } from "@/components/block-demos/film-reel-demo";
 import { CardVortexDemo } from "@/components/block-demos/card-vortex-demo";
 import { LetterWheelDemo } from "@/components/block-demos/letter-wheel-demo";
 import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
@@ -28,7 +28,7 @@ const demos = [
   { slug: "dust-menu", Demo: DustMenuDemo },
   { slug: "thread-index", Demo: ThreadIndexDemo },
   { slug: "tidy-pile", Demo: TidyPileDemo },
-  { slug: "arc-reel", Demo: ArcReelDemo },
+  { slug: "film-reel", Demo: FilmReelDemo },
   { slug: "tick-dial", Demo: TickDialDemo },
   { slug: "flip-ring", Demo: FlipRingDemo },
   { slug: "section-rail", Demo: SectionRailDemo },

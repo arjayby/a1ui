@@ -29,7 +29,7 @@ test("a thrown card glides on and stays inside the pile", async ({ page }) => {
   const card = page
     .getByRole("navigation", { name: "More blocks" })
     .getByRole("listitem")
-    .filter({ hasText: "Arc Reel" });
+    .filter({ hasText: "Film Reel" });
   const start = (await card.boundingBox())!;
   const [x, y] = [start.x + start.width / 2, start.y + start.height / 2];
   await page.mouse.move(x, y);

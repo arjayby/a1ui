@@ -69,6 +69,6 @@ Component files are in `src/registry/components`, blocks in `src/registry/blocks
 - The landing previews' 180ms fade and the spiral's slow turn: both are commented as intended, and the turn
   stops under reduced motion.
 - The catalog arrow's 4px slide: a 120ms hover detail, gated for touch and off under reduced motion.
-- ASCII Lens, ASCII Morph, Spiral Text, Text Banner, Arc Reel, Card Vortex, Shape Flow, Section Rail, Text
+- ASCII Lens, ASCII Morph, Spiral Text, Text Banner, Film Reel, Card Vortex, Shape Flow, Section Rail, Text
   Scramble, Lightbox, Activity Pill, Task Steps: nothing to change.
 - Segmented Control ignoring a quick click under the moving thumb: already with the owner.

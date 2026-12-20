@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { ActivityPill } from "@/registry/blocks/activity-pill";
-import { ArcReel } from "@/registry/blocks/arc-reel";
+import { FilmReel } from "@/registry/blocks/film-reel";
 import { CardVortex } from "@/registry/blocks/card-vortex";
 import { CommandPalette } from "@/registry/blocks/command-palette";
 import { ParticleMenu } from "@/registry/blocks/particle-menu";
@@ -761,7 +761,7 @@ function SpiralCase({ data }: CaseProps) {
 }
 
 function ReelCase({ data }: CaseProps) {
-  return <ArcReel items={data.reel.map((title, index) => ({ id: `${index}`, title, href: "#reel" }))} />;
+  return <FilmReel items={data.reel.map((title, index) => ({ id: `${index}`, title, href: "#reel" }))} />;
 }
 
 export const cases: { id: string; title: string; render: (props: CaseProps) => ReactNode }[] = [
@@ -810,5 +810,5 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "text-banner", title: "Text Banner", render: BannerCase },
   { id: "text-scramble", title: "Text Scramble", render: ScrambleCase },
   { id: "spiral-text", title: "Spiral Text", render: SpiralCase },
-  { id: "arc-reel", title: "Arc Reel", render: ReelCase },
+  { id: "film-reel", title: "Film Reel", render: ReelCase },
 ];

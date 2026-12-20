@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ArcReel, type ArcReelProps } from "./arc-reel";
+import { FilmReel, type FilmReelProps } from "./film-reel";
 
 // Motion keeps the requestAnimationFrame it finds when it loads, which is before the fake timers
 // exist. Hand it one that looks up the current implementation, so its springs advance with them.
@@ -76,8 +76,8 @@ async function animateFor(milliseconds = 800) {
   }
 }
 
-function renderReel(props: Partial<ArcReelProps> = {}) {
-  const result = render(<ArcReel items={items} {...props} />);
+function renderReel(props: Partial<FilmReelProps> = {}) {
+  const result = render(<FilmReel items={items} {...props} />);
   advance(32);
   return result;
 }
@@ -91,7 +91,7 @@ function getSlide(name: string) {
 }
 
 function getFrame(name: string) {
-  return getSlide(name).querySelector<HTMLElement>("[data-arc-reel-frame]")!;
+  return getSlide(name).querySelector<HTMLElement>("[data-film-reel-frame]")!;
 }
 
 function getTrack() {
@@ -118,11 +118,11 @@ function yaw(frame: HTMLElement) {
 }
 
 function backdrops() {
-  return Array.from(document.querySelectorAll<HTMLElement>("[data-arc-reel-backdrop]"));
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-film-reel-backdrop]"));
 }
 
 function timecode() {
-  return document.querySelector("[data-arc-reel] p")!.textContent;
+  return document.querySelector("[data-film-reel] p")!.textContent;
 }
 
 function next() {
@@ -133,7 +133,7 @@ function previous() {
   return screen.getByRole("button", { name: "Previous frame" });
 }
 
-describe("ArcReel", () => {
+describe("FilmReel", () => {
   let viewportWidth: number;
   let layoutStyles: HTMLStyleElement;
   let preference: EventTarget & { matches: boolean; media: string };
@@ -222,7 +222,7 @@ describe("ArcReel", () => {
     expect(yaw(left)).toBeLessThan(0);
     expect(yaw(right)).toBeCloseTo(-yaw(left));
     const shade = (frame: HTMLElement) =>
-      Number(frame.querySelector<HTMLElement>("[data-arc-reel-shade]")!.style.opacity);
+      Number(frame.querySelector<HTMLElement>("[data-film-reel-shade]")!.style.opacity);
     expect(shade(center)).toBeCloseTo(0);
     expect(shade(right)).toBeGreaterThan(0);
     expect(recession(far)).toBeGreaterThan(recession(right));
@@ -332,8 +332,8 @@ describe("ArcReel", () => {
   it("keeps instances independent", () => {
     render(
       <>
-        <ArcReel items={items.slice(0, 1)} ariaLabel="One" />
-        <ArcReel items={items} ariaLabel="All" />
+        <FilmReel items={items.slice(0, 1)} ariaLabel="One" />
+        <FilmReel items={items} ariaLabel="All" />
       </>,
     );
     advance(32);
@@ -386,13 +386,13 @@ describe("ArcReel", () => {
 
   it("handles the item list shrinking, becoming empty, and being populated again", () => {
     const { rerender } = renderReel({ initialIndex: 6 });
-    rerender(<ArcReel items={items.slice(0, 3)} initialIndex={6} />);
+    rerender(<FilmReel items={items.slice(0, 3)} initialIndex={6} />);
     advance();
     expect(screen.getAllByRole("group", { name: /of 3$/ })).toHaveLength(3);
-    rerender(<ArcReel items={[]} />);
+    rerender(<FilmReel items={[]} />);
     advance(32);
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
-    rerender(<ArcReel items={items} initialIndex={2} />);
+    rerender(<FilmReel items={items} initialIndex={2} />);
     advance(32);
     expect(screen.getByRole("status")).toHaveTextContent("Garage, 3 of 9");
   });

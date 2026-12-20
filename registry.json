@@ -287,16 +287,16 @@
       }
     },
     {
-      "name": "arc-reel",
+      "name": "film-reel",
       "type": "registry:block",
-      "title": "Arc Reel",
-      "description": "A film reel: the item in the gate fills the stage, and a strip of frames curls around a drum below it.",
+      "title": "Film Reel",
+      "description": "The item in the gate fills the stage, and a strip of frames curls around a drum below it.",
       "dependencies": ["motion", "embla-carousel-react@^8.6.0"],
       "files": [
         {
-          "path": "src/registry/blocks/arc-reel.tsx",
+          "path": "src/registry/blocks/film-reel.tsx",
           "type": "registry:component",
-          "target": "components/blocks/arc-reel.tsx"
+          "target": "components/blocks/film-reel.tsx"
         }
       ],
       "categories": ["navigation", "carousel", "gallery"],

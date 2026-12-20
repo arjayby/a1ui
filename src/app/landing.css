@@ -273,13 +273,13 @@
 /* A miniature reel: the stage and the film strip, without the title, timecode or arrows. */
 .landing-preview .landing-preview-reel {
   width: 100%;
-  --arc-reel-aspect: 4 / 3;
-  --arc-reel-min-height: 0;
-  --arc-reel-frame-width: 1.75rem;
-  --arc-reel-strip-padding: 0.375rem;
+  --film-reel-aspect: 4 / 3;
+  --film-reel-min-height: 0;
+  --film-reel-frame-width: 1.75rem;
+  --film-reel-strip-padding: 0.375rem;
 }
-.landing-preview-reel [data-arc-reel-bar],
-.landing-preview-reel [data-arc-reel-caption] {
+.landing-preview-reel [data-film-reel-bar],
+.landing-preview-reel [data-film-reel-caption] {
   display: none;
 }
 /* Card Vortex in miniature: six cards that curve out from the middle and back. */

@@ -3,9 +3,9 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { CardVortex, type CardVortexItem } from "@/registry/blocks/card-vortex";
 
-// The artwork is shared with the Arc Reel demo. Each card opens another block's page.
+// The artwork is shared with the Film Reel demo. Each card opens another block's page.
 const destinations = [
-  { id: "arc-reel", title: "Arc Reel", scene: "astral" },
+  { id: "film-reel", title: "Film Reel", scene: "astral" },
   { id: "ascii-lens", title: "ASCII Lens", scene: "radio-telescope" },
   { id: "particle-menu", title: "Particle Menu", scene: "sound-wave" },
   { id: "section-rail", title: "Section Rail", scene: "railway" },
@@ -21,7 +21,7 @@ const items: CardVortexItem[] = destinations.map(({ id, title, scene }) => ({
   href: `/blocks/${id}`,
   image: (
     <Image
-      src={`/images/arc-reel/${scene}.webp`}
+      src={`/images/film-reel/${scene}.webp`}
       alt=""
       fill
       sizes="200px"

@@ -8,13 +8,13 @@ test.beforeEach(async ({ page }) => {
 
 test("the sliver under the pointer widens and opens its page", async ({ page }) => {
   const row = page.getByRole("navigation", { name: "More blocks" });
-  const sliver = row.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Arc Reel" }) });
+  const sliver = row.getByRole("listitem").filter({ has: page.getByRole("link", { name: "Film Reel" }) });
   const width = async () => (await sliver.boundingBox())?.width ?? 0;
   const rest = await width();
   await sliver.hover();
   await expect.poll(width).toBeGreaterThan(rest * 2);
   await sliver.getByRole("link").click();
-  await expect(page).toHaveURL(/\/blocks\/arc-reel$/);
+  await expect(page).toHaveURL(/\/blocks\/film-reel$/);
 });
 
 test("keyboard focus moves the lens and Enter opens the page", async ({ page }) => {

@@ -6,7 +6,7 @@ import { DocsTab, DocsTabs } from "@/components/docs-tabs";
 import { Card } from "@/components/ui/card";
 
 import { ActivityPillDemo } from "@/components/block-demos/activity-pill-demo";
-import { ArcReelDemo } from "@/components/block-demos/arc-reel-demo";
+import { FilmReelDemo } from "@/components/block-demos/film-reel-demo";
 import { CardVortexDemo } from "@/components/block-demos/card-vortex-demo";
 import { LetterWheelDemo } from "@/components/block-demos/letter-wheel-demo";
 import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
@@ -73,7 +73,7 @@ export function getMDXComponents(components?: MDXComponents) {
     AgentInstall,
     AgentRegistryConfiguration,
     ActivityPillDemo,
-    ArcReelDemo,
+    FilmReelDemo,
     AsciiTerrainDemo,
     AsciiMorphDemo,
     AsciiLensDemo,

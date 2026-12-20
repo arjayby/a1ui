@@ -1,19 +1,19 @@
 ---
-title: Arc Reel
-description: A film reel. The item in the gate fills the stage, and a strip of frames curls around a drum below it.
+title: Film Reel
+description: The item in the gate fills the stage, and a strip of frames curls around a drum below it.
 ---
 
 ## Demo
 
-<ArcReelDemo />
+<FilmReelDemo />
 
 ## Installation
 
-<Installation name="arc-reel" />
+<Installation name="film-reel" />
 
 ## Dependencies
 
-<Dependencies name="arc-reel" />
+<Dependencies name="film-reel" />
 
 ## Code
 
@@ -21,7 +21,7 @@ description: A film reel. The item in the gate fills the stage, and a strip of f
   <Tab value="Usage">
 
 ```tsx
-import { ArcReel } from "@/components/blocks/arc-reel";
+import { FilmReel } from "@/components/blocks/film-reel";
 
 const plates = [
   {
@@ -55,13 +55,13 @@ const plates = [
 ];
 
 export function Work() {
-  return <ArcReel items={plates} ariaLabel="Selected work" />;
+  return <FilmReel items={plates} ariaLabel="Selected work" />;
 }
 ```
 
   </Tab>
   <Tab value="Source">
-    <BlockSource name="arc-reel" />
+    <BlockSource name="film-reel" />
   </Tab>
 </Tabs>
 
@@ -84,18 +84,18 @@ export function Work() {
 
 ## API reference
 
-| Prop            | Type                      | Default      | Description                                         |
-| --------------- | ------------------------- | ------------ | --------------------------------------------------- |
-| `items`         | `ArcReelItem[]`           | Required     | Items in order. An empty array renders nothing.     |
-| `initialIndex`  | `number`                  | `0`          | Starting item, clamped to the available items.      |
-| `onIndexChange` | `(index: number) => void` | None         | Called each time a new frame reaches the gate.      |
-| `ariaLabel`     | `string`                  | `"Arc Reel"` | Accessible name for the carousel.                   |
-| `className`     | `string`                  | None         | Sets layout constraints such as width or placement. |
-| `style`         | `CSSProperties`           | None         | Overrides the reel's CSS variables.                 |
+| Prop            | Type                      | Default       | Description                                         |
+| --------------- | ------------------------- | ------------- | --------------------------------------------------- |
+| `items`         | `FilmReelItem[]`          | Required      | Items in order. An empty array renders nothing.     |
+| `initialIndex`  | `number`                  | `0`           | Starting item, clamped to the available items.      |
+| `onIndexChange` | `(index: number) => void` | None          | Called each time a new frame reaches the gate.      |
+| `ariaLabel`     | `string`                  | `"Film Reel"` | Accessible name for the carousel.                   |
+| `className`     | `string`                  | None          | Sets layout constraints such as width or placement. |
+| `style`         | `CSSProperties`           | None          | Overrides the reel's CSS variables.                 |
 
-The reel is 16:10 with a minimum height of 24rem. Change that with `--arc-reel-aspect` and `--arc-reel-min-height`, the frame size with `--arc-reel-frame-width`, and the colours with `--arc-reel-film`, `--arc-reel-sprocket` and `--arc-reel-shade`.
+The reel is 16:10 with a minimum height of 24rem. Change that with `--film-reel-aspect` and `--film-reel-min-height`, the frame size with `--film-reel-frame-width`, and the colours with `--film-reel-film`, `--film-reel-sprocket` and `--film-reel-shade`.
 
-### ArcReelItem
+### FilmReelItem
 
 | Field       | Type        | Description                                                      |
 | ----------- | ----------- | ---------------------------------------------------------------- |

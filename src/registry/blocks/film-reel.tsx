@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 
-export interface ArcReelItem {
+export interface FilmReelItem {
   id: string;
   title: string;
   /** Where the item leads. The frame in the gate, the stage and the title follow it. */
@@ -28,8 +28,8 @@ export interface ArcReelItem {
   thumbnail?: ReactNode;
 }
 
-export interface ArcReelProps {
-  items: ArcReelItem[];
+export interface FilmReelProps {
+  items: FilmReelItem[];
   initialIndex?: number;
   ariaLabel?: string;
   /** Called with the item's index each time a new frame reaches the gate. */
@@ -59,28 +59,28 @@ const DIM: Transition = { duration: 0.1, ease: "easeOut" };
 const TITLE_IN: Transition = { duration: 0.32, ease: [0.23, 1, 0.32, 1] };
 const TITLE_OUT: Transition = { duration: 0.12, ease: "easeOut" };
 
-const arcReelTheme = {
-  "--arc-reel-background": "var(--background)",
-  "--arc-reel-foreground": "var(--foreground)",
-  "--arc-reel-muted": "var(--muted-foreground)",
-  "--arc-reel-border": "var(--border)",
-  "--arc-reel-image": "color-mix(in oklab, var(--background) 92%, var(--foreground))",
-  "--arc-reel-film": "var(--foreground)",
-  "--arc-reel-sprocket": "var(--background)",
-  "--arc-reel-shade": "#000",
-  "--arc-reel-accent": "var(--foreground)",
+const filmReelTheme = {
+  "--film-reel-background": "var(--background)",
+  "--film-reel-foreground": "var(--foreground)",
+  "--film-reel-muted": "var(--muted-foreground)",
+  "--film-reel-border": "var(--border)",
+  "--film-reel-image": "color-mix(in oklab, var(--background) 92%, var(--foreground))",
+  "--film-reel-film": "var(--foreground)",
+  "--film-reel-sprocket": "var(--background)",
+  "--film-reel-shade": "#000",
+  "--film-reel-accent": "var(--foreground)",
 } as CSSProperties;
 
 const pad = (value: number) => String(value).padStart(2, "0");
 
-export function ArcReel({
+export function FilmReel({
   items,
   initialIndex = 0,
-  ariaLabel = "Arc Reel",
+  ariaLabel = "Film Reel",
   onIndexChange,
   className,
   style,
-}: ArcReelProps) {
+}: FilmReelProps) {
   const viewportId = useId();
   const [copies, setCopies] = useState(1);
   const copyCount = items.length > 1 ? copies : 1;
@@ -202,10 +202,10 @@ export function ArcReel({
     const measure = () => {
       const slides = api.slideNodes();
       engine = api.internalEngine();
-      frames = slides.map((slide) => slide.querySelector<HTMLElement>("[data-arc-reel-frame]"));
-      shades = slides.map((slide) => slide.querySelector<HTMLElement>("[data-arc-reel-shade]"));
+      frames = slides.map((slide) => slide.querySelector<HTMLElement>("[data-film-reel-frame]"));
+      shades = slides.map((slide) => slide.querySelector<HTMLElement>("[data-film-reel-shade]"));
       backdrops = Array.from(
-        stageRef.current?.querySelectorAll<HTMLElement>("[data-arc-reel-backdrop]") ?? [],
+        stageRef.current?.querySelectorAll<HTMLElement>("[data-film-reel-backdrop]") ?? [],
       );
       spacing = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : slides[0]?.offsetWidth || 1;
       if (spacing <= 0) spacing = 1;
@@ -283,21 +283,21 @@ export function ArcReel({
     <section
       aria-label={ariaLabel}
       aria-roledescription="carousel"
-      data-arc-reel=""
+      data-film-reel=""
       className={[
-        "[container-type:inline-size] relative isolate flex aspect-[var(--arc-reel-aspect,16/10)] min-h-[var(--arc-reel-min-height,24rem)] w-full flex-col overflow-hidden bg-[var(--arc-reel-background)] text-[var(--arc-reel-foreground)]",
+        "[container-type:inline-size] relative isolate flex aspect-[var(--film-reel-aspect,16/10)] min-h-[var(--film-reel-min-height,24rem)] w-full flex-col overflow-hidden bg-[var(--film-reel-background)] text-[var(--film-reel-foreground)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{ ...arcReelTheme, ...style }}
+      style={{ ...filmReelTheme, ...style }}
     >
       {/* The stage: every item's picture stacked, each as opaque as its frame is near the gate. */}
-      <div ref={stageRef} aria-hidden="true" className="absolute inset-0 -z-10 bg-[var(--arc-reel-image)]">
+      <div ref={stageRef} aria-hidden="true" className="absolute inset-0 -z-10 bg-[var(--film-reel-image)]">
         {items.map((item, index) => (
           <div
             key={item.id}
-            data-arc-reel-backdrop=""
+            data-film-reel-backdrop=""
             className="absolute inset-0 will-change-[opacity,transform] motion-reduce:transition-opacity motion-reduce:duration-300 motion-reduce:ease-in-out [&>*]:pointer-events-none [&>*]:size-full [&>*]:object-cover"
             style={{
               opacity: index === startIndex ? 1 : 0,
@@ -307,7 +307,7 @@ export function ArcReel({
             {item.image}
           </div>
         ))}
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--arc-reel-background)_92%,transparent)_0%,color-mix(in_oklab,var(--arc-reel-background)_55%,transparent)_38%,transparent_62%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--film-reel-background)_92%,transparent)_0%,color-mix(in_oklab,var(--film-reel-background)_55%,transparent)_38%,transparent_62%)]" />
         {current.href ? (
           <a
             href={current.href}
@@ -320,18 +320,18 @@ export function ArcReel({
         ) : null}
       </div>
 
-      <div className="pointer-events-none relative flex items-start justify-between gap-4 p-[var(--arc-reel-inset,1rem)]">
+      <div className="pointer-events-none relative flex items-start justify-between gap-4 p-[var(--film-reel-inset,1rem)]">
         <p
           aria-hidden="true"
-          data-arc-reel-bar=""
-          className="m-0 font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--arc-reel-foreground)] tabular-nums"
+          data-film-reel-bar=""
+          className="m-0 font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--film-reel-foreground)] tabular-nums"
         >
-          <span className="rounded-[2px] bg-[var(--arc-reel-background)] px-1.5 py-1">
+          <span className="rounded-[2px] bg-[var(--film-reel-background)] px-1.5 py-1">
             <span ref={timecodeRef}>{pad(startIndex + 1)}:00</span>
-            <span className="text-[var(--arc-reel-muted)]"> / {pad(items.length)}</span>
+            <span className="text-[var(--film-reel-muted)]"> / {pad(items.length)}</span>
           </span>
         </p>
-        <div data-arc-reel-bar="" className="pointer-events-auto flex gap-1">
+        <div data-film-reel-bar="" className="pointer-events-auto flex gap-1">
           <ReelButton
             direction="previous"
             controls={viewportId}
@@ -352,8 +352,8 @@ export function ArcReel({
       <div className="pointer-events-none flex-1" />
 
       <div
-        data-arc-reel-caption=""
-        className="relative grid min-h-[var(--arc-reel-caption-height,3.75rem)] px-[var(--arc-reel-inset,1rem)] pb-3"
+        data-film-reel-caption=""
+        className="relative grid min-h-[var(--film-reel-caption-height,3.75rem)] px-[var(--film-reel-inset,1rem)] pb-3"
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div
@@ -364,28 +364,28 @@ export function ArcReel({
             exit={{ opacity: 0, transition: TITLE_OUT }}
           >
             {current.meta ? (
-              <span className="truncate font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--arc-reel-muted)] uppercase">
+              <span className="truncate font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--film-reel-muted)] uppercase">
                 {current.meta}
               </span>
             ) : null}
             {current.href ? (
               <a
-                data-arc-reel-title={current.id}
+                data-film-reel-title={current.id}
                 href={current.href}
                 target={current.target}
                 rel={current.rel}
-                className="group/title w-fit max-w-full truncate rounded-[2px] text-[length:var(--arc-reel-title-size,clamp(1.25rem,4cqw,2rem))] leading-tight font-medium tracking-tight text-inherit no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)]"
+                className="group/title w-fit max-w-full truncate rounded-[2px] text-[length:var(--film-reel-title-size,clamp(1.25rem,4cqw,2rem))] leading-tight font-medium tracking-tight text-inherit no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--film-reel-accent)]"
               >
                 {current.title}
                 <span
                   aria-hidden="true"
-                  className="ml-2 inline-block text-[0.6em] text-[var(--arc-reel-muted)] transition-transform duration-150 ease-out group-hover/title:translate-x-1 motion-reduce:transition-none"
+                  className="ml-2 inline-block text-[0.6em] text-[var(--film-reel-muted)] transition-transform duration-150 ease-out group-hover/title:translate-x-1 motion-reduce:transition-none"
                 >
                   →
                 </span>
               </a>
             ) : (
-              <span className="truncate text-[length:var(--arc-reel-title-size,clamp(1.25rem,4cqw,2rem))] leading-tight font-medium tracking-tight">
+              <span className="truncate text-[length:var(--film-reel-title-size,clamp(1.25rem,4cqw,2rem))] leading-tight font-medium tracking-tight">
                 {current.title}
               </span>
             )}
@@ -400,7 +400,7 @@ export function ArcReel({
           role="group"
           aria-label="Film strip. Use the left and right arrow keys to browse, and Enter to open."
           tabIndex={0}
-          className="relative cursor-grab touch-pan-y overflow-hidden pt-[var(--arc-reel-strip-padding,0.75rem)] pb-[calc(var(--arc-reel-strip-padding,0.75rem)*1.5)] outline-none select-none [perspective-origin:center] focus-visible:ring-1 focus-visible:ring-[var(--arc-reel-accent)] focus-visible:ring-inset active:cursor-grabbing"
+          className="relative cursor-grab touch-pan-y overflow-hidden pt-[var(--film-reel-strip-padding,0.75rem)] pb-[calc(var(--film-reel-strip-padding,0.75rem)*1.5)] outline-none select-none [perspective-origin:center] focus-visible:ring-1 focus-visible:ring-[var(--film-reel-accent)] focus-visible:ring-inset active:cursor-grabbing"
           onKeyDown={(event) => {
             if (event.target !== event.currentTarget || !api) return;
             if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -412,9 +412,9 @@ export function ArcReel({
               // The outgoing title can still be fading out, so find the current item's own link.
               const link = Array.from(
                 event.currentTarget
-                  .closest("[data-arc-reel]")
-                  ?.querySelectorAll<HTMLAnchorElement>("a[data-arc-reel-title]") ?? [],
-              ).find((candidate) => candidate.dataset.arcReelTitle === current.id);
+                  .closest("[data-film-reel]")
+                  ?.querySelectorAll<HTMLAnchorElement>("a[data-film-reel-title]") ?? [],
+              ).find((candidate) => candidate.dataset.filmReelTitle === current.id);
               if (!link) return;
               event.preventDefault();
               link.click();
@@ -440,17 +440,17 @@ export function ArcReel({
               const contents = (
                 <>
                   <Sprockets />
-                  <span className="relative block aspect-[4/3] overflow-hidden rounded-[1px] bg-[var(--arc-reel-image)] [&>*]:pointer-events-none [&>*]:size-full [&>*]:object-cover">
+                  <span className="relative block aspect-[4/3] overflow-hidden rounded-[1px] bg-[var(--film-reel-image)] [&>*]:pointer-events-none [&>*]:size-full [&>*]:object-cover">
                     {picture ?? (
-                      <span className="grid size-full place-items-center px-1 text-center font-mono text-[0.5625rem] leading-tight text-[var(--arc-reel-muted)] uppercase">
+                      <span className="grid size-full place-items-center px-1 text-center font-mono text-[0.5625rem] leading-tight text-[var(--film-reel-muted)] uppercase">
                         {item.title}
                       </span>
                     )}
                   </span>
                   <Sprockets />
                   <span
-                    data-arc-reel-shade=""
-                    className="pointer-events-none absolute inset-0 bg-[var(--arc-reel-shade)] opacity-0"
+                    data-film-reel-shade=""
+                    className="pointer-events-none absolute inset-0 bg-[var(--film-reel-shade)] opacity-0"
                   />
                 </>
               );
@@ -463,11 +463,11 @@ export function ArcReel({
                   aria-current={inGate ? "true" : undefined}
                   aria-hidden={duplicate ? true : undefined}
                   inert={duplicate ? true : undefined}
-                  className="min-w-0 flex-[0_0_var(--arc-reel-frame-width,clamp(4.75rem,13cqw,7.5rem))]"
+                  className="min-w-0 flex-[0_0_var(--film-reel-frame-width,clamp(4.75rem,13cqw,7.5rem))]"
                 >
                   <div
-                    data-arc-reel-frame=""
-                    className="relative bg-[var(--arc-reel-film)] px-[3px] will-change-transform backface-hidden"
+                    data-film-reel-frame=""
+                    className="relative bg-[var(--film-reel-film)] px-[3px] will-change-transform backface-hidden"
                     onDragStart={(event) => event.preventDefault()}
                   >
                     {item.href ? (
@@ -502,8 +502,8 @@ export function ArcReel({
         {/* The gate: a fixed mark at the middle of the strip that the current frame sits in. */}
         <span
           aria-hidden="true"
-          data-arc-reel-gate=""
-          className="pointer-events-none absolute top-[calc(var(--arc-reel-strip-padding,0.75rem)-0.3125rem)] bottom-[calc(var(--arc-reel-strip-padding,0.75rem)*1.5-0.3125rem)] left-1/2 w-[calc(var(--arc-reel-frame-width,clamp(4.75rem,13cqw,7.5rem))+0.625rem)] -translate-x-1/2 rounded-[3px] border border-[var(--arc-reel-accent)]"
+          data-film-reel-gate=""
+          className="pointer-events-none absolute top-[calc(var(--film-reel-strip-padding,0.75rem)-0.3125rem)] bottom-[calc(var(--film-reel-strip-padding,0.75rem)*1.5-0.3125rem)] left-1/2 w-[calc(var(--film-reel-frame-width,clamp(4.75rem,13cqw,7.5rem))+0.625rem)] -translate-x-1/2 rounded-[3px] border border-[var(--film-reel-accent)]"
         />
       </div>
 
@@ -519,7 +519,7 @@ function Sprockets() {
   return (
     <span aria-hidden="true" className="flex h-[9px] items-center justify-around px-[2px]">
       {Array.from({ length: 5 }, (_, index) => (
-        <span key={index} className="block h-[3px] w-[4px] rounded-[1px] bg-[var(--arc-reel-sprocket)]" />
+        <span key={index} className="block h-[3px] w-[4px] rounded-[1px] bg-[var(--film-reel-sprocket)]" />
       ))}
     </span>
   );
@@ -550,7 +550,7 @@ function ReelButton({
       whileTap={disabled ? undefined : "pressed"}
       variants={reducedMotion ? undefined : PRESSED}
       transition={PRESS}
-      className="grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm bg-[var(--arc-reel-background)] transition-[background-color] duration-150 ease-out hover:bg-[var(--arc-reel-image)] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)] disabled:cursor-default disabled:opacity-25 motion-reduce:transition-none"
+      className="grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm bg-[var(--film-reel-background)] transition-[background-color] duration-150 ease-out hover:bg-[var(--film-reel-image)] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--film-reel-accent)] disabled:cursor-default disabled:opacity-25 motion-reduce:transition-none"
     >
       <motion.svg
         aria-hidden="true"
