@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 
-test("the showcase runs all eleven pieces live", async ({ page }) => {
+test("the showcase runs all twelve pieces live", async ({ page }) => {
   await page.goto("/showcase");
   await expect(page).toHaveTitle("Playful React navigation | a1ui");
   const pieces = page.locator(".showcase-piece");
@@ -15,9 +15,10 @@ test("the showcase runs all eleven pieces live", async ({ page }) => {
     "Tidy Pile",
     "Arc Reel",
     "Tick Dial",
+    "Flip Ring",
     "Section Rail",
   ]);
-  await expect(pieces.locator(".demo-frame")).toHaveCount(11);
+  await expect(pieces.locator(".demo-frame")).toHaveCount(12);
   await pieces.getByRole("button", { name: "Blocks", exact: true }).hover();
   await expect(page.locator(".card-vortex-demo-stage [data-card-vortex]")).toHaveAttribute(
     "data-state",

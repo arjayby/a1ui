@@ -12,6 +12,7 @@ import { DustMenuDemo } from "@/components/block-demos/dust-menu-demo";
 import { ThreadIndexDemo } from "@/components/block-demos/thread-index-demo";
 import { TidyPileDemo } from "@/components/block-demos/tidy-pile-demo";
 import { TickDialDemo } from "@/components/block-demos/tick-dial-demo";
+import { FlipRingDemo } from "@/components/block-demos/flip-ring-demo";
 import { getCollection } from "@/lib/collections";
 import { collectionStructuredData, JsonLd, pageMetadata } from "@/lib/seo";
 
@@ -29,6 +30,7 @@ const demos = [
   { slug: "tidy-pile", Demo: TidyPileDemo },
   { slug: "arc-reel", Demo: ArcReelDemo },
   { slug: "tick-dial", Demo: TickDialDemo },
+  { slug: "flip-ring", Demo: FlipRingDemo },
   { slug: "section-rail", Demo: SectionRailDemo },
 ];
 

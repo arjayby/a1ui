@@ -1475,6 +1475,13 @@ h6 {
   mask-image: radial-gradient(circle at 70% 30%, transparent 0 18%, #000 19%);
 }
 
+.flip-ring-demo {
+  --sliver-ink: var(--foreground);
+  --sliver-paper: var(--background);
+  height: 32rem;
+  padding: 1.5rem;
+}
+
 /* On a phone the wheel sits under the list, in reach of a thumb. */
 @media (max-width: 40rem) {
   .letter-wheel-demo {
@@ -1504,6 +1511,12 @@ h6 {
   .tick-dial-demo {
     height: 34rem;
     padding: 1rem 1rem 0.25rem;
+  }
+
+  .flip-ring-demo {
+    --flip-ring-card-width: 3.75rem;
+    height: 22rem;
+    padding: 1rem;
   }
 }
 

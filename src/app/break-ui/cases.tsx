@@ -18,6 +18,7 @@ import { DustMenu } from "@/registry/blocks/dust-menu";
 import { ThreadIndex } from "@/registry/blocks/thread-index";
 import { TidyPile } from "@/registry/blocks/tidy-pile";
 import { TickDial } from "@/registry/blocks/tick-dial";
+import { FlipRing } from "@/registry/blocks/flip-ring";
 import { TaskSteps } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
@@ -738,6 +739,15 @@ function TickDialCase({ data }: CaseProps) {
   );
 }
 
+function FlipRingCase({ data }: CaseProps) {
+  return (
+    <FlipRing
+      items={data.sections.map((title, index) => ({ id: `${index}`, title, href: "#ring" }))}
+      className="border"
+    />
+  );
+}
+
 function BannerCase({ data }: CaseProps) {
   return <TextBanner items={data.phrases} />;
 }
@@ -793,6 +803,7 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "letter-wheel", title: "Letter Wheel", render: LetterCase },
   { id: "tick-dial", title: "Tick Dial", render: TickDialCase },
   { id: "tidy-pile", title: "Tidy Pile", render: TidyPileCase },
+  { id: "flip-ring", title: "Flip Ring", render: FlipRingCase },
   { id: "thread-index", title: "Thread Index", render: ThreadIndexCase },
   { id: "dust-menu", title: "Dust Menu", render: DustMenuCase },
   { id: "stretch-rail", title: "Stretch Rail", render: StretchCase },

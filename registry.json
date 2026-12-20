@@ -487,6 +487,34 @@
       }
     },
     {
+      "name": "flip-ring",
+      "type": "registry:block",
+      "title": "Flip Ring",
+      "description": "A ring of link cards to spin by scrolling, dragging or the arrow keys. Each card flips over as it travels, and the one at 12 o'clock grows and shows its title.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "src/registry/blocks/flip-ring.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/flip-ring.tsx"
+        }
+      ],
+      "categories": ["navigation", "gallery", "animation"],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "A whole collection of projects, posts, or photos at a glance on a portfolio or personal site, one of them picked out at a time."
+          ],
+          "limitations": [
+            "Best with six to sixteen cards: the ring keeps its size, so more cards overlap. Scrolling over the ring turns it instead of the page. Supply your own pictures; the demo's are not installed."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --card, --muted, --muted-foreground, --border, and --ring. Give the block a height."
+          ]
+        }
+      }
+    },
+    {
       "name": "tidy-pile",
       "type": "registry:block",
       "title": "Tidy Pile",
