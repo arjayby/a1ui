@@ -10,7 +10,7 @@ rest, and reduced motion is handled almost everywhere. What follows is what is l
 | ---------------------------------------------- | ---------------------------------------------------------------- | -------- | ------ |
 | [001](001-land-keyboard-highlight-at-once.md)  | Land the menu highlight at once when the keyboard moves it       | HIGH     | DONE   |
 | [002](002-cap-select-and-accordion-stagger.md) | Cap the stagger in Select and Accordion                          | HIGH     | DONE   |
-| [003](003-skip-repeat-tooltip-animation.md)    | Show a tooltip at once on keyboard focus and after its neighbour | MEDIUM   | TODO   |
+| [003](003-skip-repeat-tooltip-animation.md)    | Show a tooltip at once on keyboard focus and after its neighbour | MEDIUM   | DONE   |
 | [004](004-halve-ascii-terrain-idle-cost.md)    | Draw the idle ASCII Terrain at 30fps                             | MEDIUM   | TODO   |
 | [005](005-replace-ease-in-exits.md)            | Replace the ease-in exits                                        | MEDIUM   | TODO   |
 | [006](006-remove-two-stray-transitions.md)     | Remove the password meter's growth and the sidebar caret's turn  | LOW      | TODO   |

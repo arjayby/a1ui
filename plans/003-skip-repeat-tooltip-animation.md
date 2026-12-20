@@ -1,6 +1,6 @@
 # 003: Show a tooltip at once on keyboard focus and after its neighbour
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 7e3e0d9
 - **Severity**: MEDIUM
 - **Category**: Purpose & frequency

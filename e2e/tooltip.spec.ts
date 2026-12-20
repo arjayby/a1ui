@@ -75,6 +75,22 @@ test("springs out of its trigger and glides to the next one as a single tooltip"
   await expect(tooltip).toHaveCount(0);
 });
 
+test("appears at once when the keyboard focuses its trigger", async ({ page }) => {
+  const { frame } = await openDemo(page);
+  const first = frame.getByRole("button", { name: "Bold" });
+  // A key press first, so the browser counts the focus as coming from the keyboard.
+  await page.keyboard.press("Shift");
+  const sampled = sample(page, 100);
+  await first.focus();
+  const samples = await sampled;
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  expect(samples.length).toBeGreaterThan(2);
+  for (const { opacity, scale } of samples.slice(2)) {
+    expect(opacity).toBe(1);
+    expect(scale).toBeCloseTo(1, 2);
+  }
+});
+
 test("moves instantly on mobile with reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });

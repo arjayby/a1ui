@@ -338,7 +338,9 @@ function TooltipSurface({
           className={`bg-popover/80 text-popover-foreground relative h-(--popup-height,auto) backdrop-blur-xl backdrop-saturate-150 ${SOLID} w-(--popup-width,auto) max-w-[min(20rem,var(--available-width))] origin-(--transform-origin) rounded-md text-xs font-medium shadow-md transition-[width,height] duration-(--tooltip-duration) ease-(--tooltip-ease) outline-none data-instant:transition-none ${className ?? ""}`}
           render={(props, state) => {
             const hidden = { opacity: 0, scale: 0.88, ...nudge(state.side) };
-            const instant = seconds === 0 || state.instant === "dismiss";
+            // Base UI marks the moments a repeat animation would only get in the way: keyboard focus, a
+            // neighbor that was open a moment ago, and Escape.
+            const instant = seconds === 0 || state.instant !== undefined;
             return (
               <motion.div
                 {...(props as HTMLMotionProps<"div">)}
