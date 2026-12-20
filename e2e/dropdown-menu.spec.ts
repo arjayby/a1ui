@@ -136,9 +136,13 @@ test("nested menu opens with hover and keyboard, keeps its own highlight, and se
   await expect(subTrigger).toHaveAttribute("aria-expanded", "true");
   const personal = submenu.getByRole("menuitem", { name: "Personal workspace", exact: true });
   const design = submenu.getByRole("menuitem", { name: "Design team", exact: true });
-  await personal.hover();
-  await design.hover();
-  await expect(design).toHaveAttribute("data-highlighted");
+  // Base UI ignores the pointer for a moment while a submenu opens. A real pointer keeps moving and
+  // lights the row on its next step, so this one moves again until it does.
+  await expect(async () => {
+    await personal.hover();
+    await design.hover();
+    await expect(design).toHaveAttribute("data-highlighted", { timeout: 200 });
+  }).toPass();
   await expect(subTrigger).toHaveAttribute("data-popup-open");
   await expect(subTrigger.locator(highlight)).toHaveCount(1);
   await expect(submenu.locator(highlight)).toHaveCount(1);
