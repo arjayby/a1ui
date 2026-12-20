@@ -79,15 +79,13 @@ export function AppSidebar() {
   }, [setOpenMobile]);
 
   return (
-    <Sidebar variant="inset" className="docs-sidebar">
-      <SidebarHeader className="gap-4 px-3 py-4">
+    <Sidebar variant="inset" className="docs-sidebar pt-[env(safe-area-inset-top)]">
+      {/* As tall as the docs toolbar, so the logo and the toolbar share a centre line. */}
+      <SidebarHeader className="min-h-16 justify-center px-3 py-0">
         <div className="flex items-center justify-between px-2">
           <Link href="/" onClick={closeMobile} className="flex min-h-11 items-center gap-2 no-underline">
             <span className="brand-mark" aria-hidden="true" />
-            <span className="flex flex-col">
-              <span className="wordmark">a1ui</span>
-              <span className="text-muted-foreground text-xs">Documentation</span>
-            </span>
+            <span className="wordmark">a1ui</span>
           </Link>
           <Button
             variant="ghost"
@@ -108,7 +106,7 @@ export function AppSidebar() {
       >
         <nav aria-label="Guides">
           <SidebarGroup className="py-1">
-            <SidebarGroupLabel className="h-6">Get started</SidebarGroupLabel>
+            <SidebarGroupLabel className="h-6 px-3">Get started</SidebarGroupLabel>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
@@ -136,7 +134,7 @@ export function AppSidebar() {
         {catalogSections.map((section) => (
           <nav key={section.base} aria-label={section.title}>
             <SidebarGroup className="py-1">
-              <SidebarGroupLabel className="h-6">{section.title}</SidebarGroupLabel>
+              <SidebarGroupLabel className="h-6 px-3">{section.title}</SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton

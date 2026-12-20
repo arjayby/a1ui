@@ -276,3 +276,32 @@ test.describe("on a phone in landscape", () => {
       .toBe(true);
   });
 });
+
+test("the logo and the toolbar share a centre line, also while the page scrolls", async ({ page }) => {
+  await page.goto("/components");
+  const centre = async (selector: string) => {
+    const { y, height } = (await page.locator(selector).first().boundingBox())!;
+    return y + height / 2;
+  };
+  const expectAligned = async () => {
+    const toolbar = await centre('.docs-header [data-slot="breadcrumb"]');
+    expect(Math.abs((await centre(".brand-mark")) - toolbar)).toBeLessThan(1);
+    expect(Math.abs((await centre(".wordmark")) - toolbar)).toBeLessThan(1);
+  };
+  await expectAligned();
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await expectAligned();
+});
+
+test("the sidebar's group titles and rows start on the logo's left edge", async ({ page }) => {
+  await page.goto("/components");
+  const textStart = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((node) => node.getBoundingClientRect().x + parseFloat(getComputedStyle(node).paddingLeft));
+  const logo = await textStart(".brand-mark");
+  expect(await textStart('[data-sidebar="group-label"]')).toBe(logo);
+  expect(await textStart('[data-sidebar="menu-button"]')).toBe(logo);
+});

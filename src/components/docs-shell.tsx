@@ -11,7 +11,8 @@ export function DocsShell({ children }: { children: ReactNode }) {
     <SidebarProvider className="docs-shell">
       <HydrationMarker />
       <AppSidebar />
-      <SidebarInset className="docs-main min-w-0">
+      {/* No inset above the toolbar: it would slide up by that much as it sticks, away from the logo. */}
+      <SidebarInset className="docs-main min-w-0 md:peer-data-[variant=inset]:mt-0">
         <DocsHeader />
         <DocsPageTransition>{children}</DocsPageTransition>
       </SidebarInset>

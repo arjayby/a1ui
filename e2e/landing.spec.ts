@@ -20,7 +20,7 @@ test("home introduces the library and its menu opens each section", async ({ pag
   await menu.getByRole("link", { name: "Components", exact: true }).click();
   await expect(page).toHaveURL(/\/components$/);
   await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
-  await page.getByRole("link", { name: "a1ui Documentation" }).click();
+  await page.getByRole("link", { name: "a1ui", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Animated React");
   await page
     .getByRole("navigation", { name: "Main navigation" })

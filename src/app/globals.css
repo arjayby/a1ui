@@ -418,11 +418,7 @@ h6 {
   transition: color var(--motion-fast) ease;
 }
 
-/* Room around the wordmark and between the groups. */
-[data-sidebar="sidebar"] [data-sidebar="header"] {
-  padding-block: var(--space-6);
-}
-
+/* Room between the groups. */
 [data-sidebar="sidebar"] [data-sidebar="group"] {
   padding-block: var(--space-3);
 }
