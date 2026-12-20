@@ -439,6 +439,26 @@ function StretchRailPreview() {
   );
 }
 
+/** Where each little card lies in the heap: across, down and its turn. */
+const pileSpots = [
+  ["-0.55rem", "-0.3rem", "-12deg"],
+  ["0.6rem", "-0.4rem", "9deg"],
+  ["-0.35rem", "0.45rem", "6deg"],
+  ["0.5rem", "0.35rem", "-8deg"],
+];
+
+function TidyPilePreview() {
+  // Drawn as well. The cards heap up, then tidy into two rows, and heap up again.
+  const tick = useTick(1400);
+  return (
+    <span className="landing-preview-pile" data-tidy={tick % 2 === 1 ? "" : undefined}>
+      {pileSpots.map(([x, y, turn], index) => (
+        <i key={index} style={{ "--x": x, "--y": y, "--turn": turn } as CSSProperties} />
+      ))}
+    </span>
+  );
+}
+
 /** In ring order: the first sits at the top and the rest go round clockwise. */
 export const showcasePreviews: Record<string, () => ReactNode> = {
   "card-vortex": CardVortexPreview,
@@ -446,6 +466,7 @@ export const showcasePreviews: Record<string, () => ReactNode> = {
   "page-slivers": PageSliversPreview,
   "letter-wheel": LetterWheelPreview,
   "stretch-rail": StretchRailPreview,
+  "tidy-pile": TidyPilePreview,
   "arc-reel": ArcReelPreview,
   "section-rail": SectionRailPreview,
 };
