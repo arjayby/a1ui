@@ -178,7 +178,10 @@ export function AppSidebar() {
                         render={<CollapsibleTrigger />}
                         className="[&[data-panel-open]>svg]:rotate-90"
                       >
-                        <CaretRightIcon aria-hidden="true" />
+                        <CaretRightIcon
+                          aria-hidden="true"
+                          className="transition-[rotate] duration-(--motion-fast) ease-[ease] motion-reduce:transition-none"
+                        />
                         <span className="flex-1">{category.title}</span>
                       </SidebarMenuButton>
                       <CollapsibleContent>

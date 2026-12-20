@@ -136,7 +136,8 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 ## Motion
 
 - Site chrome is limited to 120ms colour changes on hover and toggle (`--motion-fast`). Nothing lifts, scales, slides or fades in on load, and nothing loops except the Spinner.
-- Overlays appear with a 120ms opacity change. The Sheet is the one **local** exception: a drawer travels from its edge for 200ms so it reads as a drawer.
+- Overlays appear with a 120ms opacity change. The Sheet is a **local** exception: a drawer travels from its edge for 200ms so it reads as a drawer.
+- The docs sidebar's categories are the other **local** exception: a list opens and closes under its row over 200ms, ease-out, and the row's caret turns with it over 120ms, so the rows below are seen to move rather than jump.
 - The registry demos are about motion and keep their own. `--ease-spring`, `--ease-spring-snappy` and `--ease-press` stay in `globals.css` for them.
 - `prefers-reduced-motion` removes the remaining transitions.
 

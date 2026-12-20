@@ -656,6 +656,24 @@
     margin: 0;
     outline: none;
   }
+  /* A list that opens under its own row. Transitions rather than keyframes, so a second click halfway
+     turns it around from where it is. */
+  .ui-collapsible-panel {
+    height: var(--collapsible-panel-height);
+    transition:
+      height 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      /* Clips until the list is fully open, then lets go: the sidebar's dot travels between lists. */
+        overflow 200ms step-end allow-discrete;
+  }
+  .ui-collapsible-panel:is([data-starting-style], [data-ending-style]) {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+  .ui-collapsible-panel[data-ending-style] {
+    transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1), cubic-bezier(0.23, 1, 0.32, 1), step-start;
+  }
   .ui-toast {
     position: relative;
     border-radius: var(--radius-md);
@@ -732,7 +750,8 @@
     .ui-check-glyph,
     .ui-switch-track,
     .ui-switch-track > span,
-    .ui-tabs-trigger {
+    .ui-tabs-trigger,
+    .ui-collapsible-panel {
       transition: none;
     }
     .ui-dialog.ui-sheet {

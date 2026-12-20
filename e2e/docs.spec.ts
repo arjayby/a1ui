@@ -85,12 +85,14 @@ test("desktop sidebar can scroll to its final block", async ({ page }) => {
   // Status is the last category in the block catalog, and Task Steps its last block.
   await expect(finalLink).toHaveText("Task Steps");
 
-  await sidebar.evaluate((element) => {
-    element.scrollTop = element.scrollHeight;
-  });
-
+  // The categories are still opening, so the end moves down for a moment.
   await expect
-    .poll(async () => finalLink.evaluate((element) => element.getBoundingClientRect().bottom))
+    .poll(async () => {
+      await sidebar.evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
+      return finalLink.evaluate((element) => element.getBoundingClientRect().bottom);
+    })
     .toBeLessThanOrEqual(600);
 });
 

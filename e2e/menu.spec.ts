@@ -127,6 +127,76 @@ test("sidebar keeps its dot across selection, groups, history, and scrolling", a
   await expect(sidebar.locator(dot)).toHaveCount(1);
 });
 
+// Clicks a category on the sidebar and records its list, its caret and the current page's dot on every
+// frame. A second click after `turnAt` milliseconds interrupts the first.
+function sampleCategory(page: Page, name: string, turnAt = Infinity) {
+  return page.evaluate(
+    async ({ name, turnAt }) => {
+      const button = [...document.querySelectorAll<HTMLElement>('[data-sidebar="content"] button')].find(
+        (element) => element.textContent === name,
+      )!;
+      const frames: { time: number; height: number; caret: number; dot: number }[] = [];
+      let turned = false;
+      const start = performance.now();
+      button.click();
+      while (performance.now() - start < 500) {
+        await new Promise(requestAnimationFrame);
+        const time = performance.now() - start;
+        const list = button.parentElement!.querySelector('[data-slot="collapsible-content"]');
+        const dot = document.querySelector('[data-slot="menu-dot"]')!;
+        const [mark, row] = [dot, dot.closest("[data-menu-item]")!].map((e) => e.getBoundingClientRect());
+        frames.push({
+          time,
+          height: list?.getBoundingClientRect().height ?? 0,
+          caret: parseFloat(getComputedStyle(button.querySelector("svg")!).rotate) || 0,
+          dot: mark.top + mark.height / 2 - (row.top + row.height / 2),
+        });
+        if (!turned && time >= turnAt) {
+          turned = true;
+          button.click();
+        }
+      }
+      return frames;
+    },
+    { name, turnAt },
+  );
+}
+
+test("sidebar categories open and close smoothly and turn around halfway", async ({ page }) => {
+  await page.goto("/components/menu");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const opening = await sampleCategory(page, "Buttons & Actions");
+  const full = opening.at(-1)!.height;
+  expect(full).toBeGreaterThan(50);
+  const closing = await sampleCategory(page, "Buttons & Actions");
+  expect(closing.at(-1)).toMatchObject({ height: 0, caret: 0 });
+  for (const frames of [opening, closing]) {
+    expect(frames.some(({ height }) => height > full * 0.1 && height < full * 0.9)).toBe(true);
+    expect(frames.some(({ caret }) => caret > 5 && caret < 85)).toBe(true);
+    // The list above moves the current page's row, and its dot stays on it.
+    for (const { dot } of frames) expect(Math.abs(dot)).toBeLessThan(1);
+  }
+  expect(opening.at(-1)!.caret).toBe(90);
+
+  // Closed again before it has opened: it never reaches full height, and ends closed.
+  const turned = await sampleCategory(page, "Buttons & Actions", 40);
+  expect(Math.max(...turned.map(({ height }) => height))).toBeLessThan(full);
+  expect(turned.at(-1)).toMatchObject({ height: 0, caret: 0 });
+});
+
+test("reduced motion opens sidebar categories at once", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/components/menu");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const frames = await sampleCategory(page, "Buttons & Actions");
+  const full = frames.at(-1)!.height;
+  expect(full).toBeGreaterThan(50);
+  for (const { height, caret } of frames) {
+    expect([0, full]).toContain(height);
+    expect([0, 90]).toContain(caret);
+  }
+});
+
 test("reduced motion switches instantly and mobile navigation closes after selection", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 390, height: 844 });
