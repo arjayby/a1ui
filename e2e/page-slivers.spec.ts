@@ -25,7 +25,9 @@ test("keyboard focus moves the lens and Enter opens the page", async ({ page }) 
   await row.getByRole("link", { name: "Spiral Text" }).focus();
   await page.keyboard.press("Tab");
   await expect(last).toBeFocused();
-  await expect.poll(width).toBeGreaterThan(rest * 1.5);
+  // At once: there is nothing to wait for between one Tab and the next.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  expect(await width()).toBeGreaterThan(rest * 1.5);
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/blocks\/text-banner$/);
 });

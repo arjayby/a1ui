@@ -75,7 +75,7 @@ export function ArtistIndex() {
 ## Accessibility
 
 - The wheel is a `nav` named by `ariaLabel`. Each letter is a link to its section, and the current one has `aria-current="location"`. Use `name` when a letter needs a longer spoken name.
-- It is one stop in the tab order. The arrow keys turn it by one letter, Home and End go to either end, and typing a letter goes straight to it.
+- It is one stop in the tab order. The arrow keys turn it by one letter, Home and End go to either end, and typing a letter goes straight to it. The list jumps along without animation, so it keeps up with a held key.
 - At the default size each of 24 letters has about 30 by 46 pixels to hit. Keep the wheel at `w-72` or larger for a full alphabet.
 - Under `prefers-reduced-motion`, the wheel steps from letter to letter and picking one jumps to it. Dragging still works, without the coasting.
 

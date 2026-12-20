@@ -46,13 +46,13 @@ export function Work() {
 
 - **Slivers.** Each page is laid out at the size of the whole frame and shows through its sliver from the middle. Widening a sliver uncovers more of the page; nothing inside it is scaled or laid out again.
 - **Lens.** The row widens under the pointer like a fisheye lens. The point under the pointer stays where it is, so the sliver you aim at never moves away. On a touch screen, drag a finger across the row; dragging up or down still scrolls the page.
-- **Opening.** Choosing a page opens its sliver to the full frame and then follows the link. Press Escape on the way to take it back. A click with a modifier key, or on an item with a `target`, goes to the browser untouched.
+- **Opening.** Choosing a page opens its sliver to the full frame and then follows the link. Press Escape on the way to take it back, or choose another and the opening slides over to it. A click with a modifier key, or on an item with a `target`, goes to the browser untouched.
 - **Client-side routing.** Pass `onNavigate` to use your router, for example `onNavigate={({ href }) => router.push(href)}` in Next.js.
 
 ## Accessibility
 
 - The row is a `nav` named by `ariaLabel`, with a list of links named by their titles. The pages inside the slivers are hidden from screen readers.
-- Keyboard focus moves the lens to the focused sliver, and Enter opens it.
+- Keyboard focus puts the lens on the focused sliver and Enter follows its link, both at once and without animation.
 - Keep links, buttons and other controls out of `page`: it sits inside a link.
 - Under `prefers-reduced-motion`, the slivers keep their widths, the title under the pointer is highlighted instead, and links open at once.
 
@@ -62,7 +62,7 @@ export function Work() {
 | ------------ | --------------------------------- | --------- | ---------------------------------------------------------------------------- |
 | `items`      | `PageSliversItem[]`               | Required  | The pages, in order.                                                         |
 | `lens`       | `number`                          | `4`       | How many times wider the row gets right under the pointer. `1` turns it off. |
-| `onNavigate` | `(item: PageSliversItem) => void` | —         | Goes to the page once its sliver fills the frame, instead of the browser.    |
+| `onNavigate` | `(item: PageSliversItem) => void` | —         | Goes to the page instead of the browser, once its sliver fills the frame.    |
 | `ariaLabel`  | `string`                          | `"Pages"` | Accessible name for the navigation.                                          |
 | `className`  | `string`                          | —         | Classes for the frame. Set its height here; the default is `h-96`.           |
 

@@ -85,9 +85,12 @@ export function PageSlivers({
   /** Where the lens sits, from 0 to 1 across the frame, and how far it is switched on. */
   const [focus] = useState(() => motionValue(0.5));
   const [strength] = useState(() => motionValue(0));
-  /** How far the chosen sliver has opened. */
+  /** How far the chosen sliver has opened, and which one that is. Between two slivers while the choice changes. */
   const [opened] = useState(() => motionValue(0));
-  const chosen = useRef(0);
+  const [chosen] = useState(() => motionValue(0));
+  /** Whether the keyboard put the lens where it is, rather than the pointer. */
+  const keyed = useRef(false);
+  const target = useRef(0);
   const pending = useRef<PageSliversItem | null>(null);
   const navigate = useRef(onNavigate);
   useEffect(() => {
@@ -106,7 +109,7 @@ export function PageSlivers({
       const open = opened.get();
       const edge = (index: number) => {
         const at = fisheye(index / count, focus.get(), power);
-        const away = index <= chosen.current ? 0 : 1;
+        const away = clamp(index - chosen.get(), 0, 1);
         return (at + (away - at) * open) * width;
       };
       for (let index = 0; index < list.children.length; index += 1) {
@@ -122,7 +125,7 @@ export function PageSlivers({
     const schedule = () => frame.render(paint);
 
     paint();
-    const stops = [focus, strength, opened].map((value) => value.on("change", schedule));
+    const stops = [focus, strength, opened, chosen].map((value) => value.on("change", schedule));
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
     observer?.observe(list);
     return () => {
@@ -131,10 +134,11 @@ export function PageSlivers({
       observer?.disconnect();
     };
     // Items that change places get their first-paint styles back from React, so they are painted again.
-  }, [order, count, lens, focus, strength, opened]);
+  }, [order, count, lens, focus, strength, opened, chosen]);
 
   const pointLens = (at: number) => {
     if (reducedMotion) return;
+    keyed.current = false;
     // A lens that is off appears where it is needed; one that is on travels there.
     if (strength.get() < 0.01) focus.jump(at);
     else animate(focus, at, FOLLOW);
@@ -142,6 +146,13 @@ export function PageSlivers({
   };
   const liftLens = () => {
     if (strength.get() > 0) animate(strength, 0, LENS);
+  };
+  // Tab is pressed many times in a row, so the keyboard never waits for the lens to travel.
+  const keyLens = (at: number) => {
+    if (reducedMotion) return;
+    keyed.current = true;
+    focus.jump(at);
+    strength.jump(1);
   };
   const lensToPointer = (clientX: number) => {
     const box = listRef.current?.getBoundingClientRect();
@@ -154,25 +165,26 @@ export function PageSlivers({
   };
 
   // The page is asked for as soon as the sliver fills the frame, not when the spring has fully settled.
-  useEffect(
-    () =>
-      opened.on("change", (value) => {
-        const item = pending.current;
-        if (!item || value < OPENED) return;
-        pending.current = null;
-        if (navigate.current) {
-          navigate.current(item);
-          return;
-        }
-        const samePage =
-          item.href.includes("#") &&
-          new URL(item.href, window.location.href).href.split("#")[0] === window.location.href.split("#")[0];
-        window.location.assign(item.href);
-        // A link within this page loads nothing that would replace the row.
-        if (samePage) animate(opened, 0, OPEN);
-      }),
-    [opened],
-  );
+  useEffect(() => {
+    const proceed = () => {
+      const item = pending.current;
+      const settled = Math.abs(chosen.get() - target.current) <= 1 - OPENED;
+      if (!item || opened.get() < OPENED || !settled) return;
+      pending.current = null;
+      if (navigate.current) {
+        navigate.current(item);
+        return;
+      }
+      const samePage =
+        item.href.includes("#") &&
+        new URL(item.href, window.location.href).href.split("#")[0] === window.location.href.split("#")[0];
+      window.location.assign(item.href);
+      // A link within this page loads nothing that would replace the row.
+      if (samePage) animate(opened, 0, OPEN);
+    };
+    const stops = [opened, chosen].map((value) => value.on("change", proceed));
+    return () => stops.forEach((stop) => stop());
+  }, [opened, chosen]);
 
   // Coming back to the page finds the row as it was, also when the browser kept the page in memory
   // or the link only changed the hash.
@@ -192,8 +204,9 @@ export function PageSlivers({
       opened.stop();
       strength.stop();
       focus.stop();
+      chosen.stop();
     };
-  }, [opened, strength, focus]);
+  }, [opened, strength, focus, chosen]);
 
   const choose = (event: MouseEvent<HTMLAnchorElement>, item: PageSliversItem, index: number) => {
     if (
@@ -206,17 +219,20 @@ export function PageSlivers({
       (item.target && item.target !== "_self")
     )
       return;
-    if (reducedMotion) {
+    // A click without a press behind it comes from the keyboard or a screen reader.
+    if (reducedMotion || event.detail === 0) {
+      pending.current = null;
       if (!navigate.current) return;
       event.preventDefault();
       navigate.current(item);
       return;
     }
     event.preventDefault();
-    // While one sliver is open or opening, the others are on their way out and can't be chosen.
-    if (opened.get() > 0.02 && chosen.current !== index) return;
-    chosen.current = index;
+    // The last choice counts. Taken while another sliver is opening, the opening slides over to it.
+    target.current = index;
     pending.current = item;
+    if (opened.get() < 0.01) chosen.jump(index);
+    else animate(chosen, index, OPEN);
     animate(opened, 1, OPEN);
   };
 
@@ -244,7 +260,9 @@ export function PageSlivers({
         onPointerLeave={liftLens}
         onPointerCancel={liftLens}
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) liftLens();
+          if (!keyed.current || event.currentTarget.contains(event.relatedTarget)) return;
+          keyed.current = false;
+          strength.jump(0);
         }}
       >
         {items.map((item, index) => (
@@ -263,7 +281,7 @@ export function PageSlivers({
               className="group/sliver text-foreground bg-background absolute inset-0 block no-underline outline-none select-none"
               onClick={(event) => choose(event, item, index)}
               onFocus={(event) => {
-                if (isFocusVisible(event.currentTarget)) pointLens((index + 0.5) / count);
+                if (isFocusVisible(event.currentTarget)) keyLens((index + 0.5) / count);
               }}
             >
               <span

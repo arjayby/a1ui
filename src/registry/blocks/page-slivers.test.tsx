@@ -25,6 +25,8 @@ const widths = () =>
   within(list())
     .getAllByRole("listitem")
     .map((item) => parseFloat(item.style.width));
+/** A click with a press behind it. Without `detail` it would count as one from the keyboard. */
+const press = (element: Element) => fireEvent.click(element, { detail: 1 });
 const settle = () => act(() => vi.advanceTimersByTimeAsync(1500));
 /** Moves a pointer over the row, at a fraction of its width. */
 const point = (at: number) => fireEvent.pointerMove(list(), { clientX: at * WIDTH, pointerType: "mouse" });
@@ -114,7 +116,7 @@ describe("PageSlivers", () => {
   it("opens the chosen sliver to the full frame, then navigates once", async () => {
     const onNavigate = vi.fn();
     renderSlivers({ onNavigate });
-    fireEvent.click(screen.getByRole("link", { name: "Raus" }));
+    press(screen.getByRole("link", { name: "Raus" }));
     expect(onNavigate).not.toHaveBeenCalled();
     await settle();
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith(items[1]);
@@ -125,13 +127,46 @@ describe("PageSlivers", () => {
     const onNavigate = vi.fn();
     renderSlivers({ onNavigate });
     const link = screen.getByRole("link", { name: "Raus" });
-    fireEvent.click(link);
+    press(link);
     await act(() => vi.advanceTimersByTimeAsync(80));
     expect(widths()[1]).toBeGreaterThan(101);
     fireEvent.keyDown(link, { key: "Escape" });
     await settle();
     expect(onNavigate).not.toHaveBeenCalled();
     expect(widths()[1]).toBeCloseTo(101, 0);
+  });
+
+  it("goes to the last sliver chosen when the choice changes halfway", async () => {
+    const onNavigate = vi.fn();
+    renderSlivers({ onNavigate });
+    press(screen.getByRole("link", { name: "Raus" }));
+    await act(() => vi.advanceTimersByTimeAsync(80));
+    const halfway = widths();
+    press(screen.getByRole("link", { name: "Dance" }));
+    // It carries on from where the slivers are.
+    expect(widths()).toEqual(halfway);
+    await settle();
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith(items[3]);
+    expect(widths()[3]).toBeCloseTo(WIDTH, 0);
+  });
+
+  it("puts the lens on the focused sliver and opens it without animating for the keyboard", async () => {
+    const onNavigate = vi.fn();
+    renderSlivers({ onNavigate });
+    const link = screen.getByRole("link", { name: "Raus" });
+    // jsdom does not count a scripted focus as one from the keyboard.
+    vi.spyOn(link, "matches").mockReturnValue(true);
+    act(() => link.focus());
+    await act(() => vi.advanceTimersByTimeAsync(20));
+    const landed = widths();
+    expect(landed[1]).toBeGreaterThan(180);
+    await settle();
+    expect(widths()).toEqual(landed);
+    fireEvent.click(link);
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith(items[1]);
+    act(() => link.blur());
+    await act(() => vi.advanceTimersByTimeAsync(20));
+    expect(widths()).toEqual([101, 101, 101, 100]);
   });
 
   it("leaves modified clicks and links with a target to the browser", async () => {

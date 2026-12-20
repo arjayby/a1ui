@@ -60,14 +60,14 @@ export function CaseStudy() {
 - **Dots.** Each shape is the same few rows of dots. Squashed, they close up into a solid mark. Stretched, each dot is drawn out into a stroke, so the outline holds at any height.
 - **Peeking.** Moving the pointer along the rail moves the stretch to it and shows the section's label. Move away and it returns to where you are on the page.
 - **Dragging.** Press and drag, or use one finger, to scroll through the page. Letting go settles on the nearest section.
-- **Choosing.** A click scrolls to the section and updates the URL hash. The scroll is the browser's own, so the wheel, touch or keyboard can take over at any point.
+- **Choosing.** A click or a tap scrolls to the section and updates the URL hash. The scroll is the browser's own, so the wheel, touch or keyboard can take over at any point.
 - **Shared code.** `use-section-position.ts` is installed next to the component. Letter Wheel uses the same file.
 
 ## Accessibility
 
 - The rail is a `nav` named by `ariaLabel`. Each shape is a link named after its section, and the current one has `aria-current="location"`.
-- Keyboard focus moves the stretch to the focused shape and shows its label.
-- A shape is never shorter than 24 pixels while the rail has the room, so give it at least 40 pixels of height for each section.
+- Keyboard focus puts the stretch on the focused shape at once and shows its label. Enter jumps to the section without animation.
+- Squashed shapes share half of the rail, at 24 to 44 pixels each. Give the rail at least 48 pixels of height for each section, or 88 for shapes that are easy to hit with a thumb.
 - Under `prefers-reduced-motion`, the stretch steps from section to section and choosing one jumps to it.
 
 ## API reference

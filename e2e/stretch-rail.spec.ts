@@ -80,3 +80,25 @@ test("dragging scrolls the page, however short the drag", async ({ page }) => {
   await expect(rail.getByRole("link", { name: "Brief" })).toHaveAttribute("aria-current", "location");
   await expect.poll(top).toBeLessThanOrEqual(1);
 });
+
+test.describe("with a finger", () => {
+  test.use({ hasTouch: true, viewport: { width: 412, height: 840 } });
+
+  // The stretch moves under the finger, so how long it rests must not change where the tap goes.
+  for (const hold of [0, 90, 300]) {
+    test(`a tap held for ${hold}ms goes to the marker it touched`, async ({ page }) => {
+      const { rail } = parts(page);
+      const marker = rail.getByRole("link", { name: "Dragging" });
+      const box = await marker.boundingBox();
+      if (!box) throw new Error("The marker is missing");
+      const touch = await page.context().newCDPSession(page);
+      const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+      await expect(rail.getByText("Dragging")).toBeVisible();
+      await page.waitForTimeout(hold);
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await expect(page).toHaveURL(/#stretch-demo-dragging$/);
+      await expect(marker).toHaveAttribute("aria-current", "location");
+    });
+  }
+});

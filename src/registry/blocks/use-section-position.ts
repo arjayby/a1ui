@@ -40,7 +40,7 @@ interface Measurement {
 }
 
 interface Tracker {
-  goTo: (index: number) => void;
+  goTo: (index: number, instant: boolean) => void;
   grab: (from: number) => void;
   drag: (to: number) => void;
   release: (velocity: number) => void;
@@ -71,6 +71,8 @@ function createTracker(
   /** The section the page was on when the drag began. */
   let home = 0;
   let drift = 0;
+  /** Over how many sections of travel that drift is let go. */
+  let letGoOver = 1;
 
   function measure(): Measurement {
     const inner = container instanceof HTMLElement;
@@ -125,7 +127,7 @@ function createTracker(
   function lead(at: number) {
     // A drag can start partway through a long section. What was scrolled past its start is let go
     // over the first section of travel, so the page never jumps when it is picked up.
-    const kept = drift * Math.max(0, 1 - Math.abs(at - grabbedAt));
+    const kept = drift * Math.max(0, 1 - Math.abs(at - grabbedAt) / letGoOver);
     scrollTo(offsetOf(clamp(at, 0, last)) + kept, "instant");
     onActive(clamp(Math.round(at), 0, last));
   }
@@ -157,7 +159,7 @@ function createTracker(
   scroller.addEventListener("wheel", takeOver, { passive: true });
   scroller.addEventListener("touchstart", takeOver, { passive: true });
 
-  function goTo(index: number) {
+  function goTo(index: number, instant = false) {
     position.stop();
     mode = "follow";
     measured = measure();
@@ -165,7 +167,11 @@ function createTracker(
     if (measured.max > 0) {
       // The browser's own smooth scroll yields to the wheel, touch and keyboard the moment the
       // reader takes over, which a scripted scroll would have to fight.
-      scrollTo(measured.stops[target], reducedMotion ? "instant" : "smooth");
+      scrollTo(measured.stops[target], instant || reducedMotion ? "instant" : "smooth");
+    }
+    if (instant) {
+      follow(true);
+      return;
     }
     // Nothing scrolls when the page is already there, so a position that was dragged off has to be
     // brought back here.
@@ -179,7 +185,11 @@ function createTracker(
       measured = measure();
       mode = "held";
       grabbedAt = from;
+      // Picked up while the page was still gliding to a section: that stops here. The position was
+      // behind the page, and the farther it was, the more travel it is given to make that up.
+      scrollTo(measured.scroll, "instant");
       home = Math.round(read(measured));
+      letGoOver = Math.max(1, Math.abs(read(measured) - from));
       drift = measured.scroll - offsetOf(clamp(from, 0, last));
     },
     drag(to) {
@@ -240,8 +250,8 @@ export function useSectionPosition(ids: string[], reducedMotion: boolean) {
 
   const controls = useMemo(
     () => ({
-      /** Scrolls to a section. */
-      goTo: (index: number) => tracker.current?.goTo(index),
+      /** Scrolls to a section, or jumps there. The keyboard jumps, so held keys never outrun the page. */
+      goTo: (index: number, instant = false) => tracker.current?.goTo(index, instant),
       /** Starts a drag from this position. */
       grab: (from: number) => tracker.current?.grab(from),
       /** Moves the position, which may run past either end, and scrolls the page along. */

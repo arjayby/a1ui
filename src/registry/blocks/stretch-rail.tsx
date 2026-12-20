@@ -30,8 +30,9 @@ function settle(response: number): Transition {
 const PEEK = settle(0.3);
 const FOLLOW = settle(0.14);
 
-/** The least height of a marker in pixels, so even a squashed one is easy to hit. */
+/** The height of a squashed marker in pixels, so it stays easy to hit: what half the rail allows, within these. */
 const MIN_HEIGHT = 24;
+const ROOMY_HEIGHT = 44;
 /** How far the stretch reaches, in markers. */
 const REACH = 0.8;
 const DRAG_SLOP = 4;
@@ -90,7 +91,7 @@ function dotsPath(shape: StretchRailShape, width: number, height: number) {
 
 /** The height of every marker with the stretch centered on `at`. They always add up to `total`. */
 function heights(count: number, at: number, total: number) {
-  const least = Math.min(MIN_HEIGHT, total / count);
+  const least = Math.min(clamp(total / 2 / count, MIN_HEIGHT, ROOMY_HEIGHT), total / count);
   const weights = Array.from({ length: count }, (_, index) => Math.exp(-(((index - at) / REACH) ** 2)));
   const sum = weights.reduce((added, weight) => added + weight, 0);
   return weights.map((weight) => least + (weight / sum) * (total - least * count));
@@ -124,7 +125,11 @@ export function StretchRail({
   const [peeking] = useState(() => motionValue(0));
   const [labelled, setLabelled] = useState<number | null>(null);
   const press = useRef<{ id: number; y: number; dragging: boolean } | null>(null);
+  /** The marker the pointer went down on. That is where a click goes. */
+  const aimed = useRef(0);
   const suppressClick = useRef(false);
+  /** Whether the keyboard put the stretch where it is, rather than the pointer. */
+  const keyed = useRef(false);
 
   const count = sections.length;
   const order = sections.map(({ id }) => id).join();
@@ -168,10 +173,12 @@ export function StretchRail({
     // places get their first-paint styles back from React.
   }, [order, count, shapes, position, peek, peeking, labelled]);
 
-  const peekAt = (at: number) => {
+  const peekAt = (at: number, byKeyboard = false) => {
     setLabelled(Math.round(at));
+    keyed.current = byKeyboard;
     const target = reducedMotion ? Math.round(at) : at;
-    if (reducedMotion) {
+    // Tab is pressed many times in a row, so the keyboard never waits for the stretch to travel.
+    if (reducedMotion || byKeyboard) {
       peek.jump(target);
       peeking.jump(1);
       return;
@@ -182,8 +189,9 @@ export function StretchRail({
   };
   const stopPeeking = () => {
     setLabelled(null);
-    if (reducedMotion) peeking.jump(0);
+    if (reducedMotion || keyed.current) peeking.jump(0);
     else animate(peeking, 0, PEEK);
+    keyed.current = false;
   };
 
   /**
@@ -196,6 +204,12 @@ export function StretchRail({
     const firstMiddle = heights(count, 0, box.height)[0] / 2;
     const along = (event.clientY - box.top - firstMiddle) / (box.height - firstMiddle * 2);
     return clamp(along, 0, 1) * (count - 1);
+  };
+
+  /** Which marker an event landed on, or -1. */
+  const markerOf = (target: EventTarget) => {
+    const marker = target instanceof Element ? target.closest("li") : null;
+    return marker ? [...(listRef.current?.children ?? [])].indexOf(marker) : -1;
   };
 
   const endPress = (event: PointerEvent) => {
@@ -223,12 +237,15 @@ export function StretchRail({
           suppressClick.current = false;
           if (event.button !== 0 || press.current) return;
           press.current = { id: event.pointerId, y: event.clientY, dragging: false };
-          if (event.pointerType !== "mouse") peekAt(positionAt(event));
+          // A press means the marker it landed on, wherever that goes once the stretch moves.
+          const pressed = markerOf(event.target);
+          aimed.current = pressed < 0 ? Math.round(positionAt(event)) : pressed;
+          if (event.pointerType !== "mouse") peekAt(aimed.current);
         }}
         onPointerMove={(event) => {
           const held = press.current;
           const at = positionAt(event);
-          if (event.pointerType === "mouse" || held) peekAt(at);
+          if (event.pointerType === "mouse") peekAt(at);
           if (!held || held.id !== event.pointerId) return;
           if (!held.dragging) {
             if (Math.abs(event.clientY - held.y) < DRAG_SLOP) return;
@@ -242,6 +259,7 @@ export function StretchRail({
             suppressClick.current = true;
             grab(at);
           }
+          if (event.pointerType !== "mouse") peekAt(at);
           drag(at);
         }}
         onPointerUp={endPress}
@@ -257,6 +275,27 @@ export function StretchRail({
           suppressClick.current = false;
           event.preventDefault();
           event.stopPropagation();
+        }}
+        // On the list and not on each link: a marker can move out from under the pointer between
+        // press and release, and then the click belongs to neither link.
+        onClick={(event) => {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey
+          )
+            return;
+          // A click without a press behind it comes from the keyboard or a screen reader.
+          const byKeyboard = event.detail === 0;
+          const index = byKeyboard ? markerOf(event.target) : aimed.current;
+          const link = event.currentTarget.children[index]?.querySelector("a");
+          if (!link || !event.currentTarget.ownerDocument.getElementById(sections[index].id)) return;
+          event.preventDefault();
+          goTo(index, byKeyboard);
+          window.history.replaceState(window.history.state, "", link.href);
         }}
       >
         {sections.map(({ id, label }, index) => (
@@ -277,22 +316,7 @@ export function StretchRail({
                 index === (labelled ?? activeIndex) ? "opacity-100" : "opacity-45",
               ].join(" ")}
               onFocus={(event) => {
-                if (isFocusVisible(event.currentTarget)) peekAt(index);
-              }}
-              onClick={(event) => {
-                if (
-                  event.defaultPrevented ||
-                  event.button !== 0 ||
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey ||
-                  !event.currentTarget.ownerDocument.getElementById(id)
-                )
-                  return;
-                event.preventDefault();
-                goTo(index);
-                window.history.replaceState(window.history.state, "", event.currentTarget.href);
+                if (isFocusVisible(event.currentTarget)) peekAt(index, true);
               }}
             >
               <svg aria-hidden="true" className="absolute inset-0 size-full overflow-visible">

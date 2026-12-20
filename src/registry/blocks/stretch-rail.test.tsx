@@ -45,6 +45,12 @@ describe("StretchRail", () => {
     expect(first + second + third).toBeCloseTo(HEIGHT, 1);
   });
 
+  it("gives squashed markers up to 44 pixels where the rail has room", () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(600);
+    render(<StretchRail sections={sections} />);
+    expect(heights()[2]).toBeGreaterThanOrEqual(44);
+  });
+
   it("draws the shape it is given", () => {
     const { rerender } = render(<StretchRail sections={sections} />);
     const path = () => screen.getAllByRole("link")[0].querySelector("path")?.getAttribute("d");

@@ -156,7 +156,7 @@ export function LetterWheel({
     }
     event.preventDefault();
     next = clamp(next, 0, last);
-    goTo(next);
+    goTo(next, true);
     links[next]?.focus({ preventScroll: true });
   };
 
@@ -259,7 +259,8 @@ export function LetterWheel({
                   )
                     return;
                   event.preventDefault();
-                  goTo(index);
+                  // A click without a press behind it comes from the keyboard or a screen reader.
+                  goTo(index, event.detail === 0);
                   window.history.replaceState(window.history.state, "", event.currentTarget.href);
                 }}
               >

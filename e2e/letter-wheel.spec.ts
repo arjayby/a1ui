@@ -93,6 +93,45 @@ test("the wheel is one tab stop, and typing or arrow keys turn it", async ({ pag
   await expect(wheel.locator("[aria-current]")).toHaveText("P");
 });
 
+test("the arrow keys jump, so held keys never outrun the list", async ({ page }) => {
+  const { wheel } = parts(page);
+  await wheel.getByRole("link", { name: "A", exact: true }).focus();
+  for (const letter of ["B", "C", "D"]) {
+    await page.keyboard.press("ArrowRight");
+    expect(await offset(page, letter)).toBeLessThanOrEqual(2);
+  }
+});
+
+test("grabbing the wheel while the list glides never throws the list back", async ({ page }) => {
+  const { list, wheel } = parts(page);
+  const box = await wheel.boundingBox();
+  if (!box) throw new Error("The wheel is missing");
+  const at = (degrees: number): [number, number] => {
+    const angle = (degrees * Math.PI) / 180;
+    const radius = box.width * 0.42;
+    return [
+      box.x + box.width / 2 + Math.cos(angle) * radius,
+      box.y + box.height / 2 + Math.sin(angle) * radius,
+    ];
+  };
+  const top = () => list.evaluate((element) => element.scrollTop);
+  await page.mouse.move(...at(60));
+  // A click on a far letter, without moving the pointer off the place it will grab.
+  await wheel.getByRole("link", { name: "P", exact: true }).dispatchEvent("click", { detail: 1 });
+  await expect.poll(top).toBeGreaterThan(200);
+  await page.mouse.down();
+  await page.mouse.move(...at(57));
+  let before = await top();
+  // Turned forward, so the list may wait for the wheel but not run the other way.
+  for (let degrees = 56; degrees >= 40; degrees -= 2) {
+    await page.mouse.move(...at(degrees));
+    const now = await top();
+    expect(now).toBeGreaterThanOrEqual(before - 15);
+    before = now;
+  }
+  await page.mouse.up();
+});
+
 test("reduced motion jumps straight to a letter", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
