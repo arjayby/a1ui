@@ -1,6 +1,6 @@
 # 006: Remove the password meter's growth and the sidebar caret's turn
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 7e3e0d9
 - **Severity**: LOW
 - **Category**: Purpose & frequency, Cohesion

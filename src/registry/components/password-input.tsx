@@ -215,7 +215,7 @@ export function PasswordInput({
             {rules.map((rule, index) => (
               <span
                 key={rule.label}
-                className="bg-muted group-hover:bg-foreground/15 group-data-popup-open:bg-foreground/15 h-1 flex-1 overflow-hidden rounded-full transition-[height,background-color] group-hover:h-1.5 group-data-popup-open:h-1.5"
+                className="bg-muted group-hover:bg-foreground/15 group-data-popup-open:bg-foreground/15 h-1 flex-1 overflow-hidden rounded-full transition-colors"
               >
                 <motion.span
                   className={`block h-full origin-left rounded-full transition-colors ${level?.color ?? ""}`}

@@ -13,7 +13,7 @@ rest, and reduced motion is handled almost everywhere. What follows is what is l
 | [003](003-skip-repeat-tooltip-animation.md)    | Show a tooltip at once on keyboard focus and after its neighbour | MEDIUM   | DONE   |
 | [004](004-halve-ascii-terrain-idle-cost.md)    | Draw the idle ASCII Terrain at 30fps                             | MEDIUM   | DONE   |
 | [005](005-replace-ease-in-exits.md)            | Replace the ease-in exits                                        | MEDIUM   | DONE   |
-| [006](006-remove-two-stray-transitions.md)     | Remove the password meter's growth and the sidebar caret's turn  | LOW      | TODO   |
+| [006](006-remove-two-stray-transitions.md)     | Remove the password meter's growth and the sidebar caret's turn  | LOW      | DONE   |
 
 Run them in number order. No plan needs another one's result, but 001, 002 and 005 all edit `select.tsx`,
 and 001 and 005 both edit `context-menu.tsx`. Run those three one after another, and match on the quoted
