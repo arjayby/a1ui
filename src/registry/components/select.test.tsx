@@ -149,4 +149,21 @@ describe("Select", () => {
     });
     await waitFor(() => expect(new FormData(form).get("fruit")).toBe("apple"));
   });
+
+  it("shows a long list opened far down without waiting for every item above", async () => {
+    render(
+      <Select defaultValue="option-51" defaultOpen>
+        <SelectTrigger aria-label="Option">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false}>
+          {Array.from({ length: 60 }, (_, index) => (
+            <SelectItem key={index} value={`option-${index + 1}`}>{`Option ${index + 1}`}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>,
+    );
+    const option = await screen.findByRole("option", { name: "Option 51", hidden: true });
+    await waitFor(() => expect(option.style.opacity).toBe("1"), { timeout: 700 });
+  });
 });

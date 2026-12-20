@@ -221,7 +221,8 @@ function AccordionContentInner({ className, children }: AccordionContentProps) {
       {
         duration: seconds * 0.9,
         ease: [0.22, 1, 0.36, 1],
-        delay: stagger(0.05, { startDelay: seconds * 0.15 }),
+        // The whole cascade fits in 150ms however many children there are.
+        delay: stagger(Math.min(0.05, 0.15 / items.length), { startDelay: seconds * 0.15 }),
       },
     );
     return () => controls.stop();

@@ -325,8 +325,10 @@ export function SelectContent({
       transition: {
         scale: seconds === 0 ? { duration: 0 } : criticalSpring(seconds),
         opacity: { duration: seconds * 0.5 },
-        staggerChildren: Math.min(0.02, seconds / 15),
-        delayChildren: seconds * 0.1,
+        // Items follow one another by 20ms, but the whole cascade fits in 100ms however long the list is.
+        // Without the cap, a list opened on its 50th item stays blank for a second.
+        delayChildren: (index: number, total: number) =>
+          seconds * 0.1 + index * Math.min(0.02, seconds / 15, 0.1 / Math.max(1, total - 1)),
       },
     },
   };

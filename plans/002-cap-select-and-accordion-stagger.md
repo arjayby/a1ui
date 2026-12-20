@@ -1,6 +1,6 @@
 # 002: Cap the stagger in Select and Accordion
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: 7e3e0d9
 - **Severity**: HIGH for Select, LOW for Accordion
 - **Category**: Easing & duration
