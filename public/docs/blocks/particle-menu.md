@@ -81,5 +81,5 @@ export function SiteNavigation() {
 
 | Shape                               | Style                                                     |
 | ----------------------------------- | --------------------------------------------------------- |
-| `grace`, `runes`, `ashes`, `oaths`  | Grainy sigils filled with fine particles.                 |
+| `grace`, `runes`, `ashes`, `oaths`  | Grainy sigils stippled with round dots.                   |
 | `ring`, `lattice`, `halo`, `spiral` | Bold dot-matrix glyphs built from overlapping round dots. |

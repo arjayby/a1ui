@@ -11,7 +11,7 @@ import {
 } from "motion/react";
 import { useEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from "react";
 
-/** Grainy sigils filled with fine particles. */
+/** Grainy sigils stippled with round dots as large as the dot-matrix glyphs' dots. */
 export type GrainShape = "grace" | "runes" | "ashes" | "oaths";
 /** Bold dot-matrix glyphs built from overlapping round dots. */
 export type MatrixShape = "ring" | "lattice" | "halo" | "spiral";
@@ -662,34 +662,70 @@ function createMatrix(shape: MatrixShape): Point[] {
   return points;
 }
 
-function createSymbol(shape: ParticleShape): Point[] {
-  if (shape in MATRIX) return createMatrix(shape as MatrixShape);
-  const points: Point[] = [];
-  for (const [y, ...spans] of GLYPHS[shape as GrainShape].rows) {
+// Sigil grains match the dot-matrix glyphs' dots in size. They keep this much distance between
+// centers, so neighbors never merge into a solid fill, and every part of the outline, however
+// thin, still gets a grain.
+const GRAIN_SPACING = 3.4;
+const GRAIN_SIZE = { min: 1.4, max: 2.1 };
+
+function createGrains(shape: GrainShape): Point[] {
+  type Candidate = { x: number; y: number; order: number; size: number };
+  const candidates: Candidate[] = [];
+  for (const [y, ...spans] of GLYPHS[shape].rows) {
     for (let span = 0; span < spans.length; span += 2) {
       for (let x = spans[span]; x <= spans[span + 1]; x += 1) {
         const seed = y * 131 + x;
-        // Leave air between grains so the resting sigil never becomes a solid fill.
-        if (noise(seed + 273) < 0.18) continue;
-        points.push({
-          x: x + (noise(seed) - 0.5) * 1.3,
-          y: y + (noise(seed + 91) - 0.5) * 1.3,
-          size: 0.25 + Math.pow(noise(seed + 182), 1.2) * 0.43,
+        candidates.push({
+          x: x + (noise(seed) - 0.5) * 0.6,
+          y: y + (noise(seed + 91) - 0.5) * 0.6,
+          order: noise(seed + 273),
+          size: GRAIN_SIZE.min + Math.pow(noise(seed + 182), 1.2) * (GRAIN_SIZE.max - GRAIN_SIZE.min),
         });
         // A few loose grains soften the edges into drifting ash.
-        if (noise(seed + 364) < 0.12) {
+        if (noise(seed + 364) < 0.03) {
           const angle = noise(seed + 455) * TAU;
-          const distance = 1.5 + noise(seed + 546) * 3;
-          points.push({
+          const distance = 2 + noise(seed + 546) * 3;
+          candidates.push({
             x: x + Math.cos(angle) * distance,
             y: y + Math.sin(angle) * distance,
-            size: 0.18 + noise(seed + 637) * 0.22,
+            order: 1 + noise(seed + 637),
+            size: GRAIN_SIZE.min * (0.6 + noise(seed + 728) * 0.3),
           });
         }
       }
     }
   }
+
+  // Visit the candidates in a seeded random order and keep each one with room around it. Loose
+  // grains come last, so they only land in the air the outline leaves.
+  candidates.sort((a, b) => a.order - b.order);
+  const cell = GRAIN_SPACING;
+  const grid = new Map<number, Point[]>();
+  const key = (cx: number, cy: number) => cx * 1024 + cy;
+  const points: Point[] = [];
+  for (const { x, y, size } of candidates) {
+    const cx = Math.floor(x / cell);
+    const cy = Math.floor(y / cell);
+    let crowded = false;
+    for (let dx = -1; dx <= 1 && !crowded; dx += 1) {
+      for (let dy = -1; dy <= 1 && !crowded; dy += 1) {
+        crowded = (grid.get(key(cx + dx, cy + dy)) ?? []).some(
+          (other) => (other.x - x) ** 2 + (other.y - y) ** 2 < GRAIN_SPACING ** 2,
+        );
+      }
+    }
+    if (crowded) continue;
+    const point = { x, y, size };
+    points.push(point);
+    const bucket = grid.get(key(cx, cy));
+    if (bucket) bucket.push(point);
+    else grid.set(key(cx, cy), [point]);
+  }
   return points;
+}
+
+function createSymbol(shape: ParticleShape): Point[] {
+  return shape in MATRIX ? createMatrix(shape as MatrixShape) : createGrains(shape as GrainShape);
 }
 
 // Each grain is a damped spring toward a target. Springs are linear, so a grain released from an
