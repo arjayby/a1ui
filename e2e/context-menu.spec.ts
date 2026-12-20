@@ -304,7 +304,15 @@ test.describe("touch", () => {
     expect(placed.origin.x).toBeCloseTo(point.x, 0);
     expect(placed.origin.y).toBeCloseTo(point.y, 0);
 
+    // Lifting the finger only ends the press. On a slow device the click it would leave behind lands
+    // after the menu has opened, and closes it.
+    await page.evaluate(() => {
+      document.documentElement.dataset.clicks = "0";
+      addEventListener("click", () => (document.documentElement.dataset.clicks = "1"), true);
+    });
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForTimeout(100);
+    await expect(page.locator("html")).toHaveAttribute("data-clicks", "0");
     await expect(menu).toBeVisible();
     await menu.getByRole("menuitem", { name: "Rename" }).tap();
     await expect(menu).not.toBeVisible();

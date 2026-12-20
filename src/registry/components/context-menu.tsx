@@ -183,6 +183,8 @@ export function ContextMenuTrigger({
   const keyboardRef = useRef(false);
   const touchRef = useRef<Point | null>(null);
   const [pressing, setPressing] = useState(false);
+  // Whether the menu was already open when the finger came down.
+  const wasOpenRef = useRef(false);
 
   return (
     <Primitive.Trigger
@@ -227,6 +229,7 @@ export function ContextMenuTrigger({
         onTouchStart?.(event);
         const touch = event.touches.length === 1 ? event.touches[0] : null;
         touchRef.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+        wasOpenRef.current = surface?.open === true;
         root.touchDown(touchRef.current);
         setPressing(touch !== null && !root.disabled);
       }}
@@ -242,6 +245,9 @@ export function ContextMenuTrigger({
       onTouchEnd={(event) => {
         onTouchEnd?.(event);
         setPressing(false);
+        // The finger that opened the menu leaves no click behind: on a slow device it would land on the
+        // page behind the open menu and close it.
+        if (surface?.open && !wasOpenRef.current) event.preventDefault();
       }}
       onTouchCancel={(event) => {
         onTouchCancel?.(event);
