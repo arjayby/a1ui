@@ -1,9 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
-
 import { DocsTab, InstallationTabs } from "@/components/docs-tabs";
+import { HighlightedCode } from "@/components/highlighted-code";
 
 import type { BlockSlug } from "@/lib/block-catalog";
 import { getSiteUrl } from "@/lib/site-url.mjs";
@@ -25,7 +24,7 @@ export function Installation({ name }: { name: BlockSlug }) {
     <InstallationTabs>
       {packageCommands.map(({ name: packageName, command }) => (
         <DocsTab key={packageName} value={packageName}>
-          <DynamicCodeBlock lang="bash" code={command(registryUrl)} />
+          <HighlightedCode lang="bash" code={command(registryUrl)} />
         </DocsTab>
       ))}
     </InstallationTabs>
@@ -61,7 +60,7 @@ export function Dependencies({ name }: { name: string }) {
 export async function BlockSource({ name }: { name: BlockSlug }) {
   const source = await readFile(path.join(process.cwd(), "src", "registry", "blocks", `${name}.tsx`), "utf8");
 
-  return <DynamicCodeBlock lang="tsx" code={source} />;
+  return <HighlightedCode lang="tsx" code={source} />;
 }
 
 export async function ComponentSource({
@@ -87,5 +86,5 @@ export async function ComponentSource({
     "utf8",
   );
 
-  return <DynamicCodeBlock lang="tsx" code={source} />;
+  return <HighlightedCode lang="tsx" code={source} />;
 }

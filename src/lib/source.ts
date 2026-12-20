@@ -3,6 +3,7 @@ import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { applyMdxPreset } from "fumadocs-mdx/config";
 
+import { codeColors } from "@/lib/code-colors";
 import rehypePropDescription from "@/lib/rehype-prop-description";
 
 const docs = defineDocs({
@@ -10,6 +11,7 @@ const docs = defineDocs({
   docs: {
     schema: pageSchema,
     mdxOptions: applyMdxPreset({
+      rehypeCodeOptions: codeColors,
       rehypePlugins: (plugins) => [...plugins, rehypePropDescription],
       remarkStructureOptions: {
         mdxTypes: (node) => node.children.length === 0,

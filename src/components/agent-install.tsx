@@ -1,11 +1,11 @@
 import { CopyAgentPrompt } from "@/components/copy-agent-prompt";
 import { getSiteUrl } from "@/lib/site-url.mjs";
-import { DynamicCodeBlock } from "fumadocs-ui/components/dynamic-codeblock";
+import { HighlightedCode } from "@/components/highlighted-code";
 import registry from "../../registry.json";
 
 export function AgentRegistryConfiguration() {
   return (
-    <DynamicCodeBlock
+    <HighlightedCode
       lang="json"
       code={JSON.stringify({ registries: { "@a1ui": `${getSiteUrl()}/r/{name}.json` } }, null, 2)}
     />
