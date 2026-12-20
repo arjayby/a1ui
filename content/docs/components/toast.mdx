@@ -34,6 +34,11 @@ export function App({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Stands in for your own request.
+function saveProfile() {
+  return new Promise((resolve) => setTimeout(resolve, 1500));
+}
+
 export function SaveButton() {
   const toast = useToast();
 

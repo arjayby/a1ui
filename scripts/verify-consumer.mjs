@@ -123,6 +123,18 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
     'import "./globals.css";\nexport default function Layout({children}: {children: React.ReactNode}) { return <html lang="en"><body>{children}</body></html>; }\n',
   );
 
+  // Examples that take props from the reader's app, rendered with sample data. `E` is the example's module.
+  const samples = {
+    badge: "<><E.NotificationBell unread={3} /><E.StreamStatus /></>",
+    loader: "<E.ResultsStatus pending />",
+    "rolling-number": "<E.Revenue total={48210} />",
+    skeleton: '<E.ProfileCard user={{ name: "Ada", bio: "Engineer" }} />',
+    "swipe-row":
+      '<E.SwipeRowExample messages={[{ id: "1", subject: "Hello" }]} onPin={() => {}} onDelete={() => {}} />',
+    "task-steps": '<E.DeployStatus steps={[{ id: "build", label: "Build", status: "running" }]} />',
+    toast: "<E.App><E.SaveButton /></E.App>",
+  };
+
   const examples = [];
   for (const item of catalog.items) {
     const built = JSON.parse(await readFile(`public/r/${item.name}.json`, "utf8"));
@@ -162,15 +174,14 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
   }
 
   const imports = examples
-    .map(
-      ({ name, exportName }, index) =>
-        `import { ${exportName} as Example${index} } from "@/examples/${name}";`,
-    )
+    .map(({ name }, index) => `import * as Example${index} from "@/examples/${name}";`)
     .join("\n");
   const sections = examples
     .map(
-      ({ name }, index) =>
-        `<section data-block="${name}" style={{ marginBottom: 80 }}><h1>${name}</h1><div data-example><Example${index}  /></div></section>`,
+      ({ name, exportName }, index) =>
+        `<section data-block="${name}" style={{ marginBottom: 80 }}><h1>${name}</h1><div data-example>${(
+          samples[name] ?? `<E.${exportName} />`
+        ).replace(/(<\/?)E\./g, `$1Example${index}.`)}</div></section>`,
     )
     .join("\n");
   await writeFile(
@@ -239,6 +250,13 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  // The examples show the reader's own pictures. Answer only those, so any other missing file still fails.
+  await page.route(/\/(avatars|photos|work)\/[a-z]+\.(png|jpg)$/, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#ccc"/></svg>',
+    }),
+  );
   await page.goto(appUrl, { waitUntil: "networkidle" });
   for (const { name } of examples) {
     const rendered = page.locator(`[data-block="${name}"] [data-example]`);

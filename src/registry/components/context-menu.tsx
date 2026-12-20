@@ -558,7 +558,9 @@ export function ContextMenuCheckboxItem({ className = "", render, ...props }: Co
   );
 }
 
-export type ContextMenuRadioGroupProps = ComponentProps<typeof Primitive.RadioGroup>;
+// The named props, not ComponentProps: Base UI 1.10 made the group generic, and ComponentProps would turn
+// the value into `unknown`, so a `setState` could no longer be passed to `onValueChange`.
+export type ContextMenuRadioGroupProps = Primitive.RadioGroup.Props;
 
 export function ContextMenuRadioGroup(props: ContextMenuRadioGroupProps) {
   const id = useId();

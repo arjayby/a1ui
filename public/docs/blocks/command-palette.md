@@ -37,6 +37,11 @@ import { useRouter } from "next/navigation";
 
 import { CommandPalette, type CommandPaletteItem } from "@/components/blocks/command-palette";
 
+// Stands in for your own theme switch.
+function setTheme(theme: "light" | "dark") {
+  document.documentElement.classList.toggle("dark", theme === "dark");
+}
+
 export function SiteCommands() {
   const router = useRouter();
 

@@ -25,6 +25,14 @@ description: A floating pill for the one thing the system is doing, which morphs
 
 import { ActivityPill, useActivity } from "@/components/blocks/activity-pill";
 
+// Stands in for your own upload request.
+async function send(file: File, onProgress: (percent: number) => void) {
+  for (let percent = 0; percent <= 100; percent += 10) {
+    onProgress(percent);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+}
+
 export function Uploader() {
   const { activity, start, update, succeed, fail, clear } = useActivity();
 
