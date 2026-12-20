@@ -40,7 +40,7 @@ function settle(response: number): Transition {
 }
 const FOLLOW = settle(0.16);
 const CLEAR = settle(0.28);
-const SETTLE = settle(0.6);
+const SETTLE = settle(0.45);
 
 /**
  * How many strengths of dust there are. A word moves between ready-made filters instead of changing
@@ -223,7 +223,7 @@ export function DustMenu({
               rel={rel}
               aria-current={current ? "page" : undefined}
               draggable={false}
-              className="focus-visible:outline-ring block rounded-sm py-[0.12em] text-inherit no-underline transition-opacity duration-150 outline-none select-none focus-visible:outline-2 active:opacity-60"
+              className="focus-visible:outline-ring block rounded-sm py-[0.12em] text-inherit no-underline transition-[opacity,scale] duration-150 ease-out outline-none select-none focus-visible:outline-2 active:scale-[0.98] active:opacity-60 motion-reduce:active:scale-100"
               onFocus={(event) => {
                 if (isFocusVisible(event.currentTarget)) clearFor(event.currentTarget);
               }}

@@ -68,8 +68,9 @@ const GAP = 12;
 const DRAG_SLOP = 4;
 /** How much of a throw past the edge of the room still moves the card. */
 const RUBBER = 0.25;
-/** How far apart each card sets off, in seconds. */
-const STAGGER = 0.025;
+/** How far apart the cards set off: each one sooner after the last, so the group moves as one. */
+const STAGGER = 0.05;
+const delayOf = (turn: number) => STAGGER * Math.sqrt(turn);
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -211,7 +212,7 @@ export function TidyPile({
       // Cards at rest set off one after another; one that is already moving turns at once.
       const atRest = !card.x.isAnimating() && !card.y.isAnimating();
       const turn = tidy ? index : count - 1 - index;
-      const transition = { ...MOVE, delay: atRest ? turn * STAGGER : 0 };
+      const transition = { ...MOVE, delay: atRest ? delayOf(turn) : 0 };
       animate(card.x, target.x, transition);
       animate(card.y, target.y, transition);
       animate(card.rotate, target.rotate, transition);
@@ -290,6 +291,7 @@ export function TidyPile({
     const held = press.current;
     if (!held || held.pointer !== event.pointerId) return;
     press.current = null;
+    delete event.currentTarget.dataset.dragging;
     if (!held.dragging) return;
     const card = cardFor(held.id);
     const lifted = tidy ? placesNow()[index].scale : 1;
@@ -389,6 +391,7 @@ export function TidyPile({
                   held.fromX = card.x.get() - dx;
                   held.fromY = card.y.get() - dy;
                   raise(event.currentTarget);
+                  event.currentTarget.dataset.dragging = "";
                   if (!reducedMotion) animate(card.scale, card.scale.get() * 1.06, LIFT);
                 }
                 // Past the edge of the room the card follows the pointer less and less.
@@ -411,7 +414,7 @@ export function TidyPile({
                 draggable={false}
                 className="focus-visible:outline-ring block rounded-md text-inherit no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
               >
-                <span className="bg-card border-border block rounded-md border p-1 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_20px_-8px_rgb(0_0_0/0.25)] transition-[scale,box-shadow] duration-150 ease-out group-hover/card:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_14px_28px_-10px_rgb(0_0_0/0.32)] group-active/card:scale-[0.98] motion-reduce:transition-none">
+                <span className="bg-card border-border block rounded-md border p-1 shadow-[0_1px_2px_rgb(0_0_0/0.06),0_8px_20px_-8px_rgb(0_0_0/0.25)] transition-[scale,box-shadow] duration-150 ease-out group-hover/card:shadow-[0_1px_2px_rgb(0_0_0/0.06),0_14px_28px_-10px_rgb(0_0_0/0.32)] group-active/card:scale-[0.98] group-data-[dragging]/card:scale-100 motion-reduce:transition-none">
                   <span className="bg-muted relative block aspect-[4/3] overflow-hidden rounded-sm [&>*]:pointer-events-none [&>*]:size-full [&>*]:object-cover">
                     {image}
                   </span>
@@ -427,7 +430,7 @@ export function TidyPile({
       <div className="flex justify-center pt-3">
         <button
           type="button"
-          className="border-input bg-background hover:bg-muted focus-visible:outline-ring h-9 rounded-md border px-3 text-sm transition-colors duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100"
+          className="border-input bg-background hover:bg-muted focus-visible:outline-ring h-9 rounded-md border px-3 text-sm transition-[background-color,scale] duration-150 ease-out outline-none focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.97] motion-reduce:active:scale-100"
           onClick={() => setTidy(!tidy)}
         >
           {tidy ? scatterLabel : tidyLabel}

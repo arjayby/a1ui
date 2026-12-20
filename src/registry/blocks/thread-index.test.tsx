@@ -42,7 +42,12 @@ const strings = () => [...document.querySelectorAll("path")];
 /** Where the middle of the first string is, from the second number of its first bend. */
 const middle = () => Number(strings()[0].getAttribute("d")?.split("Q")[1].split(" ")[3]);
 const move = (clientY: number) =>
-  fireEvent.pointerMove(screen.getByRole("navigation"), { clientX: 200, clientY, pointerType: "mouse" });
+  fireEvent.pointerMove(screen.getByRole("navigation"), {
+    clientX: 200,
+    clientY,
+    pointerType: "mouse",
+    isPrimary: true,
+  });
 const settle = () => act(() => vi.advanceTimersByTimeAsync(3000));
 
 // Motion reads the motion preference once and then listens to that same query for changes.
@@ -134,6 +139,16 @@ describe("ThreadIndex", () => {
     expect(Math.abs(middle() - 20)).toBeGreaterThan(1);
     await settle();
     expect(middle()).toBeCloseTo(20, 0);
+  });
+
+  it("strums with the first finger only", async () => {
+    renderIndex();
+    const second = (clientY: number) =>
+      fireEvent.pointerMove(screen.getByRole("navigation"), { clientX: 200, clientY, isPrimary: false });
+    second(10);
+    second(30);
+    await act(() => vi.advanceTimersByTimeAsync(40));
+    expect(middle()).toBe(20);
   });
 
   it("lets go of every string when the pointer leaves", async () => {

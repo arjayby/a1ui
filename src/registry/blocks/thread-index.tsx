@@ -62,7 +62,7 @@ const CENTER: Transition = { type: "spring", stiffness: 300, damping: 35, restDe
 /** How far the middle of a string can be pulled before it slips off the pointer, in pixels. */
 const SLACK = 30;
 /** The kick a string gets when its label is pointed at, in pixels a second. */
-const KICK = 260;
+const KICK = 160;
 /** How softly the string bends at the pointer: 0 is a sharp corner. */
 const BEND = 0.4;
 
@@ -193,7 +193,8 @@ export function ThreadIndex({
   /** A string the pointer crosses catches on it, follows it, and slips off once it is pulled too far. */
   const strum = (event: PointerEvent) => {
     const box = rootRef.current?.getBoundingClientRect();
-    if (!box || reducedMotion) return;
+    // A second finger would seem to jump from the first one across every string between them.
+    if (!box || reducedMotion || !event.isPrimary) return;
     const now = { x: event.clientX - box.left, y: event.clientY - box.top };
     const before = last.current;
     last.current = now;
