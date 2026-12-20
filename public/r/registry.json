@@ -617,6 +617,43 @@
       "docs": "Read http://localhost:3000/docs/blocks/stretch-rail.md for usage, required props, and integration instructions."
     },
     {
+      "name": "dust-menu",
+      "type": "registry:block",
+      "title": "Dust Menu",
+      "description": "A menu of words made of dust that clear into letters around the pointer and drift apart when it leaves.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/dust-menu.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/dust-menu.tsx"
+        }
+      ],
+      "categories": [
+        "navigation",
+        "text",
+        "animation"
+      ],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "The main menu of a portfolio, studio, or event site, set large with a few short words."
+          ],
+          "limitations": [
+            "Best with three to eight short labels at 32px or larger; smaller dusty text is hard to read. On a touch screen the words clear only while a finger is on them."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --foreground and --ring. Set the text size with a class on the block."
+          ],
+          "docsUrl": "http://localhost:3000/docs/blocks/dust-menu.md",
+          "registryUrl": "http://localhost:3000/r/dust-menu.json"
+        }
+      },
+      "docs": "Read http://localhost:3000/docs/blocks/dust-menu.md for usage, required props, and integration instructions."
+    },
+    {
       "name": "task-steps",
       "type": "registry:block",
       "title": "Task Steps",

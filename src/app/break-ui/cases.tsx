@@ -14,6 +14,7 @@ import { PageSlivers } from "@/registry/blocks/page-slivers";
 import { SectionRail } from "@/registry/blocks/section-rail";
 import { SpiralText } from "@/registry/blocks/spiral-text";
 import { StretchRail } from "@/registry/blocks/stretch-rail";
+import { DustMenu } from "@/registry/blocks/dust-menu";
 import { TaskSteps } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
@@ -681,6 +682,20 @@ function StretchCase({ data }: CaseProps) {
   );
 }
 
+function DustMenuCase({ data }: CaseProps) {
+  return (
+    <DustMenu
+      items={data.sections.map((label, index) => ({
+        id: `${index}`,
+        label,
+        href: "#dust",
+        current: index === 1,
+      }))}
+      className="text-4xl"
+    />
+  );
+}
+
 function BannerCase({ data }: CaseProps) {
   return <TextBanner items={data.phrases} />;
 }
@@ -734,6 +749,7 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "section-rail", title: "Section Rail", render: RailCase },
   { id: "page-slivers", title: "Page Slivers", render: SliversCase },
   { id: "letter-wheel", title: "Letter Wheel", render: LetterCase },
+  { id: "dust-menu", title: "Dust Menu", render: DustMenuCase },
   { id: "stretch-rail", title: "Stretch Rail", render: StretchCase },
   { id: "text-banner", title: "Text Banner", render: BannerCase },
   { id: "text-scramble", title: "Text Scramble", render: ScrambleCase },

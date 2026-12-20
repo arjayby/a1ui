@@ -8,6 +8,7 @@ import { LetterWheelDemo } from "@/components/block-demos/letter-wheel-demo";
 import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
 import { ParticleMenuDemo } from "@/components/block-demos/particle-menu-demo";
 import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
+import { DustMenuDemo } from "@/components/block-demos/dust-menu-demo";
 import { getCollection } from "@/lib/collections";
 import { collectionStructuredData, JsonLd, pageMetadata } from "@/lib/seo";
 
@@ -20,6 +21,7 @@ const demos = [
   { slug: "page-slivers", Demo: PageSliversDemo },
   { slug: "letter-wheel", Demo: LetterWheelDemo },
   { slug: "stretch-rail", Demo: StretchRailDemo },
+  { slug: "dust-menu", Demo: DustMenuDemo },
   { slug: "arc-reel", Demo: ArcReelDemo },
   { slug: "section-rail", Demo: SectionRailDemo },
 ];

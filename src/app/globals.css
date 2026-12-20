@@ -1379,6 +1379,17 @@ h6 {
   justify-items: center;
 }
 
+.dust-menu-demo {
+  display: grid;
+  padding: 3rem 1.5rem;
+  place-items: center;
+}
+
+.dust-menu-demo-menu {
+  font-size: clamp(3rem, 12cqi, 6rem);
+  letter-spacing: -0.06em;
+}
+
 /* On a phone the wheel sits under the list, in reach of a thumb. */
 @media (max-width: 40rem) {
   .letter-wheel-demo {

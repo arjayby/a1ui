@@ -8,6 +8,7 @@ for (const [name, exportedComponent] of [
   ["page-slivers", "PageSlivers"],
   ["letter-wheel", "LetterWheel"],
   ["stretch-rail", "StretchRail"],
+  ["dust-menu", "DustMenu"],
   ["spiral-text", "SpiralText"],
   ["particle-menu", "ParticleMenu"],
   ["command-palette", "CommandPalette"],
