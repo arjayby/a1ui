@@ -2,51 +2,54 @@ import Image from "next/image";
 
 import { ArcReel, type ArcReelItem } from "@/registry/blocks/arc-reel";
 
-function ReelArtwork({ scene, eager = false }: { scene: string; eager?: boolean }) {
+function ReelImage({ scene, eager = false, sizes }: { scene: string; eager?: boolean; sizes: string }) {
   return (
-    <div aria-hidden="true" className="arc-reel-artwork">
-      <Image
-        src={`/images/arc-reel/${scene}.webp`}
-        alt=""
-        fill
-        sizes="(max-width: 640px) 200px, 320px"
-        loading={eager ? "eager" : "lazy"}
-        className="object-cover"
-        draggable={false}
-      />
-    </div>
+    <Image
+      src={`/images/arc-reel/${scene}.webp`}
+      alt=""
+      fill
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      className="object-cover"
+      draggable={false}
+    />
   );
 }
 
-const scenes = [
-  { id: "openai", name: "OpenAI", scene: "astral" },
-  { id: "elevenlabs", name: "ElevenLabs", scene: "sound-wave" },
-  { id: "anthropic", name: "Anthropic", scene: "porsche-garage" },
-  { id: "google", name: "Google", scene: "city" },
-  { id: "mistral", name: "Mistral AI", scene: "railway" },
-  { id: "deepseek", name: "DeepSeek", scene: "deep-ocean" },
-  { id: "runway", name: "Runway", scene: "airport-runway" },
-  { id: "cohere", name: "Cohere", scene: "library" },
-  { id: "xai", name: "xAI", scene: "radio-telescope" },
+// A made-up photo series. Each frame links to its own plate on the page.
+const plates = [
+  { scene: "astral", title: "Orbit", meta: "Plate 01 · Sky" },
+  { scene: "sound-wave", title: "Resonance", meta: "Plate 02 · Studio" },
+  { scene: "porsche-garage", title: "Garage", meta: "Plate 03 · Concrete" },
+  { scene: "city", title: "Avenue", meta: "Plate 04 · Fog" },
+  { scene: "railway", title: "Platform", meta: "Plate 05 · Steel" },
+  { scene: "deep-ocean", title: "Depths", meta: "Plate 06 · Water" },
+  { scene: "airport-runway", title: "Runway", meta: "Plate 07 · Morning" },
+  { scene: "library", title: "Stacks", meta: "Plate 08 · Timber" },
+  { scene: "radio-telescope", title: "Listening", meta: "Plate 09 · Desert" },
 ];
 
-// Previews sit further down the landing and catalog pages, so their artwork loads lazily. On the
-// block's own page the reel is above the fold and its cards are the largest paint, so load eagerly.
-const reel = (eager: boolean): ArcReelItem[] =>
-  scenes.map(({ scene, ...provider }) => ({
-    ...provider,
-    artwork: <ReelArtwork scene={scene} eager={eager} />,
-  }));
-const eagerProviders = reel(true);
+const startIndex = 3;
+
+// On the block's own page the stage is above the fold and the first picture is the largest paint,
+// so it loads eagerly. The rest wait until they are needed.
+const items: ArcReelItem[] = plates.map(({ scene, title, meta }, index) => ({
+  id: scene,
+  title,
+  meta,
+  href: `#plate-${scene}`,
+  image: <ReelImage scene={scene} eager={index === startIndex} sizes="(max-width: 640px) 100vw, 768px" />,
+  thumbnail: <ReelImage scene={scene} sizes="120px" />,
+}));
 
 export function ArcReelDemo() {
   return (
     <>
-      <div className="not-prose demo-frame">
-        <ArcReel items={eagerProviders} initialIndex={3} ariaLabel="AI provider arc reel" />
+      <div className="not-prose demo-frame overflow-hidden">
+        <ArcReel items={items} initialIndex={startIndex} ariaLabel="Photo series" />
       </div>
       <p className="demo-caption text-center">
-        Drag left or right. Use the arrows or scrub the line below to move through the providers.
+        Drag the film strip, or use the arrows. Press the frame in the gate, or the title, to open it.
       </p>
     </>
   );

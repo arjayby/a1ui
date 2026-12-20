@@ -18,7 +18,7 @@
 - [Dust Menu](https://ui.arjayby1.xyz/blocks/dust-menu): words made of dust that clear into letters around the pointer.
 - [Thread Index](https://ui.arjayby1.xyz/blocks/thread-index): two lists tied together by strings you can strum.
 - [Tidy Pile](https://ui.arjayby1.xyz/blocks/tidy-pile): a heap of link cards to throw around, and tidy into rows with one press.
-- [Arc Reel](https://ui.arjayby1.xyz/blocks/arc-reel): an endless reel of curved cards.
+- [Arc Reel](https://ui.arjayby1.xyz/blocks/arc-reel): a film reel whose frames curl around a drum under a full-frame stage.
 - [Tick Dial](https://ui.arjayby1.xyz/blocks/tick-dial): a dial of links that clicks round one item at a time, with each item's picture beside it.
 - [Flip Ring](https://ui.arjayby1.xyz/blocks/flip-ring): a ring of link cards that flip over as you spin it, with the one on top open.
 - [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.

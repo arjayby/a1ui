@@ -185,8 +185,8 @@ function TextBannerPreview() {
 const reelScenes = ["astral", "city", "railway", "deep-ocean", "library", "sound-wave"];
 const reelItems: ArcReelItem[] = reelScenes.map((scene) => ({
   id: scene,
-  name: "",
-  artwork: (
+  title: "",
+  image: (
     <Image
       src={`/images/arc-reel/${scene}.webp`}
       alt=""

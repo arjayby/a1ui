@@ -1,18 +1,18 @@
 # Arc Reel artwork
 
-Generated with the built-in image generation tool. The nine images are exported as 768 × 768 WebP files at quality 88. Each provider card uses its own image.
+Generated with the built-in image generation tool. The nine images are exported as 768 × 768 WebP files at quality 88. Each plate in the demo uses its own image.
 
-| Provider   | Image                                          |
-| ---------- | ---------------------------------------------- |
-| OpenAI     | [astral.webp](./astral.webp)                   |
-| ElevenLabs | [sound-wave.webp](./sound-wave.webp)           |
-| Anthropic  | [porsche-garage.webp](./porsche-garage.webp)   |
-| Google     | [city.webp](./city.webp)                       |
-| Mistral AI | [railway.webp](./railway.webp)                 |
-| DeepSeek   | [deep-ocean.webp](./deep-ocean.webp)           |
-| Runway     | [airport-runway.webp](./airport-runway.webp)   |
-| Cohere     | [library.webp](./library.webp)                 |
-| xAI        | [radio-telescope.webp](./radio-telescope.webp) |
+| Plate     | Image                                          |
+| --------- | ---------------------------------------------- |
+| Orbit     | [astral.webp](./astral.webp)                   |
+| Resonance | [sound-wave.webp](./sound-wave.webp)           |
+| Garage    | [porsche-garage.webp](./porsche-garage.webp)   |
+| Avenue    | [city.webp](./city.webp)                       |
+| Platform  | [railway.webp](./railway.webp)                 |
+| Depths    | [deep-ocean.webp](./deep-ocean.webp)           |
+| Runway    | [airport-runway.webp](./airport-runway.webp)   |
+| Stacks    | [library.webp](./library.webp)                 |
+| Listening | [radio-telescope.webp](./radio-telescope.webp) |
 
 ## city
 

@@ -1,35 +1,50 @@
 "use client";
 
 import useEmblaCarousel from "embla-carousel-react";
+import { AnimatePresence, motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import {
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  type Transition,
-  type Variants,
-} from "motion/react";
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type HTMLAttributeAnchorTarget,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 export interface ArcReelItem {
   id: string;
-  name: string;
-  logo?: ReactNode;
-  artwork?: ReactNode;
+  title: string;
+  /** Where the item leads. The frame in the gate, the stage and the title follow it. */
+  href?: string;
+  target?: HTMLAttributeAnchorTarget;
+  rel?: string;
+  /** A short line under the title, such as a year or a kind of work. */
+  meta?: string;
+  /** The picture. It fills the stage while the item is in the gate, and its frame on the strip. */
+  image?: ReactNode;
+  /** A smaller picture for the strip. Defaults to `image`. */
+  thumbnail?: ReactNode;
 }
 
 export interface ArcReelProps {
   items: ArcReelItem[];
   initialIndex?: number;
   ariaLabel?: string;
+  /** Called with the item's index each time a new frame reaches the gate. */
+  onIndexChange?: (index: number) => void;
   className?: string;
   style?: CSSProperties;
 }
 
-// Embla owns the reel: 1:1 dragging, release momentum and the settle onto a card. It watches this
-// query itself and jumps instead of sliding while it matches, so the reel follows a change of
-// preference straight away. Motion animates everything else.
+// Embla owns the strip: 1:1 dragging, release momentum and the settle onto a frame. It watches this
+// query itself and jumps instead of sliding while it matches, so the strip follows a change of
+// preference straight away. Motion animates the title and the arrows.
 const motionQuery = "(prefers-reduced-motion: reduce)";
+
+// The timecode counts this many frames between two items, like film running at 24 frames a second.
+const FRAMES = 24;
 
 // Critically damped with about a 0.2s response, so a pressed arrow gives and returns without
 // overshooting. Written as stiffness and damping because Motion drops velocity on duration-based
@@ -40,22 +55,32 @@ const PRESSED: Variants = { pressed: { scale: 0.96 } };
 const PRESSED_DIM: Variants = { pressed: { opacity: 0.5 } };
 const DIM: Transition = { duration: 0.1, ease: "easeOut" };
 
-// Reduced motion: the reel dims where Embla cuts to the new card and fades back, so the change
-// reads as a cross-fade. The slow start keeps key repeat and scrubbing from flickering.
-const CUT_OPACITY = 0.4;
-const CUT_FADE: Transition = { duration: 0.25, ease: "easeInOut" };
+// The title rises into place as its frame reaches the gate, and the old one fades where it stood.
+const TITLE_IN: Transition = { duration: 0.32, ease: [0.23, 1, 0.32, 1] };
+const TITLE_OUT: Transition = { duration: 0.12, ease: "easeOut" };
 
 const arcReelTheme = {
   "--arc-reel-background": "var(--background)",
-  "--arc-reel-frame": "var(--card, var(--background))",
-  "--arc-reel-image": "color-mix(in oklab, var(--background) 96%, var(--foreground))",
-  "--arc-reel-border": "var(--border)",
   "--arc-reel-foreground": "var(--foreground)",
   "--arc-reel-muted": "var(--muted-foreground)",
+  "--arc-reel-border": "var(--border)",
+  "--arc-reel-image": "color-mix(in oklab, var(--background) 92%, var(--foreground))",
+  "--arc-reel-film": "var(--foreground)",
+  "--arc-reel-sprocket": "var(--background)",
+  "--arc-reel-shade": "#000",
   "--arc-reel-accent": "var(--foreground)",
 } as CSSProperties;
 
-export function ArcReel({ items, initialIndex = 0, ariaLabel = "Arc Reel", className, style }: ArcReelProps) {
+const pad = (value: number) => String(value).padStart(2, "0");
+
+export function ArcReel({
+  items,
+  initialIndex = 0,
+  ariaLabel = "Arc Reel",
+  onIndexChange,
+  className,
+  style,
+}: ArcReelProps) {
   const viewportId = useId();
   const [copies, setCopies] = useState(1);
   const copyCount = items.length > 1 ? copies : 1;
@@ -67,32 +92,44 @@ export function ArcReel({ items, initialIndex = 0, ariaLabel = "Arc Reel", class
     loop: items.length > 1,
     startIndex,
     dragFree: true,
-    duration: 45,
+    duration: 40,
     breakpoints: { [motionQuery]: { duration: 0 } },
   });
-  const markerRef = useRef<HTMLSpanElement>(null);
-  const sliderRef = useRef<HTMLInputElement>(null);
-  const sliderTargetRef = useRef<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const timecodeRef = useRef<HTMLSpanElement>(null);
   const [position, setPosition] = useState(startIndex);
   const currentIndex = items.length ? position % items.length : 0;
   const reducedMotion = useReducedMotion() ?? false;
-  const reelOpacity = useMotionValue(1);
+  const onIndexChangeRef = useRef(onIndexChange);
+  const reportedIndex = useRef(startIndex);
 
-  useEffect(() => () => reelOpacity.stop(), [reelOpacity]);
+  useEffect(() => {
+    onIndexChangeRef.current = onIndexChange;
+  }, [onIndexChange]);
+
+  useEffect(() => {
+    if (reportedIndex.current === currentIndex) return;
+    reportedIndex.current = currentIndex;
+    onIndexChangeRef.current?.(currentIndex);
+  }, [currentIndex]);
 
   useEffect(() => {
     if (!api) return;
 
-    // Refresh immediately when React adds or removes repeated cards. Keep the
-    // same provider when a resize changes the number of copies needed to loop.
+    // Refresh immediately when React adds or removes repeated frames. Keep the
+    // same item when a resize changes the number of copies needed to loop.
     if (api.slideNodes().length !== slideCount) {
       api.reInit({ startIndex: api.selectedScrollSnap() % Math.max(1, items.length) });
     }
     let frames: (HTMLElement | null)[] = [];
+    let shades: (HTMLElement | null)[] = [];
+    let backdrops: HTMLElement[] = [];
     let engine = api.internalEngine();
     let radius = 1;
     let perspective = 1;
+    let spacing = 1;
     let previousIndex = -1;
+    const count = Math.max(1, items.length);
 
     const draw = () => {
       const location = engine.offsetLocation.get();
@@ -107,50 +144,55 @@ export function ArcReel({ items, initialIndex = 0, ariaLabel = "Arc Reel", class
           Math.abs(distance) < Math.abs(distances[nearest]) ? candidate : nearest,
         0,
       );
-      const logicalIndex = index % Math.max(1, items.length);
-      const cycleProgress = (((api.scrollProgress() * copyCount) % 1) + 1) % 1;
-      const progress =
-        cycleProgress > 1 - 0.00001
-          ? 0
-          : Math.min(1, (cycleProgress * items.length) / Math.max(1, items.length - 1));
 
-      // Embla emits scroll updates inside its own animation frame, right after
-      // it moves the track. Write the projection here, in that same frame: a
-      // motion value would hand it to Motion's frame loop, which renders one
-      // frame later, and the cards would trail the track they ride on. React
-      // only renders again when the nearest card changes.
+      // Embla emits scroll updates inside its own animation frame, right after it moves the track.
+      // Write everything here, in that same frame: a motion value would hand it to Motion's frame
+      // loop, which renders one frame later, and the strip would trail the track it rides on.
+      // React only renders again when a new frame reaches the gate.
       frames.forEach((frame, frameIndex) => {
         if (!frame) return;
-        // Include Embla's slide relocation so the projection stays continuous
-        // when a card crosses from one end of the track to the other.
+        // Wrap the strip around a drum seen from outside: the frame in the gate is nearest, and the
+        // frames either side turn away and recede as they run off toward the edges.
         const distance = distances[frameIndex];
         const angle = distance / radius;
-        const edge = Math.max(0, Math.min(1, (1.2 - Math.abs(angle)) / 0.15));
+        const edge = Math.max(0, Math.min(1, (1.5 - Math.abs(angle)) / 0.25));
         frame.style.visibility = edge > 0 ? "visible" : "hidden";
         if (edge === 0) return;
-
-        // View the sphere's inner wall from its center. Side cards move toward
-        // the camera and face inward. Cull behind the field of view before a
-        // card's corners can cross the camera plane.
         const depth = radius * (1 - Math.cos(angle));
         const x = radius * Math.sin(angle);
-        const y = -depth * 0.08;
-        frame.style.transform = `translate3d(${-distance}px,0,0) perspective(${perspective}px) translate3d(${x}px,${y}px,${depth}px) rotateY(${(-angle * 180) / Math.PI}deg)`;
+        frame.style.transform = `translate3d(${-distance}px,0,0) perspective(${perspective}px) translate3d(${x}px,0,${-depth}px) rotateY(${(angle * 180) / Math.PI}deg)`;
         frame.style.opacity = String(edge * edge * (3 - 2 * edge));
-        frame.style.zIndex = String(Math.round((1 - Math.cos(angle)) * 100));
+        const shade = shades[frameIndex];
+        if (shade) shade.style.opacity = String(Math.min(0.7, (1 - Math.cos(angle)) * 1.6));
       });
 
-      if (markerRef.current) markerRef.current.style.transform = `translate3d(${progress * 400}%,0,0)`;
-      if (sliderRef.current) {
-        // Preserve the requested value until settling so key repeat and an
-        // ongoing scrub aren't pulled backward by the animated scroll position.
-        const sliderIndex = Math.min(sliderTargetRef.current ?? logicalIndex, items.length - 1);
-        sliderRef.current.value = String(sliderIndex);
-        sliderRef.current.setAttribute(
-          "aria-valuetext",
-          `${items[sliderIndex]?.name ?? ""}, ${sliderIndex + 1} of ${items.length}`,
-        );
+      // The stage follows the strip one to one: each picture is as opaque as its frame is near the
+      // gate, so dragging the strip scrubs from one picture into the next. Reduced motion swaps the
+      // picture at the halfway point instead, and a CSS fade softens the swap.
+      const nearest = new Array<number>(count).fill(Number.POSITIVE_INFINITY);
+      distances.forEach((distance, slideIndex) => {
+        const logical = slideIndex % count;
+        nearest[logical] = Math.min(nearest[logical], Math.abs(distance) / spacing);
+      });
+      const cut = engine.options.duration === 0;
+      backdrops.forEach((backdrop, logical) => {
+        // Snap the last thousandth of Embla's settle, so a picture at rest is fully in or out.
+        const away = nearest[logical] < 1e-3 ? 0 : nearest[logical] > 0.999 ? 1 : nearest[logical];
+        const opacity = cut ? (logical === index % count ? 1 : 0) : Math.max(0, 1 - away);
+        backdrop.style.opacity = String(opacity);
+        backdrop.style.visibility = opacity > 0 ? "visible" : "hidden";
+        // The incoming picture settles from a slight push-in, like a camera finding its mark.
+        backdrop.style.transform = cut ? "" : `scale(${1 + Math.min(1, away) * 0.06})`;
+      });
+
+      if (timecodeRef.current) {
+        const playhead = (((index - distances[index] / spacing) % count) + count) % count;
+        // Round off float error first, so a frame resting in the gate reads :00 and not :23.
+        const item = Math.floor(playhead + 1e-4);
+        const frame = Math.min(FRAMES - 1, Math.max(0, Math.floor((playhead - item) * FRAMES + 1e-4)));
+        timecodeRef.current.textContent = `${pad((item % count) + 1)}:${pad(frame)}`;
       }
+
       if (index !== previousIndex) {
         previousIndex = index;
         setPosition(index);
@@ -161,70 +203,50 @@ export function ArcReel({ items, initialIndex = 0, ariaLabel = "Arc Reel", class
       const slides = api.slideNodes();
       engine = api.internalEngine();
       frames = slides.map((slide) => slide.querySelector<HTMLElement>("[data-arc-reel-frame]"));
-      const spacing = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : 0;
-      if (items.length > 1 && spacing > 0) {
-        // Embla needs more than a viewport of cards to loop. Repeat short lists
-        // only as much as needed, including room for cards entering at the sides.
+      shades = slides.map((slide) => slide.querySelector<HTMLElement>("[data-arc-reel-shade]"));
+      backdrops = Array.from(
+        stageRef.current?.querySelectorAll<HTMLElement>("[data-arc-reel-backdrop]") ?? [],
+      );
+      spacing = slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : slides[0]?.offsetWidth || 1;
+      if (spacing <= 0) spacing = 1;
+      if (items.length > 1 && spacing > 1) {
+        // Embla needs more than a viewport of frames to loop. Repeat short lists only as much as
+        // needed, including room for frames entering at the sides.
         const needed = Math.max(
           1,
           Math.ceil((api.rootNode().clientWidth + spacing * 2) / (spacing * items.length)),
         );
         setCopies((current) => (current === needed ? current : needed));
       }
-      radius = Math.max(api.rootNode().clientWidth * 0.62, (slides[0]?.offsetWidth ?? 1) * 2.1);
-      perspective = radius;
+      const width = api.rootNode().clientWidth;
+      radius = Math.max(width * 0.5, (slides[0]?.offsetWidth ?? 1) * 2.4);
+      perspective = radius * 2.6;
       draw();
-    };
-
-    const softenCut = () => {
-      if (engine.options.duration !== 0) return;
-      reelOpacity.jump(CUT_OPACITY);
-      animate(reelOpacity, 1, CUT_FADE);
     };
 
     const finishDrag = () => {
       if (engine.options.duration === 0) {
-        // Reduced motion: no glide after the release. Cut to the card nearest
-        // the projected landing point, unless the reel never left its card.
-        const released = engine.location.get();
+        // Reduced motion: no glide after the release. Cut to the frame nearest the projected
+        // landing point.
         api.scrollTo(api.selectedScrollSnap());
-        if (Math.abs(engine.location.get() - released) > 1) softenCut();
         return;
       }
-      // Free dragging has already projected the release momentum into the
-      // scroll target. Settle on the card nearest that projected landing point
-      // so a flick chooses its card without stopping between two of them. The
-      // scroll body keeps the release velocity through the re-target.
+      // Free dragging has already projected the release momentum into the scroll target. Settle on
+      // the frame nearest that projected landing point so a flick chooses its frame without
+      // stopping between two of them. The scroll body keeps the release velocity through the
+      // re-target.
       engine.scrollTo.distance(0, true);
     };
 
-    const syncControls = () => {
-      sliderTargetRef.current = null;
-      draw();
-    };
-
     measure();
-    api
-      .on("scroll", draw)
-      .on("settle", syncControls)
-      .on("pointerDown", syncControls)
-      .on("reInit", measure)
-      .on("select", softenCut)
-      .on("pointerUp", finishDrag);
+    api.on("scroll", draw).on("settle", draw).on("reInit", measure).on("pointerUp", finishDrag);
 
     return () => {
-      api
-        .off("scroll", draw)
-        .off("settle", syncControls)
-        .off("pointerDown", syncControls)
-        .off("reInit", measure)
-        .off("select", softenCut)
-        .off("pointerUp", finishDrag);
+      api.off("scroll", draw).off("settle", draw).off("reInit", measure).off("pointerUp", finishDrag);
     };
-  }, [api, items, copyCount, slideCount, reelOpacity]);
+  }, [api, items, copyCount, slideCount]);
 
-  const goTo = (index: number, fromSlider = false) => {
-    sliderTargetRef.current = fromSlider ? index : null;
+  const goTo = (index: number) => {
     if (!api) return;
     const selected = api.selectedScrollSnap();
     const delta = index - (selected % items.length);
@@ -237,146 +259,269 @@ export function ArcReel({ items, initialIndex = 0, ariaLabel = "Arc Reel", class
     api.scrollTo(selected + shortest);
   };
 
-  // Embla moves its target by one card and keeps the reel's velocity, so a tap
-  // during a glide bends the motion toward the new card instead of restarting it.
+  // Embla moves its target by one frame and keeps the strip's velocity, so a tap during a glide
+  // bends the motion toward the new frame instead of restarting it.
   const step = (direction: "previous" | "next") => {
-    sliderTargetRef.current = null;
     if (direction === "previous") api?.scrollPrev();
     else api?.scrollNext();
   };
 
+  // A press on a frame outside the gate brings it to the gate instead of following its link. Embla
+  // already swallows the click that ends a drag.
+  const pressFrame = (event: MouseEvent<HTMLAnchorElement>, slideIndex: number) => {
+    if (slideIndex === position) return;
+    event.preventDefault();
+    goTo(slideIndex % items.length);
+  };
+
   if (items.length === 0) return null;
+
+  const current = items[currentIndex];
+  const disabled = items.length < 2;
 
   return (
     <section
       aria-label={ariaLabel}
       aria-roledescription="carousel"
+      data-arc-reel=""
       className={[
-        "[container-type:inline-size] relative isolate w-full overflow-hidden bg-[var(--arc-reel-background)] text-[var(--arc-reel-foreground)]",
+        "[container-type:inline-size] relative isolate flex aspect-[var(--arc-reel-aspect,16/10)] min-h-[var(--arc-reel-min-height,24rem)] w-full flex-col overflow-hidden bg-[var(--arc-reel-background)] text-[var(--arc-reel-foreground)]",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
       style={{ ...arcReelTheme, ...style }}
     >
-      <div
-        ref={viewportRef}
-        id={viewportId}
-        role="group"
-        aria-label="Reel cards. Use the left and right arrow keys to browse."
-        tabIndex={0}
-        className="relative cursor-grab touch-pan-y overflow-hidden px-0 py-[var(--arc-reel-stage-padding,3.75rem)] outline-none select-none focus-visible:ring-1 focus-visible:ring-[var(--arc-reel-accent)] focus-visible:ring-inset active:cursor-grabbing"
-        onKeyDown={(event) => {
-          if (event.target !== event.currentTarget || !api) return;
-          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            step(event.key === "ArrowLeft" ? "previous" : "next");
-            return;
-          }
-          const destinations: Record<string, number> = {
-            Home: 0,
-            End: items.length - 1,
-          };
-          if (!(event.key in destinations)) return;
-          event.preventDefault();
-          goTo(destinations[event.key]);
-        }}
-      >
-        <motion.div className="flex items-center will-change-transform" style={{ opacity: reelOpacity }}>
-          {Array.from({ length: slideCount }, (_, slideIndex) => {
-            const index = slideIndex % items.length;
-            const item = items[index];
-            const offset =
-              ((index - currentIndex + items.length + Math.floor(items.length / 2)) % items.length) -
-              Math.floor(items.length / 2);
-            const accessibleSlide = (position + offset + slideCount) % slideCount;
-            const duplicate = slideIndex !== accessibleSlide;
-            return (
-              <div
-                key={`${Math.floor(slideIndex / items.length)}:${item.id}`}
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${item.name}, ${index + 1} of ${items.length}`}
-                aria-current={position === slideIndex ? "true" : undefined}
-                aria-hidden={duplicate ? true : undefined}
-                inert={duplicate ? true : undefined}
-                className="mr-[var(--arc-reel-gap,1.75rem)] min-w-0 flex-[0_0_var(--arc-reel-card-width,clamp(10rem,26cqw,15.5rem))]"
-              >
-                <div
-                  data-arc-reel-frame=""
-                  className="relative rounded-[var(--radius,0.25rem)] border border-[var(--arc-reel-border)] bg-[var(--arc-reel-frame)] p-2 will-change-transform backface-hidden"
-                >
-                  <div aria-hidden="true" className="flex h-7 items-start justify-between px-0.5 pt-0.5">
-                    <span className="font-mono text-[0.5625rem] leading-none text-[var(--arc-reel-muted)]">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="flex gap-0.5 pt-1 text-[var(--arc-reel-muted)]">
-                      <span className="size-0.5 rounded-full bg-current" />
-                      <span className="size-0.5 rounded-full bg-current" />
-                      <span className="size-0.5 rounded-full bg-current" />
-                    </span>
-                  </div>
-                  <div
-                    className="relative grid aspect-square place-items-center overflow-hidden rounded-[1px] border border-[var(--arc-reel-border)] bg-[var(--arc-reel-image)]"
-                    onDragStart={(event) => event.preventDefault()}
-                  >
-                    {item.artwork ? <div className="absolute inset-0 size-full">{item.artwork}</div> : null}
-                    <span className="relative flex max-w-full items-center justify-center gap-2 px-3 text-center font-mono text-[length:var(--arc-reel-name-size,clamp(0.6875rem,1.5cqw,0.8125rem))] leading-tight font-bold tracking-normal uppercase">
-                      {item.logo ?? item.name}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </motion.div>
+      {/* The stage: every item's picture stacked, each as opaque as its frame is near the gate. */}
+      <div ref={stageRef} aria-hidden="true" className="absolute inset-0 -z-10 bg-[var(--arc-reel-image)]">
+        {items.map((item, index) => (
+          <div
+            key={item.id}
+            data-arc-reel-backdrop=""
+            className="absolute inset-0 will-change-[opacity,transform] motion-reduce:transition-opacity motion-reduce:duration-300 motion-reduce:ease-in-out [&>*]:pointer-events-none [&>*]:size-full [&>*]:object-cover"
+            style={{
+              opacity: index === startIndex ? 1 : 0,
+              visibility: index === startIndex ? "visible" : "hidden",
+            }}
+          >
+            {item.image}
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,color-mix(in_oklab,var(--arc-reel-background)_92%,transparent)_0%,color-mix(in_oklab,var(--arc-reel-background)_55%,transparent)_38%,transparent_62%)]" />
+        {current.href ? (
+          <a
+            href={current.href}
+            target={current.target}
+            rel={current.rel}
+            tabIndex={-1}
+            draggable={false}
+            className="pointer-events-auto absolute inset-0"
+          />
+        ) : null}
       </div>
 
-      <div className="relative flex items-center justify-center gap-5 pb-[var(--arc-reel-controls-padding,1.75rem)]">
-        <ReelButton
-          direction="previous"
-          controls={viewportId}
-          disabled={items.length < 2}
-          reducedMotion={reducedMotion}
-          onClick={() => step("previous")}
-        />
-
-        <div className="relative flex h-11 w-36 items-center rounded-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--arc-reel-accent)]">
-          <span aria-hidden="true" className="h-px w-full bg-[var(--arc-reel-border)]">
-            <span
-              ref={markerRef}
-              className="block h-px w-1/5 bg-[var(--arc-reel-accent)] will-change-transform"
-            />
+      <div className="pointer-events-none relative flex items-start justify-between gap-4 p-[var(--arc-reel-inset,1rem)]">
+        <p
+          aria-hidden="true"
+          data-arc-reel-bar=""
+          className="m-0 font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--arc-reel-foreground)] tabular-nums"
+        >
+          <span className="rounded-[2px] bg-[var(--arc-reel-background)] px-1.5 py-1">
+            <span ref={timecodeRef}>{pad(startIndex + 1)}:00</span>
+            <span className="text-[var(--arc-reel-muted)]"> / {pad(items.length)}</span>
           </span>
-          <input
-            ref={sliderRef}
-            id={`${viewportId}-scrubber`}
-            type="range"
-            min={0}
-            max={Math.max(1, items.length - 1)}
-            step={1}
-            defaultValue={startIndex}
-            disabled={items.length < 2}
-            aria-label="Choose provider"
-            aria-controls={viewportId}
-            aria-valuetext={`${items[startIndex].name}, ${startIndex + 1} of ${items.length}`}
-            onChange={(event) => goTo(Number(event.currentTarget.value), true)}
-            className="absolute inset-0 m-0 h-full w-full cursor-ew-resize opacity-0 disabled:cursor-default"
+        </p>
+        <div data-arc-reel-bar="" className="pointer-events-auto flex gap-1">
+          <ReelButton
+            direction="previous"
+            controls={viewportId}
+            disabled={disabled}
+            reducedMotion={reducedMotion}
+            onClick={() => step("previous")}
+          />
+          <ReelButton
+            direction="next"
+            controls={viewportId}
+            disabled={disabled}
+            reducedMotion={reducedMotion}
+            onClick={() => step("next")}
           />
         </div>
+      </div>
 
-        <ReelButton
-          direction="next"
-          controls={viewportId}
-          disabled={items.length < 2}
-          reducedMotion={reducedMotion}
-          onClick={() => step("next")}
+      <div className="pointer-events-none flex-1" />
+
+      <div
+        data-arc-reel-caption=""
+        className="relative grid min-h-[var(--arc-reel-caption-height,3.75rem)] px-[var(--arc-reel-inset,1rem)] pb-3"
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={current.id}
+            className="col-start-1 row-start-1 flex min-w-0 flex-col justify-end gap-1 self-end"
+            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0, transition: TITLE_IN }}
+            exit={{ opacity: 0, transition: TITLE_OUT }}
+          >
+            {current.meta ? (
+              <span className="truncate font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--arc-reel-muted)] uppercase">
+                {current.meta}
+              </span>
+            ) : null}
+            {current.href ? (
+              <a
+                data-arc-reel-title={current.id}
+                href={current.href}
+                target={current.target}
+                rel={current.rel}
+                className="group/title w-fit max-w-full truncate rounded-[2px] text-[length:var(--arc-reel-title-size,clamp(1.25rem,4cqw,2rem))] leading-tight font-medium tracking-tight text-inherit no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)]"
+              >
+                {current.title}
+                <span
+                  aria-hidden="true"
+                  className="ml-2 inline-block text-[0.6em] text-[var(--arc-reel-muted)] transition-transform duration-150 ease-out group-hover/title:translate-x-1 motion-reduce:transition-none"
+                >
+                  →
+                </span>
+              </a>
+            ) : (
+              <span className="truncate text-[length:var(--arc-reel-title-size,clamp(1.25rem,4cqw,2rem))] leading-tight font-medium tracking-tight">
+                {current.title}
+              </span>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      <div className="relative">
+        <div
+          ref={viewportRef}
+          id={viewportId}
+          role="group"
+          aria-label="Film strip. Use the left and right arrow keys to browse, and Enter to open."
+          tabIndex={0}
+          className="relative cursor-grab touch-pan-y overflow-hidden pt-[var(--arc-reel-strip-padding,0.75rem)] pb-[calc(var(--arc-reel-strip-padding,0.75rem)*1.5)] outline-none select-none [perspective-origin:center] focus-visible:ring-1 focus-visible:ring-[var(--arc-reel-accent)] focus-visible:ring-inset active:cursor-grabbing"
+          onKeyDown={(event) => {
+            if (event.target !== event.currentTarget || !api) return;
+            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              event.preventDefault();
+              step(event.key === "ArrowLeft" ? "previous" : "next");
+              return;
+            }
+            if (event.key === "Enter") {
+              // The outgoing title can still be fading out, so find the current item's own link.
+              const link = Array.from(
+                event.currentTarget
+                  .closest("[data-arc-reel]")
+                  ?.querySelectorAll<HTMLAnchorElement>("a[data-arc-reel-title]") ?? [],
+              ).find((candidate) => candidate.dataset.arcReelTitle === current.id);
+              if (!link) return;
+              event.preventDefault();
+              link.click();
+              return;
+            }
+            const destinations: Record<string, number> = { Home: 0, End: items.length - 1 };
+            if (!(event.key in destinations)) return;
+            event.preventDefault();
+            goTo(destinations[event.key]);
+          }}
+        >
+          <div className="flex items-center will-change-transform">
+            {Array.from({ length: slideCount }, (_, slideIndex) => {
+              const index = slideIndex % items.length;
+              const item = items[index];
+              const offset =
+                ((index - currentIndex + items.length + Math.floor(items.length / 2)) % items.length) -
+                Math.floor(items.length / 2);
+              const accessibleSlide = (position + offset + slideCount) % slideCount;
+              const duplicate = slideIndex !== accessibleSlide;
+              const inGate = position === slideIndex;
+              const picture = item.thumbnail ?? item.image;
+              const contents = (
+                <>
+                  <Sprockets />
+                  <span className="relative block aspect-[4/3] overflow-hidden rounded-[1px] bg-[var(--arc-reel-image)] [&>*]:pointer-events-none [&>*]:size-full [&>*]:object-cover">
+                    {picture ?? (
+                      <span className="grid size-full place-items-center px-1 text-center font-mono text-[0.5625rem] leading-tight text-[var(--arc-reel-muted)] uppercase">
+                        {item.title}
+                      </span>
+                    )}
+                  </span>
+                  <Sprockets />
+                  <span
+                    data-arc-reel-shade=""
+                    className="pointer-events-none absolute inset-0 bg-[var(--arc-reel-shade)] opacity-0"
+                  />
+                </>
+              );
+              return (
+                <div
+                  key={`${Math.floor(slideIndex / items.length)}:${item.id}`}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${item.title}, ${index + 1} of ${items.length}`}
+                  aria-current={inGate ? "true" : undefined}
+                  aria-hidden={duplicate ? true : undefined}
+                  inert={duplicate ? true : undefined}
+                  className="min-w-0 flex-[0_0_var(--arc-reel-frame-width,clamp(4.75rem,13cqw,7.5rem))]"
+                >
+                  <div
+                    data-arc-reel-frame=""
+                    className="relative bg-[var(--arc-reel-film)] px-[3px] will-change-transform backface-hidden"
+                    onDragStart={(event) => event.preventDefault()}
+                  >
+                    {item.href ? (
+                      <a
+                        href={item.href}
+                        target={item.target}
+                        rel={item.rel}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        draggable={false}
+                        onClick={(event) => pressFrame(event, slideIndex)}
+                        className="block cursor-[inherit] text-inherit no-underline"
+                      >
+                        {contents}
+                      </a>
+                    ) : (
+                      <div
+                        aria-hidden="true"
+                        onClick={() => {
+                          if (!inGate) goTo(index);
+                        }}
+                      >
+                        {contents}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {/* The gate: a fixed mark at the middle of the strip that the current frame sits in. */}
+        <span
+          aria-hidden="true"
+          data-arc-reel-gate=""
+          className="pointer-events-none absolute top-[calc(var(--arc-reel-strip-padding,0.75rem)-0.3125rem)] bottom-[calc(var(--arc-reel-strip-padding,0.75rem)*1.5-0.3125rem)] left-1/2 w-[calc(var(--arc-reel-frame-width,clamp(4.75rem,13cqw,7.5rem))+0.625rem)] -translate-x-1/2 rounded-[3px] border border-[var(--arc-reel-accent)]"
         />
       </div>
+
       <span role="status" className="sr-only">
-        {items[currentIndex].name}, {currentIndex + 1} of {items.length}
+        {current.title}, {currentIndex + 1} of {items.length}
       </span>
     </section>
+  );
+}
+
+/** A row of sprocket holes along one edge of a frame. */
+function Sprockets() {
+  return (
+    <span aria-hidden="true" className="flex h-[9px] items-center justify-around px-[2px]">
+      {Array.from({ length: 5 }, (_, index) => (
+        <span key={index} className="block h-[3px] w-[4px] rounded-[1px] bg-[var(--arc-reel-sprocket)]" />
+      ))}
+    </span>
   );
 }
 
@@ -396,7 +541,7 @@ function ReelButton({
   return (
     <motion.button
       type="button"
-      aria-label={direction === "previous" ? "Previous provider" : "Next provider"}
+      aria-label={direction === "previous" ? "Previous frame" : "Next frame"}
       aria-controls={controls}
       disabled={disabled}
       onClick={onClick}
@@ -405,13 +550,13 @@ function ReelButton({
       whileTap={disabled ? undefined : "pressed"}
       variants={reducedMotion ? undefined : PRESSED}
       transition={PRESS}
-      className="grid size-11 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm transition-[background-color] duration-150 ease-out hover:bg-[var(--arc-reel-image)] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)] disabled:cursor-default disabled:opacity-25 motion-reduce:transition-none"
+      className="grid size-9 shrink-0 cursor-pointer touch-manipulation place-items-center rounded-sm bg-[var(--arc-reel-background)] transition-[background-color] duration-150 ease-out hover:bg-[var(--arc-reel-image)] focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--arc-reel-accent)] disabled:cursor-default disabled:opacity-25 motion-reduce:transition-none"
     >
       <motion.svg
         aria-hidden="true"
         variants={reducedMotion ? PRESSED_DIM : undefined}
         transition={DIM}
-        className="size-5"
+        className="size-4"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"

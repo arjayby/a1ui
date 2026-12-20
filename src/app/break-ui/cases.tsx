@@ -761,7 +761,7 @@ function SpiralCase({ data }: CaseProps) {
 }
 
 function ReelCase({ data }: CaseProps) {
-  return <ArcReel items={data.reel.map((name, index) => ({ id: `${index}`, name }))} />;
+  return <ArcReel items={data.reel.map((title, index) => ({ id: `${index}`, title, href: "#reel" }))} />;
 }
 
 export const cases: { id: string; title: string; render: (props: CaseProps) => ReactNode }[] = [

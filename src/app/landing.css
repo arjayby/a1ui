@@ -270,20 +270,17 @@
     animation: none;
   }
 }
-/* A miniature reel: thumbnail-sized cards with no names or controls. */
+/* A miniature reel: the stage and the film strip, without the title, timecode or arrows. */
 .landing-preview .landing-preview-reel {
   width: 100%;
-  --arc-reel-card-width: 2.5rem;
-  --arc-reel-gap: 0.375rem;
-  --arc-reel-stage-padding: 1.25rem;
-  --arc-reel-background: transparent;
+  --arc-reel-aspect: 4 / 3;
+  --arc-reel-min-height: 0;
+  --arc-reel-frame-width: 1.75rem;
+  --arc-reel-strip-padding: 0.375rem;
 }
-.landing-preview-reel section > div:nth-child(2),
-.landing-preview-reel [aria-roledescription="slide"] > div > div:first-child {
+.landing-preview-reel [data-arc-reel-bar],
+.landing-preview-reel [data-arc-reel-caption] {
   display: none;
-}
-.landing-preview-reel [aria-roledescription="slide"] > div {
-  padding: 2px;
 }
 /* Card Vortex in miniature: six cards that curve out from the middle and back. */
 .landing-preview-vortex {

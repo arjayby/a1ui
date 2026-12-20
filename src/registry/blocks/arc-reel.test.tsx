@@ -21,15 +21,15 @@ vi.mock("motion/react", async (importOriginal) => ({
 }));
 
 const items = [
-  { id: "openai", name: "OpenAI" },
-  { id: "anthropic", name: "Anthropic" },
-  { id: "google", name: "Google" },
-  { id: "elevenlabs", name: "ElevenLabs" },
-  { id: "mistral", name: "Mistral AI" },
-  { id: "deepseek", name: "DeepSeek" },
-  { id: "runway", name: "Runway" },
-  { id: "cohere", name: "Cohere" },
-  { id: "xai", name: "xAI" },
+  { id: "orbit", title: "Orbit", meta: "Plate 01", href: "#orbit" },
+  { id: "resonance", title: "Resonance", href: "#resonance" },
+  { id: "garage", title: "Garage", href: "#garage" },
+  { id: "avenue", title: "Avenue", href: "#avenue" },
+  { id: "platform", title: "Platform", href: "#platform" },
+  { id: "depths", title: "Depths", href: "#depths" },
+  { id: "runway", title: "Runway", href: "#runway" },
+  { id: "stacks", title: "Stacks", href: "#stacks" },
+  { id: "listening", title: "Listening", href: "#listening" },
 ];
 
 // Keep the real Embla hook and physics. jsdom needs browser observers and
@@ -83,11 +83,15 @@ function renderReel(props: Partial<ArcReelProps> = {}) {
 }
 
 function getViewport() {
-  return screen.getByRole("group", { name: /Reel cards\. Use/ });
+  return screen.getByRole("group", { name: /Film strip\. Use/ });
+}
+
+function getSlide(name: string) {
+  return screen.getByRole("group", { name });
 }
 
 function getFrame(name: string) {
-  return screen.getByRole("group", { name }).querySelector<HTMLElement>("[data-arc-reel-frame]")!;
+  return getSlide(name).querySelector<HTMLElement>("[data-arc-reel-frame]")!;
 }
 
 function getTrack() {
@@ -100,16 +104,33 @@ function trackOffset() {
   return Number(translation[1]);
 }
 
-function projectedDepth(frame: HTMLElement) {
-  const translation = frame.style.transform.match(/translate3d\([^,]+px,[^,]+px,([^)]*)px\)/);
-  if (!translation) throw new Error("Card is missing its depth transform");
-  return Number(translation[1]);
+/** How far a frame sits behind the gate, as a positive number. */
+function recession(frame: HTMLElement) {
+  const translation = frame.style.transform.match(/translate3d\([^,]+px,0,([^)]*)px\)/);
+  if (!translation) throw new Error("Frame is missing its depth transform");
+  return -Number(translation[1]);
 }
 
 function yaw(frame: HTMLElement) {
   const rotation = frame.style.transform.match(/rotateY\(([^)]+)deg\)/);
-  if (!rotation) throw new Error("Card is missing its orientation");
+  if (!rotation) throw new Error("Frame is missing its orientation");
   return Number(rotation[1]);
+}
+
+function backdrops() {
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-arc-reel-backdrop]"));
+}
+
+function timecode() {
+  return document.querySelector("[data-arc-reel] p")!.textContent;
+}
+
+function next() {
+  return screen.getByRole("button", { name: "Next frame" });
+}
+
+function previous() {
+  return screen.getByRole("button", { name: "Previous frame" });
 }
 
 describe("ArcReel", () => {
@@ -161,20 +182,19 @@ describe("ArcReel", () => {
   it("renders nothing for an empty list", () => {
     const { container } = renderReel({ items: [] });
     expect(container).toBeEmptyDOMElement();
-    expect(screen.queryByRole("slider")).not.toBeInTheDocument();
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("centers a single card with all navigation disabled", () => {
+  it("puts a single item in the gate with the arrows disabled", () => {
     renderReel({ items: items.slice(0, 1), initialIndex: 99 });
-    expect(screen.getByRole("status")).toHaveTextContent("OpenAI, 1 of 1");
-    expect(screen.getByRole("slider")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Previous provider" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Next provider" })).toBeDisabled();
-    const frame = getFrame("OpenAI, 1 of 1");
+    expect(screen.getByRole("status")).toHaveTextContent("Orbit, 1 of 1");
+    expect(previous()).toBeDisabled();
+    expect(next()).toBeDisabled();
+    const frame = getFrame("Orbit, 1 of 1");
     expect(frame).toBeVisible();
-    expect(projectedDepth(frame)).toBe(0);
-    expect(yaw(frame)).toBe(0);
+    expect(recession(frame)).toBeCloseTo(0);
+    expect(yaw(frame)).toBeCloseTo(0);
+    expect(timecode()).toBe("01:00 / 01");
   });
 
   it.each([
@@ -182,144 +202,168 @@ describe("ArcReel", () => {
     [99, 8],
     [2.9, 2],
     [Number.NaN, 0],
-  ])("clamps initialIndex %s to card %s", (initialIndex, index) => {
+  ])("clamps initialIndex %s to item %s", (initialIndex, index) => {
     renderReel({ initialIndex });
-    expect(screen.getByRole("slider")).toHaveValue(String(index));
-    expect(screen.getByRole("status")).toHaveTextContent(`${items[index].name}, ${index + 1} of 9`);
-    expect(screen.getByRole("group", { name: `${items[index].name}, ${index + 1} of 9` })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    const name = `${items[index].title}, ${index + 1} of 9`;
+    expect(screen.getByRole("status")).toHaveTextContent(name);
+    expect(getSlide(name)).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("link", { name: items[index].title })).toHaveAttribute("href", items[index].href);
   });
 
-  it("preserves accessible names with custom artwork and keeps instances independently controlled", () => {
-    const customItems = [
-      {
-        id: "openai",
-        name: "OpenAI",
-        logo: <span>Custom wordmark</span>,
-        artwork: <svg role="img" aria-label="Provider poster" />,
-      },
-    ];
-    render(
-      <>
-        <ArcReel items={customItems} ariaLabel="Custom providers" />
-        <ArcReel items={items} ariaLabel="All providers" />
-      </>,
-    );
-    advance(32);
-    const custom = within(screen.getByRole("region", { name: "Custom providers" }));
-    const all = within(screen.getByRole("region", { name: "All providers" }));
-    expect(custom.getByRole("group", { name: "OpenAI, 1 of 1" })).toHaveAttribute("aria-current", "true");
-    expect(custom.getByText("Custom wordmark")).toBeVisible();
-    expect(custom.getByRole("img", { name: "Provider poster" })).toBeVisible();
-    expect(custom.getByRole("slider").getAttribute("aria-controls")).not.toBe(
-      all.getByRole("slider").getAttribute("aria-controls"),
-    );
-
-    fireEvent.click(all.getByRole("button", { name: "Next provider" }));
-    advance();
-    expect(all.getByRole("status")).toHaveTextContent("Anthropic, 2 of 9");
-    expect(custom.getByRole("status")).toHaveTextContent("OpenAI, 1 of 1");
-  });
-
-  it("wraps side cards toward the viewer and restores hidden cards as they reach the front", () => {
+  it("curls the frames either side of the gate away around the drum", () => {
     renderReel({ initialIndex: 4 });
-    const left = getFrame("ElevenLabs, 4 of 9");
-    const center = getFrame("Mistral AI, 5 of 9");
-    const right = getFrame("DeepSeek, 6 of 9");
-    const first = getFrame("OpenAI, 1 of 9");
-    expect(projectedDepth(center)).toBeCloseTo(0);
-    expect(projectedDepth(left)).toBeGreaterThan(0);
-    expect(projectedDepth(right)).toBeCloseTo(projectedDepth(left));
-    expect(yaw(left)).toBeGreaterThan(0);
+    const left = getFrame("Avenue, 4 of 9");
+    const center = getFrame("Platform, 5 of 9");
+    const right = getFrame("Depths, 6 of 9");
+    const far = getFrame("Runway, 7 of 9");
+    expect(recession(center)).toBeCloseTo(0);
+    expect(recession(left)).toBeGreaterThan(0);
+    expect(recession(right)).toBeCloseTo(recession(left));
+    expect(yaw(left)).toBeLessThan(0);
     expect(yaw(right)).toBeCloseTo(-yaw(left));
-    expect(Number(left.style.zIndex)).toBeGreaterThan(Number(center.style.zIndex));
-    expect(first).not.toBeVisible();
-
-    fireEvent.keyDown(getViewport(), { key: "Home" });
-    advance();
-    expect(first).toBeVisible();
-    expect(Number(first.style.opacity)).toBeCloseTo(1);
-    expect(projectedDepth(first)).toBeCloseTo(0);
-    expect(screen.getByRole("button", { name: "Previous provider" })).toBeEnabled();
+    const shade = (frame: HTMLElement) =>
+      Number(frame.querySelector<HTMLElement>("[data-arc-reel-shade]")!.style.opacity);
+    expect(shade(center)).toBeCloseTo(0);
+    expect(shade(right)).toBeGreaterThan(0);
+    expect(recession(far)).toBeGreaterThan(recession(right));
   });
 
-  it("keeps arrow and keyboard navigation synchronized with the active card", () => {
-    renderReel();
-    fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
+  it("shows the picture of the item in the gate, and scrubs to the next while the strip moves", () => {
+    renderReel({ initialIndex: 2 });
+    const opacities = () => backdrops().map((backdrop) => Number(backdrop.style.opacity));
+    expect(opacities()).toEqual([0, 0, 1, 0, 0, 0, 0, 0, 0]);
+    fireEvent.click(next());
+    advance(160);
+    const [from, to] = [opacities()[2], opacities()[3]];
+    expect(from).toBeGreaterThan(0);
+    expect(from).toBeLessThan(1);
+    expect(from + to).toBeCloseTo(1);
+    expect(timecode()).toMatch(/^03:(0[1-9]|1\d|2[0-3]) \/ 09$/);
     advance();
-    expect(screen.getByRole("slider")).toHaveValue("1");
+    expect(opacities()).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 0]);
+    expect(timecode()).toBe("04:00 / 09");
+  });
+
+  it("keeps the arrows, the keys and the title in step with the gate", () => {
+    const onIndexChange = vi.fn();
+    renderReel({ onIndexChange });
+    fireEvent.click(next());
+    advance();
+    expect(screen.getByRole("status")).toHaveTextContent("Resonance, 2 of 9");
     fireEvent.keyDown(getViewport(), { key: "ArrowRight" });
     advance();
-    expect(screen.getByRole("status")).toHaveTextContent("Google, 3 of 9");
-    fireEvent.click(screen.getByRole("button", { name: "Previous provider" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Garage, 3 of 9");
+    fireEvent.click(previous());
     advance();
-    expect(screen.getByRole("slider")).toHaveValue("1");
+    expect(screen.getByRole("status")).toHaveTextContent("Resonance, 2 of 9");
     fireEvent.keyDown(getViewport(), { key: "End" });
     advance();
-    expect(screen.getByRole("status")).toHaveTextContent("xAI, 9 of 9");
-    expect(screen.getByRole("button", { name: "Next provider" })).toBeEnabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Listening, 9 of 9");
+    expect(screen.getByRole("link", { name: "Listening" })).toHaveAttribute("href", "#listening");
+    fireEvent.keyDown(getViewport(), { key: "Home" });
+    advance();
+    expect(screen.getByRole("status")).toHaveTextContent("Orbit, 1 of 9");
+    expect(onIndexChange.mock.calls.map(([index]) => index)).toEqual([1, 2, 1, 8, 0]);
   });
 
-  it.each(["Next provider", "Previous provider"])("loops through multiple laps using %s", (buttonName) => {
+  it.each(["Next frame", "Previous frame"])("loops past the seam using %s", (buttonName) => {
     renderReel();
-    const direction = buttonName === "Next provider" ? 1 : -1;
+    const direction = buttonName === "Next frame" ? 1 : -1;
     const button = screen.getByRole("button", { name: buttonName });
-    for (let step = 1; step <= items.length * 2 + 1; step += 1) {
+    for (let step = 1; step <= items.length + 2; step += 1) {
       fireEvent.click(button);
       advance();
       const index = (((direction * step) % items.length) + items.length) % items.length;
-      expect(screen.getByRole("slider")).toHaveValue(String(index));
-      const marker = screen.getByRole("slider").parentElement!.querySelector("span span") as HTMLElement;
-      const progress = Number(marker.style.transform.match(/translate3d\(([^%]+)%/)?.[1]);
-      expect(progress).toBeCloseTo((index / (items.length - 1)) * 400, 1);
-      expect(screen.getByRole("status")).toHaveTextContent(`${items[index].name}, ${index + 1} of 9`);
-      expect(projectedDepth(getFrame(`${items[index].name}, ${index + 1} of 9`))).toBeCloseTo(0);
-      expect(button).toBeEnabled();
+      const name = `${items[index].title}, ${index + 1} of 9`;
+      expect(screen.getByRole("status")).toHaveTextContent(name);
+      expect(recession(getFrame(name))).toBeCloseTo(0);
+      expect(timecode()).toBe(`${String(index + 1).padStart(2, "0")}:00 / 09`);
     }
   });
 
-  it("keeps the inward projection continuous across the last-to-first seam", () => {
-    renderReel({ initialIndex: 8 });
-    const first = getFrame("OpenAI, 1 of 9");
-    const last = getFrame("xAI, 9 of 9");
-    expect(first).toBeVisible();
-    expect(yaw(first)).toBeLessThan(0);
-    const depth = projectedDepth(first);
+  it("opens the item in the gate on Enter, and leaves other keys from inside a frame alone", () => {
+    renderReel({ initialIndex: 2 });
+    // Step first: the outgoing title's link is still fading out when the new one is asked for.
     fireEvent.keyDown(getViewport(), { key: "ArrowRight" });
-    advance(96);
-    expect(first).toBeVisible();
-    expect(projectedDepth(first)).toBeLessThan(depth);
     advance();
-    expect(projectedDepth(first)).toBeCloseTo(0);
-    expect(yaw(last)).toBeGreaterThan(0);
-    expect(screen.getByRole("slider")).toHaveValue("0");
-    fireEvent.keyDown(getViewport(), { key: "ArrowLeft" });
+    const opened = vi.fn((event: MouseEvent) => event.preventDefault());
+    const link = screen.getByRole("link", { name: "Avenue" });
+    link.addEventListener("click", opened);
+    fireEvent.keyDown(getViewport(), { key: "Enter" });
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(fireEvent.keyDown(getViewport(), { key: "Tab" })).toBe(true);
+    const inner = getFrame("Avenue, 4 of 9").querySelector("a")!;
+    expect(fireEvent.keyDown(inner, { key: "ArrowRight" })).toBe(true);
     advance();
-    expect(screen.getByRole("slider")).toHaveValue("8");
-    expect(projectedDepth(last)).toBeCloseTo(0);
+    expect(screen.getByRole("status")).toHaveTextContent("Avenue, 4 of 9");
   });
 
-  it("repeats short lists to fill the viewport while exposing each provider only once", () => {
+  it("brings a pressed frame to the gate, and follows the link of the one already there", () => {
+    renderReel({ initialIndex: 3 });
+    const side = getFrame("Depths, 6 of 9").querySelector("a")!;
+    expect(fireEvent.click(side)).toBe(false);
+    advance();
+    expect(screen.getByRole("status")).toHaveTextContent("Depths, 6 of 9");
+    const gated = getFrame("Depths, 6 of 9").querySelector("a")!;
+    expect(gated).toHaveAttribute("href", "#depths");
+    // Not prevented: the browser follows the link.
+    expect(fireEvent.click(gated)).toBe(true);
+  });
+
+  it("keeps the frames' own links out of the tab order and the accessibility tree", () => {
+    renderReel();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    getViewport()
+      .querySelectorAll("a")
+      .forEach((link) => {
+        expect(link).toHaveAttribute("tabindex", "-1");
+        expect(link).toHaveAttribute("aria-hidden", "true");
+      });
+  });
+
+  it("browses without links when items have no href", () => {
+    renderReel({ items: items.map((item) => ({ ...item, href: undefined })) });
+    expect(screen.queryAllByRole("link", { hidden: true })).toHaveLength(0);
+    fireEvent.click(getFrame("Resonance, 2 of 9").firstElementChild!);
+    advance();
+    expect(screen.getByRole("status")).toHaveTextContent("Resonance, 2 of 9");
+  });
+
+  it("keeps instances independent", () => {
+    render(
+      <>
+        <ArcReel items={items.slice(0, 1)} ariaLabel="One" />
+        <ArcReel items={items} ariaLabel="All" />
+      </>,
+    );
+    advance(32);
+    const one = within(screen.getByRole("region", { name: "One" }));
+    const all = within(screen.getByRole("region", { name: "All" }));
+    expect(one.getByRole("button", { name: "Next frame" }).getAttribute("aria-controls")).not.toBe(
+      all.getByRole("button", { name: "Next frame" }).getAttribute("aria-controls"),
+    );
+    fireEvent.click(all.getByRole("button", { name: "Next frame" }));
+    advance();
+    expect(all.getByRole("status")).toHaveTextContent("Resonance, 2 of 9");
+    expect(one.getByRole("status")).toHaveTextContent("Orbit, 1 of 1");
+  });
+
+  it("repeats short lists to fill the strip while exposing each item only once", () => {
     renderReel({ items: items.slice(0, 2) });
     expect(getViewport().querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(6);
     expect(screen.getAllByRole("group", { name: /, [12] of 2$/ })).toHaveLength(2);
-    expect(getViewport().querySelectorAll('[aria-hidden="true"][inert]')).toHaveLength(4);
-    for (let step = 1; step <= 8; step += 1) {
-      fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
+    expect(getViewport().querySelectorAll('[aria-roledescription="slide"][inert]')).toHaveLength(4);
+    for (let step = 1; step <= 6; step += 1) {
+      fireEvent.click(next());
       advance();
       const index = step % 2;
-      expect(screen.getByRole("slider")).toHaveValue(String(index));
-      expect(screen.getAllByRole("group", { name: /, [12] of 2$/ })).toHaveLength(2);
-      expect(projectedDepth(getFrame(`${items[index].name}, ${index + 1} of 2`))).toBeCloseTo(0);
+      const name = `${items[index].title}, ${index + 1} of 2`;
+      expect(screen.getByRole("status")).toHaveTextContent(name);
+      expect(recession(getFrame(name))).toBeCloseTo(0);
     }
-    fireEvent.change(screen.getByRole("slider"), { target: { value: "1" } });
-    advance();
-    expect(screen.getByRole("status")).toHaveTextContent("Anthropic, 2 of 2");
   });
 
-  it("adds and removes looping copies on resize without changing the selected provider", () => {
+  it("adds and removes looping copies on resize without changing the item in the gate", () => {
     renderReel({ initialIndex: 8 });
     act(() => {
       viewportWidth = 2400;
@@ -327,269 +371,109 @@ describe("ArcReel", () => {
     });
     advance();
     expect(getViewport().querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(18);
-    expect(screen.getByRole("status")).toHaveTextContent("xAI, 9 of 9");
-    fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Listening, 9 of 9");
+    fireEvent.click(next());
     advance();
-    expect(screen.getByRole("status")).toHaveTextContent("OpenAI, 1 of 9");
+    expect(screen.getByRole("status")).toHaveTextContent("Orbit, 1 of 9");
     act(() => {
       viewportWidth = 800;
       [...ResizeObserverStub.instances].forEach((observer) => observer.notify());
     });
     advance();
     expect(getViewport().querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(9);
-    expect(screen.getByRole("status")).toHaveTextContent("OpenAI, 1 of 9");
-    expect(projectedDepth(getFrame("OpenAI, 1 of 9"))).toBeCloseTo(0);
+    expect(screen.getByRole("status")).toHaveTextContent("Orbit, 1 of 9");
   });
 
-  it("does not intercept keyboard events from content inside a card", () => {
-    renderReel({ items: [{ ...items[0], artwork: <button>Artwork action</button> }, items[1]] });
-    const action = screen.getByRole("button", { name: "Artwork action" });
-    expect(fireEvent.keyDown(action, { key: "ArrowRight" })).toBe(true);
-    expect(fireEvent.keyDown(getViewport(), { key: "Tab" })).toBe(true);
+  it("handles the item list shrinking, becoming empty, and being populated again", () => {
+    const { rerender } = renderReel({ initialIndex: 6 });
+    rerender(<ArcReel items={items.slice(0, 3)} initialIndex={6} />);
     advance();
-    expect(screen.getByRole("slider")).toHaveValue("0");
-  });
-
-  it("preserves scrubber intent during easing, then lets a drag interrupt it", () => {
-    renderReel({ initialIndex: 2 });
-    const slider = screen.getByRole("slider");
-    const track = getViewport().firstElementChild as HTMLElement;
-    const original = track.style.transform;
-    fireEvent.change(slider, { target: { value: "8" } });
-    advance(96);
-    expect(track.style.transform).not.toBe(original);
-    expect(slider).toHaveValue("8");
-    expect(slider).toHaveAttribute("aria-valuetext", "xAI, 9 of 9");
-    expect(screen.getByRole("status")).not.toHaveTextContent("xAI, 9 of 9");
-
-    fireEvent.change(slider, { target: { value: "7" } });
-    advance(32);
-    expect(slider).toHaveValue("7");
-    fireEvent.mouseDown(getViewport(), { button: 0, buttons: 1, clientX: 400, clientY: 100 });
-    expect(slider).not.toHaveValue("7");
-    fireEvent.mouseUp(document, { button: 0, clientX: 400, clientY: 100 });
-    advance();
-    const index = Number((slider as HTMLInputElement).value);
-    expect(screen.getByRole("status")).toHaveTextContent(`${items[index].name}, ${index + 1} of 9`);
-  });
-
-  it("recomputes the projection after a resize without changing the active provider", () => {
-    renderReel({ initialIndex: 4 });
-    const left = getFrame("ElevenLabs, 4 of 9");
-    const original = left.style.transform;
-    act(() => {
-      viewportWidth = 1200;
-      [...ResizeObserverStub.instances].forEach((observer) => observer.notify());
-    });
-    advance(32);
-    expect(left.style.transform).not.toBe(original);
-    expect(screen.getByRole("slider")).toHaveValue("4");
-    expect(screen.getByRole("status")).toHaveTextContent("Mistral AI, 5 of 9");
-  });
-
-  it("handles the item list shrinking, becoming empty, and being populated again", async () => {
-    const { rerender } = renderReel({ initialIndex: 4 });
-    fireEvent.change(screen.getByRole("slider"), { target: { value: "8" } });
-    advance(96);
-    await act(async () => rerender(<ArcReel items={items.slice(0, 1)} initialIndex={4} />));
-    advance();
-    expect(screen.getByRole("slider")).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent("OpenAI, 1 of 1");
-
+    expect(screen.getAllByRole("group", { name: /of 3$/ })).toHaveLength(3);
     rerender(<ArcReel items={[]} />);
+    advance(32);
     expect(screen.queryByRole("region")).not.toBeInTheDocument();
     rerender(<ArcReel items={items} initialIndex={2} />);
     advance(32);
-    expect(screen.getByRole("status")).toHaveTextContent("Google, 3 of 9");
-    expect(screen.getByRole("slider")).toBeEnabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Garage, 3 of 9");
   });
 
-  it("jumps directly for reduced motion and cancels ongoing easing when the preference changes", () => {
+  it("bends a moving strip toward the new frame when an arrow is tapped mid-glide", () => {
     renderReel();
-    fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
+    fireEvent.click(next());
     advance(96);
+    const moving = trackOffset();
+    fireEvent.click(next());
+    advance(16);
+    // Still travelling the same way: the second tap extends the glide instead of restarting it.
+    expect(trackOffset()).toBeLessThan(moving);
+    advance();
+    expect(screen.getByRole("status")).toHaveTextContent("Garage, 3 of 9");
+  });
+
+  it("cuts straight to the frame and swaps the picture under reduced motion", () => {
+    renderReel();
     act(() => {
       preference.matches = true;
       preference.dispatchEvent(new Event("change"));
     });
     advance(32);
-    fireEvent.change(screen.getByRole("slider"), { target: { value: "4" } });
-    expect(screen.getByRole("status")).toHaveTextContent("Mistral AI, 5 of 9");
-    expect(projectedDepth(getFrame("Mistral AI, 5 of 9"))).toBeCloseTo(0);
-    const track = getViewport().firstElementChild as HTMLElement;
-    const resting = track.style.transform;
+    fireEvent.keyDown(getViewport(), { key: "End" });
+    expect(screen.getByRole("status")).toHaveTextContent("Listening, 9 of 9");
+    expect(backdrops().map((backdrop) => backdrop.style.opacity)).toEqual([
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "1",
+    ]);
+    expect(backdrops()[8].style.transform).toBe("");
+    const resting = getTrack().style.transform;
     advance();
-    expect(track.style.transform).toBe(resting);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(getTrack().style.transform).toBe(resting);
   });
 
   it("presses an arrow on pointer-down and springs it back on release", async () => {
     renderReel();
-    const next = screen.getByRole("button", { name: "Next provider" });
-    const previous = screen.getByRole("button", { name: "Previous provider" });
-    const scale = () => Number(next.style.transform.match(/scale\(([^)]+)\)/)?.[1] ?? 1);
-    fireEvent.pointerDown(next, { isPrimary: true, button: 0 });
-    await animateFor(64);
-    // The spring is under way before the click commits, and only the pressed arrow moves.
-    const pressing = scale();
-    expect(pressing).toBeLessThan(1);
-    expect(pressing).toBeGreaterThan(0.96);
-    expect(screen.getByRole("slider")).toHaveValue("0");
+    const button = next();
+    const scale = () => Number(button.style.transform.match(/scale\(([^)]+)\)/)?.[1] ?? 1);
+    fireEvent.pointerDown(button, { isPrimary: true, button: 0 });
     await animateFor();
     expect(scale()).toBe(0.96);
-    expect(previous.style.transform).toBe("");
-
-    // A release that catches the spring mid-flight turns it around from where it is.
-    fireEvent.pointerUp(next, { isPrimary: true, button: 0 });
-    await animateFor(64);
-    fireEvent.pointerDown(next, { isPrimary: true, button: 0 });
-    const caught = scale();
-    expect(caught).toBeGreaterThan(0.96);
-    expect(caught).toBeLessThan(1);
-    await animateFor(32);
-    expect(Math.abs(scale() - caught)).toBeLessThan(0.02);
-    await animateFor();
-    expect(scale()).toBe(0.96);
-
-    fireEvent.pointerUp(next, { isPrimary: true, button: 0 });
+    expect(previous().style.transform).toBe("");
+    fireEvent.pointerUp(button, { isPrimary: true, button: 0 });
     await animateFor();
     expect(scale()).toBe(1);
-    expect(next.querySelector("svg")!.style.opacity).toBe("");
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("bends a moving reel toward the new card when an arrow is tapped mid-glide", () => {
-    renderReel();
-    const next = screen.getByRole("button", { name: "Next provider" });
-    const offsets = [trackOffset()];
-    const sample = (frames: number) => {
-      for (let frame = 0; frame < frames; frame += 1) {
-        advance(16);
-        offsets.push(trackOffset());
-      }
-    };
-    fireEvent.click(next);
-    sample(6);
-    fireEvent.click(next);
-    sample(6);
-    fireEvent.click(next);
-    sample(6);
-    expect(screen.getByRole("status")).not.toHaveTextContent("ElevenLabs, 4 of 9");
-    // Each tap moves the target without stopping or reversing the reel.
-    for (let index = 2; index < offsets.length; index += 1) {
-      expect(offsets[index]).toBeLessThan(offsets[index - 1]);
-    }
-    advance();
-    expect(screen.getByRole("status")).toHaveTextContent("ElevenLabs, 4 of 9");
-    expect(projectedDepth(getFrame("ElevenLabs, 4 of 9"))).toBeCloseTo(0);
-    expect(trackOffset()).toBeCloseTo(offsets[0] - 3 * 208);
   });
 
   it("dims the pressed arrow instead of scaling it with reduced motion", async () => {
     motionPreference.reduced = true;
     preference.matches = true;
     renderReel();
-    const next = screen.getByRole("button", { name: "Next provider" });
-    const arrow = next.querySelector("svg")!;
-    fireEvent.pointerDown(next, { isPrimary: true, button: 0 });
+    const button = next();
+    const arrow = button.querySelector("svg")!;
+    fireEvent.pointerDown(button, { isPrimary: true, button: 0 });
     await animateFor(400);
     expect(arrow.style.opacity).toBe("0.5");
-    expect(next.style.transform).toBe("");
-    fireEvent.pointerUp(next, { isPrimary: true, button: 0 });
+    expect(button.style.transform).toBe("");
+    fireEvent.pointerUp(button, { isPrimary: true, button: 0 });
     await animateFor(400);
     expect(arrow.style.opacity).toBe("1");
-    expect(next.style.transform).toBe("");
   });
 
-  it("fades the reel back in after each cut with reduced motion", async () => {
-    preference.matches = true;
-    renderReel();
-    const track = getTrack();
-    expect(track.style.opacity).toBe("1");
-    fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
-    // The card is already in place; only the opacity is still moving.
-    expect(screen.getByRole("status")).toHaveTextContent("Anthropic, 2 of 9");
-    expect(projectedDepth(getFrame("Anthropic, 2 of 9"))).toBeCloseTo(0);
-    const resting = track.style.transform;
-    await animateFor(32);
-    expect(Number(track.style.opacity)).toBeGreaterThanOrEqual(0.4);
-    expect(Number(track.style.opacity)).toBeLessThan(0.5);
-    await animateFor(128);
-    expect(Number(track.style.opacity)).toBeGreaterThan(0.6);
-    expect(Number(track.style.opacity)).toBeLessThan(1);
-    await animateFor();
-    expect(track.style.opacity).toBe("1");
-    expect(track.style.transform).toBe(resting);
-
-    // Key repeat keeps the reel dim instead of flashing it on every step.
-    const dimmest: number[] = [];
-    for (let press = 0; press < 4; press += 1) {
-      fireEvent.keyDown(getViewport(), { key: "ArrowRight" });
-      await animateFor(32);
-      dimmest.push(Number(track.style.opacity));
-    }
-    expect(Math.max(...dimmest)).toBeLessThan(0.5);
-    await animateFor();
-    expect(track.style.opacity).toBe("1");
-    expect(screen.getByRole("status")).toHaveTextContent("DeepSeek, 6 of 9");
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("cuts to the nearest card after a drag with reduced motion, and leaves a plain click alone", async () => {
-    preference.matches = true;
-    renderReel();
-    const track = getTrack();
-    const resting = trackOffset();
-    fireEvent.mouseDown(getViewport(), { button: 0, buttons: 1, clientX: 400, clientY: 100 });
-    fireEvent.mouseUp(document, { button: 0, clientX: 400, clientY: 100 });
-    await animateFor(32);
-    expect(track.style.opacity).toBe("1");
-    expect(trackOffset()).toBeCloseTo(resting);
-
-    fireEvent.mouseDown(getViewport(), { button: 0, buttons: 1, clientX: 400, clientY: 100 });
-    for (let x = 380; x >= 240; x -= 20) {
-      fireEvent.mouseMove(document, { buttons: 1, clientX: x, clientY: 100 });
-      await animateFor(16);
-    }
-    // The reel follows the pointer while it is held.
-    expect(trackOffset()).toBeLessThan(resting - 100);
-    expect(track.style.opacity).toBe("1");
-    fireEvent.mouseUp(document, { button: 0, clientX: 240, clientY: 100 });
-    const landed = trackOffset();
-    expect(Math.abs((resting - landed) % 208)).toBeCloseTo(0);
-    expect(landed).toBeLessThan(resting);
-    await animateFor(32);
-    expect(Number(track.style.opacity)).toBeLessThan(0.5);
-    await animateFor();
-    expect(trackOffset()).toBeCloseTo(landed);
-    expect(track.style.opacity).toBe("1");
-  });
-
-  it("stops the reduced-motion fade when unmounted", async () => {
-    preference.matches = true;
+  it("disconnects observers and cancels animation when unmounted during a glide", () => {
     const { unmount } = renderReel();
-    fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
-    await animateFor(32);
-    expect(vi.getTimerCount()).toBeGreaterThan(0);
-    unmount();
-    await animateFor(32);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("disconnects observers and cancels animation when unmounted during a scroll", () => {
-    const { unmount } = renderReel();
-    fireEvent.click(screen.getByRole("button", { name: "Next provider" }));
+    fireEvent.click(next());
     advance(48);
     expect(vi.getTimerCount()).toBeGreaterThan(0);
     unmount();
     // Motion runs one last frame to clean up after its elements. Nothing asks for another.
     advance(16);
     expect(vi.getTimerCount()).toBe(0);
-    expect(ResizeObserverStub.instances.length).toBeGreaterThan(0);
-    expect(IntersectionObserverStub.instances.length).toBeGreaterThan(0);
     ResizeObserverStub.instances.forEach((observer) => expect(observer.disconnect).toHaveBeenCalled());
     IntersectionObserverStub.instances.forEach((observer) => expect(observer.disconnect).toHaveBeenCalled());
-    act(() => preference.dispatchEvent(new Event("change")));
-    expect(vi.getTimerCount()).toBe(0);
   });
 });

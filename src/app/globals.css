@@ -1123,24 +1123,6 @@ h6 {
   }
 }
 
-.arc-reel-artwork {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.arc-reel-artwork::after {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at center,
-    color-mix(in oklab, var(--arc-reel-background) 88%, transparent) 0%,
-    color-mix(in oklab, var(--arc-reel-background) 60%, transparent) 24%,
-    transparent 72%
-  );
-  content: "";
-}
-
 /* Square, so the ring has the same room on every side at any width. */
 .card-vortex-demo-stage {
   display: grid;
