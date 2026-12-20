@@ -691,6 +691,43 @@
       "docs": "Read http://localhost:3000/docs/blocks/thread-index.md for usage, required props, and integration instructions."
     },
     {
+      "name": "tidy-pile",
+      "type": "registry:block",
+      "title": "Tidy Pile",
+      "description": "A heap of link cards to pick up and throw around, that tidy into rows with one press and scatter again.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/tidy-pile.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/tidy-pile.tsx"
+        }
+      ],
+      "categories": [
+        "navigation",
+        "gallery",
+        "animation"
+      ],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "A playful index of projects, posts, or photos on a portfolio or personal site, with an orderly view one press away."
+          ],
+          "limitations": [
+            "Best with four to twelve cards. Cards shrink to fit their rows, so a small block with many cards makes small titles. Supply your own pictures; the demo's are not installed."
+          ],
+          "requirements": [
+            "React 19, Tailwind CSS 4, Motion, and theme tokens --card, --muted, --border, --input, --background, and --ring. Give the block a height."
+          ],
+          "docsUrl": "http://localhost:3000/docs/blocks/tidy-pile.md",
+          "registryUrl": "http://localhost:3000/r/tidy-pile.json"
+        }
+      },
+      "docs": "Read http://localhost:3000/docs/blocks/tidy-pile.md for usage, required props, and integration instructions."
+    },
+    {
       "name": "task-steps",
       "type": "registry:block",
       "title": "Task Steps",

@@ -13,6 +13,7 @@ import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
 import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
 import { DustMenuDemo } from "@/components/block-demos/dust-menu-demo";
 import { ThreadIndexDemo } from "@/components/block-demos/thread-index-demo";
+import { TidyPileDemo } from "@/components/block-demos/tidy-pile-demo";
 import { AsciiTerrainDemo } from "@/components/block-demos/ascii-terrain-demo";
 import { AsciiMorphDemo } from "@/components/block-demos/ascii-morph-demo";
 import { AsciiLensDemo } from "@/components/block-demos/ascii-lens-demo";
@@ -81,6 +82,7 @@ export function getMDXComponents(components?: MDXComponents) {
     StretchRailDemo,
     DustMenuDemo,
     ThreadIndexDemo,
+    TidyPileDemo,
     CommandPaletteDemo,
     ComponentSource,
     Dependencies,

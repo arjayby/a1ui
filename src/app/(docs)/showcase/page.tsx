@@ -10,6 +10,7 @@ import { ParticleMenuDemo } from "@/components/block-demos/particle-menu-demo";
 import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
 import { DustMenuDemo } from "@/components/block-demos/dust-menu-demo";
 import { ThreadIndexDemo } from "@/components/block-demos/thread-index-demo";
+import { TidyPileDemo } from "@/components/block-demos/tidy-pile-demo";
 import { getCollection } from "@/lib/collections";
 import { collectionStructuredData, JsonLd, pageMetadata } from "@/lib/seo";
 
@@ -24,6 +25,7 @@ const demos = [
   { slug: "stretch-rail", Demo: StretchRailDemo },
   { slug: "dust-menu", Demo: DustMenuDemo },
   { slug: "thread-index", Demo: ThreadIndexDemo },
+  { slug: "tidy-pile", Demo: TidyPileDemo },
   { slug: "arc-reel", Demo: ArcReelDemo },
   { slug: "section-rail", Demo: SectionRailDemo },
 ];

@@ -17,6 +17,7 @@
 - [Stretch Rail](https://ui.arjayby1.xyz/blocks/stretch-rail): a scrollbar of dotted shapes that stretch where you are on the page.
 - [Dust Menu](https://ui.arjayby1.xyz/blocks/dust-menu): words made of dust that clear into letters around the pointer.
 - [Thread Index](https://ui.arjayby1.xyz/blocks/thread-index): two lists tied together by strings you can strum.
+- [Tidy Pile](https://ui.arjayby1.xyz/blocks/tidy-pile): a heap of link cards to throw around, and tidy into rows with one press.
 - [Arc Reel](https://ui.arjayby1.xyz/blocks/arc-reel): an endless reel of curved cards.
 - [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.
 

@@ -1396,6 +1396,13 @@ h6 {
   letter-spacing: -0.02em;
 }
 
+.tidy-pile-demo {
+  --sliver-ink: var(--foreground);
+  --sliver-paper: var(--background);
+  height: 32rem;
+  padding: 1.5rem;
+}
+
 /* On a phone the wheel sits under the list, in reach of a thumb. */
 @media (max-width: 40rem) {
   .letter-wheel-demo {
@@ -1415,6 +1422,11 @@ h6 {
 
   .stretch-rail-demo-copy {
     padding: 0 0.5rem 0 1rem;
+  }
+
+  .tidy-pile-demo {
+    --tidy-pile-card-width: 7.5rem;
+    padding: 1rem;
   }
 }
 

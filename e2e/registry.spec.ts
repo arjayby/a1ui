@@ -10,6 +10,7 @@ for (const [name, exportedComponent] of [
   ["stretch-rail", "StretchRail"],
   ["dust-menu", "DustMenu"],
   ["thread-index", "ThreadIndex"],
+  ["tidy-pile", "TidyPile"],
   ["spiral-text", "SpiralText"],
   ["particle-menu", "ParticleMenu"],
   ["command-palette", "CommandPalette"],

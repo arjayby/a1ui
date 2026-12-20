@@ -16,6 +16,7 @@ import { SpiralText } from "@/registry/blocks/spiral-text";
 import { StretchRail } from "@/registry/blocks/stretch-rail";
 import { DustMenu } from "@/registry/blocks/dust-menu";
 import { ThreadIndex } from "@/registry/blocks/thread-index";
+import { TidyPile } from "@/registry/blocks/tidy-pile";
 import { TaskSteps } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
@@ -712,6 +713,15 @@ function ThreadIndexCase({ data }: CaseProps) {
   );
 }
 
+function TidyPileCase({ data }: CaseProps) {
+  return (
+    <TidyPile
+      items={data.sections.map((title, index) => ({ id: `${index}`, title, href: "#pile" }))}
+      className="border"
+    />
+  );
+}
+
 function BannerCase({ data }: CaseProps) {
   return <TextBanner items={data.phrases} />;
 }
@@ -765,6 +775,7 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "section-rail", title: "Section Rail", render: RailCase },
   { id: "page-slivers", title: "Page Slivers", render: SliversCase },
   { id: "letter-wheel", title: "Letter Wheel", render: LetterCase },
+  { id: "tidy-pile", title: "Tidy Pile", render: TidyPileCase },
   { id: "thread-index", title: "Thread Index", render: ThreadIndexCase },
   { id: "dust-menu", title: "Dust Menu", render: DustMenuCase },
   { id: "stretch-rail", title: "Stretch Rail", render: StretchCase },
