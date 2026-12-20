@@ -2,16 +2,22 @@
 
 **Menus worth playing with.** Open-source navigation for React, with real links, keyboard and touch support, and source you own.
 
-[Website](https://ui.arjayby1.xyz) · [Navigation](https://ui.arjayby1.xyz/navigation) · [Components](https://ui.arjayby1.xyz/components) · [Blocks](https://ui.arjayby1.xyz/blocks) · [For agents](https://ui.arjayby1.xyz/agents)
+[Website](https://ui.arjayby1.xyz) · [Showcase](https://ui.arjayby1.xyz/showcase) · [Basics](https://ui.arjayby1.xyz/basics) · [Extras](https://ui.arjayby1.xyz/extras) · [For agents](https://ui.arjayby1.xyz/agents)
 
 [![The a1ui homepage: a menu of dotted symbols that scatter under the pointer, and a ring of live preview cards that fans out around them](./.github/demo.gif)](https://ui.arjayby1.xyz)
 
-## Start with these
+## What's inside
 
-- **[Card Vortex](https://ui.arjayby1.xyz/blocks/card-vortex)**: a ring of link cards that fans out from any element on hover, focus or tap.
-- **[Particle Menu](https://ui.arjayby1.xyz/blocks/particle-menu)**: grainy symbols that scatter around the pointer and spring back into place.
+**[Showcase](https://ui.arjayby1.xyz/showcase)**: navigation worth playing with. The homepage menu above is the first two together.
 
-The homepage menu above is the two of them together. There are more [navigation pieces](https://ui.arjayby1.xyz/navigation), such as Arc Reel, Section Rail, Command Palette and Tabs, plus the buttons, inputs, overlays and text effects to go with them.
+- [Card Vortex](https://ui.arjayby1.xyz/blocks/card-vortex): a ring of link cards that fans out from any element on hover, focus or tap.
+- [Particle Menu](https://ui.arjayby1.xyz/blocks/particle-menu): grainy symbols that scatter around the pointer and spring back into place.
+- [Arc Reel](https://ui.arjayby1.xyz/blocks/arc-reel): an endless reel of curved cards.
+- [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.
+
+**[Basics](https://ui.arjayby1.xyz/basics)**: the everyday pieces, ready for a production app. Tabs, menus, forms, overlays, toasts and more.
+
+**[Extras](https://ui.arjayby1.xyz/extras)**: text effects and ASCII art, for when a page needs decoration.
 
 ## Install
 

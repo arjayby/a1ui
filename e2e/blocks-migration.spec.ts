@@ -1,62 +1,76 @@
 import { type Locator } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import registry from "../registry.json" with { type: "json" };
+import collections from "../src/lib/collections.json" with { type: "json" };
 
-// Component categories start closed, except the one holding the current page.
-async function componentLinks(nav: Locator) {
+const titlesOf = (id: string) =>
+  collections
+    .find((collection) => collection.id === id)!
+    .categories.flatMap(({ slugs }) => slugs)
+    .map((slug) => registry.items.find(({ name }) => name === slug)!.title);
+
+// Categories start closed, except the one holding the current page.
+async function entryLinks(nav: Locator) {
   const closed = nav.locator('button[aria-expanded="false"]');
   while ((await closed.count()) > 0) await closed.first().click();
-  return (await nav.locator('a[href^="/components/"]').allTextContents()).sort((a, b) => a.localeCompare(b));
+  return nav.locator('a[href^="/components/"], a[href^="/blocks/"]').allTextContents();
 }
 
-test("blocks and reusable components have separate catalogs on desktop and mobile", async ({ page }) => {
-  await page.goto("/blocks");
-  await expect(page.locator(".catalog-row")).toHaveCount(
-    registry.items.filter((item) => item.type === "registry:block").length,
-  );
-  for (const item of registry.items.filter((item) => item.type === "registry:block")) {
-    await expect(page.locator(`.catalog-row-link[href="/blocks/${item.name}"]`)).toHaveText(item.title);
-  }
-
-  await page
-    .getByRole("navigation", { name: "Components", exact: true })
-    .getByRole("link", { name: "All components", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/components$/);
-  await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "01 / Foundations" })).toHaveCount(0);
-  await expect(page.locator(".catalog-row")).toHaveCount(
-    registry.items.filter((item) => item.type === "registry:component").length,
-  );
+test("the sidebar lists each collection in full on desktop and mobile", async ({ page }) => {
+  await page.goto("/basics");
   const sidebar = page.locator('[data-sidebar="content"]');
-  const componentTitles = registry.items
-    .filter((item) => item.type === "registry:component")
-    .map((item) => item.title)
-    .sort((a, b) => a.localeCompare(b));
-  await expect(page.locator(".catalog-row-link")).toHaveText(componentTitles);
-  expect(await componentLinks(page.getByRole("navigation", { name: "Components", exact: true }))).toEqual(
-    componentTitles,
-  );
-  const catalogLinks = sidebar.getByRole("link").filter({ hasText: /^All (components|blocks)$/ });
-  await expect(catalogLinks).toHaveText(["All components", "All blocks"]);
-  await expect(page.locator('a[href="/design-system"]')).toHaveCount(0);
+  // The showcase needs no opening: it is what the site leads with.
+  await expect(
+    sidebar
+      .getByRole("navigation", { name: "Showcase" })
+      .getByRole("link", { name: "Card Vortex", exact: true }),
+  ).toBeVisible();
+  for (const { id, title } of collections) {
+    expect(await entryLinks(sidebar.getByRole("navigation", { name: title, exact: true }))).toEqual(
+      titlesOf(id),
+    );
+  }
+  await sidebar.getByRole("link", { name: "All extras", exact: true }).click();
+  await expect(page).toHaveURL(/\/extras$/);
+  await expect(page.getByRole("heading", { name: "Extras", exact: true })).toBeVisible();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Toggle Sidebar", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Documentation", exact: true });
-  expect(await componentLinks(dialog.getByRole("navigation", { name: "Components", exact: true }))).toEqual(
-    componentTitles,
-  );
-  await dialog.getByRole("link", { name: "All blocks", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Blocks", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Toggle Sidebar", exact: true }).click();
-  await page
-    .getByRole("dialog", { name: "Documentation", exact: true })
-    .getByRole("link", { name: "All components", exact: true })
-    .click();
-  await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "01 / Foundations" })).toHaveCount(0);
-  await expect(page.locator('a[href="/design-system"]')).toHaveCount(0);
+  for (const { id, title } of collections) {
+    expect(await entryLinks(dialog.getByRole("navigation", { name: title, exact: true }))).toEqual(
+      titlesOf(id),
+    );
+  }
+  await dialog.getByRole("link", { name: "All basics", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Basics", exact: true })).toBeVisible();
+});
+
+test("a page names its collection, wherever its address puts it", async ({ page }) => {
+  for (const [path, collection] of [
+    ["/blocks/command-palette", "Basics"],
+    ["/blocks/card-vortex", "Showcase"],
+    ["/blocks/ascii-lens", "Extras"],
+    ["/components/tabs", "Basics"],
+  ]) {
+    await page.goto(path);
+    await expect(
+      page
+        .getByRole("navigation", { name: "breadcrumb", exact: true })
+        .getByRole("link", { name: collection, exact: true }),
+    ).toBeVisible();
+  }
+});
+
+test("the old catalog pages redirect to the collections", async ({ request }) => {
+  for (const [from, to] of [
+    ["/components", "/basics"],
+    ["/blocks", "/showcase"],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status()).toBe(308);
+    expect(response.headers().location).toBe(to);
+  }
 });
 
 test("the retired design system page is not served", async ({ request }) => {

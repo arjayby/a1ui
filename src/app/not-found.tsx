@@ -21,8 +21,8 @@ export default function NotFound() {
         <footer className="landing-card-footer">
           <span>404</span>
           <span className="landing-card-links">
-            <Link href="/components">Components</Link>
-            <Link href="/blocks">Blocks</Link>
+            <Link href="/showcase">Showcase</Link>
+            <Link href="/basics">Basics</Link>
           </span>
         </footer>
       </article>

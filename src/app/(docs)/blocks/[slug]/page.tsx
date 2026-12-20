@@ -7,7 +7,7 @@ import { AgentInstall } from "@/components/agent-install";
 import { Badge } from "@/components/ui/badge";
 import { blocks, getBlock } from "@/lib/block-catalog";
 import { blockMetadata } from "@/lib/doc-metadata";
-import { blocksGroup, docStructuredData, JsonLd } from "@/lib/seo";
+import { docStructuredData, JsonLd } from "@/lib/seo";
 import { source } from "@/lib/source";
 
 export default async function BlockPage({ params }: PageProps<"/blocks/[slug]">) {
@@ -23,7 +23,6 @@ export default async function BlockPage({ params }: PageProps<"/blocks/[slug]">)
     <article className="docs-article">
       <JsonLd
         data={docStructuredData({
-          group: blocksGroup,
           title: block.title,
           description: block.description,
           path: `/blocks/${block.slug}`,

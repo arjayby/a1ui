@@ -314,6 +314,32 @@
     transform: rotate(var(--turn)) translateY(-1.5rem) rotate(calc(-1 * var(--turn)));
   }
 }
+/* Section Rail in miniature: a column of ticks, the current one longer and darker. */
+.landing-preview-rail {
+  display: grid;
+  gap: 8px;
+  width: 1.5rem;
+}
+.landing-preview-rail i {
+  height: 2px;
+  background: var(--foreground);
+  opacity: 0.25;
+  scale: 0.5 1;
+  transform-origin: left;
+  transition:
+    scale 240ms ease-out,
+    opacity 240ms ease-out;
+}
+.landing-preview-rail i[data-active] {
+  opacity: 1;
+  scale: 1 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-preview-rail i {
+    transition: opacity 240ms ease-out;
+    scale: 1 1;
+  }
+}
 /* Two symbols side by side, without their labels. At the top of the ring the cards either side
    cover the edges of this one, so the pair keeps to the middle that stays in view. */
 .landing-preview .landing-preview-particles ul {

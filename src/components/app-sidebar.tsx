@@ -22,38 +22,16 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Menu, MenuItem } from "@/registry/components/menu";
-import { blockCategories } from "@/lib/block-catalog";
-import { componentCategories } from "@/lib/component-catalog";
+import { collections, type Collection, type CollectionEntry } from "@/lib/collections";
 
-type CatalogSection = {
-  title: string;
-  base: string;
-  allLabel: string;
-  categories: { title: string; items: { slug: string; title: string; isNew?: boolean }[] }[];
-};
+const guides = [{ href: "/agents", label: "Install with an agent" }];
 
-const guides = [
-  { href: "/navigation", label: "Playful navigation" },
-  { href: "/agents", label: "Install with an agent" },
-];
+// Basics and Extras fold their entries into categories. Showcase is short, and its entries are
+// what the site leads with, so they are always listed.
+const isFlat = (collection: Collection) => collection.id === "showcase";
 
-const catalogSections: CatalogSection[] = [
-  {
-    title: "Components",
-    base: "/components",
-    allLabel: "All components",
-    categories: componentCategories.map(({ title, components }) => ({ title, items: components })),
-  },
-  {
-    title: "Blocks",
-    base: "/blocks",
-    allLabel: "All blocks",
-    categories: blockCategories.map(({ title, blocks }) => ({ title, items: blocks })),
-  },
-];
-
-// Both sections can share a category title (Navigation), so open state is keyed by section too.
-const categoryKey = (section: CatalogSection, title: string) => `${section.base}/${title}`;
+// Collections can share a category title (Navigation), so open state is keyed by collection too.
+const categoryKey = (collection: Collection, title: string) => `${collection.path}/${title}`;
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -62,11 +40,13 @@ export function AppSidebar() {
 
   // Categories start closed, and the one holding the current page opens on every navigation, so
   // the sidebar always shows where you are. Others keep whatever state the reader gave them.
-  const currentCategory = catalogSections.flatMap((section) =>
-    section.categories
-      .filter((category) => category.items.some(({ slug }) => pathname === `${section.base}/${slug}`))
-      .map((category) => categoryKey(section, category.title)),
-  )[0];
+  const currentCategory = collections
+    .filter((collection) => !isFlat(collection))
+    .flatMap((collection) =>
+      collection.categories
+        .filter((category) => category.entries.some(({ href }) => pathname === href))
+        .map((category) => categoryKey(collection, category.title)),
+    )[0];
   const [openCategories, setOpenCategories] = useState<string[]>(currentCategory ? [currentCategory] : []);
   const [revealed, setRevealed] = useState(currentCategory);
   if (currentCategory !== revealed) {
@@ -138,99 +118,120 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroup>
         </nav>
-        {catalogSections.map((section) => (
-          <nav key={section.base} aria-label={section.title}>
+        {collections.map((collection) => (
+          <nav key={collection.id} aria-label={collection.title}>
             <SidebarGroup className="py-1">
-              <SidebarGroupLabel className="h-6 px-3">{section.title}</SidebarGroupLabel>
+              <SidebarGroupLabel className="h-6 px-3">{collection.title}</SidebarGroupLabel>
               <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     size="sm"
-                    isActive={pathname === section.base}
+                    isActive={pathname === collection.path}
                     render={
                       <MenuItem
-                        value={section.base}
+                        value={collection.path}
                         render={
                           <Link
-                            href={section.base}
+                            href={collection.path}
                             onClick={closeMobile}
-                            aria-current={pathname === section.base ? "page" : undefined}
+                            aria-current={pathname === collection.path ? "page" : undefined}
                           />
                         }
                       />
                     }
                   >
-                    <span>{section.allLabel}</span>
+                    <span>{isFlat(collection) ? "See them live" : `All ${collection.id}`}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
-                {section.categories.map((category) => {
-                  const key = categoryKey(section, category.title);
-                  return (
-                    <Collapsible
-                      key={key}
-                      open={openCategories.includes(key)}
-                      onOpenChange={(open) =>
-                        setOpenCategories((current) =>
-                          open ? [...current, key] : current.filter((item) => item !== key),
-                        )
-                      }
-                      render={<SidebarMenuItem />}
-                    >
-                      {/* A category only discloses its pages, so it stays out of the menu:
-                          clicking it opens the group without marking it as the selection. */}
-                      <SidebarMenuButton
-                        size="sm"
-                        render={<CollapsibleTrigger />}
-                        className="[&[data-panel-open]>svg]:rotate-90"
+                {isFlat(collection) ? (
+                  <SidebarMenuItem>
+                    <EntryList entries={collection.entries} pathname={pathname} onNavigate={closeMobile} />
+                  </SidebarMenuItem>
+                ) : (
+                  collection.categories.map((category) => {
+                    const key = categoryKey(collection, category.title);
+                    return (
+                      <Collapsible
+                        key={key}
+                        open={openCategories.includes(key)}
+                        onOpenChange={(open) =>
+                          setOpenCategories((current) =>
+                            open ? [...current, key] : current.filter((item) => item !== key),
+                          )
+                        }
+                        render={<SidebarMenuItem />}
                       >
-                        <CaretRightIcon
-                          aria-hidden="true"
-                          className="transition-[rotate] duration-(--motion-fast) ease-[ease] motion-reduce:transition-none"
-                        />
-                        <span className="flex-1">{category.title}</span>
-                      </SidebarMenuButton>
-                      <CollapsibleContent>
-                        <SidebarMenuSub className="mr-0 border-l-0 pr-0">
-                          {category.items.map((item) => {
-                            const href = `${section.base}/${item.slug}`;
-                            const current = pathname === href;
-                            return (
-                              <SidebarMenuSubItem key={item.slug}>
-                                <SidebarMenuSubButton
-                                  size="sm"
-                                  isActive={current}
-                                  render={
-                                    <MenuItem
-                                      value={href}
-                                      render={
-                                        <Link
-                                          href={href}
-                                          onClick={closeMobile}
-                                          aria-current={current ? "page" : undefined}
-                                          aria-description={item.isNew ? "New block shipped" : undefined}
-                                        />
-                                      }
-                                    />
-                                  }
-                                >
-                                  <span className="flex-1">{item.title}</span>
-                                  {item.isNew ? (
-                                    <Badge variant="dot" className="size-1.5" aria-hidden="true" />
-                                  ) : null}
-                                </SidebarMenuSubButton>
-                              </SidebarMenuSubItem>
-                            );
-                          })}
-                        </SidebarMenuSub>
-                      </CollapsibleContent>
-                    </Collapsible>
-                  );
-                })}
+                        {/* A category only discloses its pages, so it stays out of the menu:
+                            clicking it opens the group without marking it as the selection. */}
+                        <SidebarMenuButton
+                          size="sm"
+                          render={<CollapsibleTrigger />}
+                          className="[&[data-panel-open]>svg]:rotate-90"
+                        >
+                          <CaretRightIcon
+                            aria-hidden="true"
+                            className="transition-[rotate] duration-(--motion-fast) ease-[ease] motion-reduce:transition-none"
+                          />
+                          <span className="flex-1">{category.title}</span>
+                        </SidebarMenuButton>
+                        <CollapsibleContent>
+                          <EntryList
+                            entries={category.entries}
+                            pathname={pathname}
+                            onNavigate={closeMobile}
+                          />
+                        </CollapsibleContent>
+                      </Collapsible>
+                    );
+                  })
+                )}
               </SidebarMenu>
             </SidebarGroup>
           </nav>
         ))}
       </Menu>
     </Sidebar>
+  );
+}
+
+function EntryList({
+  entries,
+  pathname,
+  onNavigate,
+}: {
+  entries: CollectionEntry[];
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <SidebarMenuSub className="mr-0 border-l-0 pr-0">
+      {entries.map(({ slug, title, href, isNew }) => {
+        const current = pathname === href;
+        return (
+          <SidebarMenuSubItem key={slug}>
+            <SidebarMenuSubButton
+              size="sm"
+              isActive={current}
+              render={
+                <MenuItem
+                  value={href}
+                  render={
+                    <Link
+                      href={href}
+                      onClick={onNavigate}
+                      aria-current={current ? "page" : undefined}
+                      aria-description={isNew ? "Newly shipped" : undefined}
+                    />
+                  }
+                />
+              }
+            >
+              <span className="flex-1">{title}</span>
+              {isNew ? <Badge variant="dot" className="size-1.5" aria-hidden="true" /> : null}
+            </SidebarMenuSubButton>
+          </SidebarMenuSubItem>
+        );
+      })}
+    </SidebarMenuSub>
   );
 }

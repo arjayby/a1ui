@@ -128,7 +128,7 @@ test("reduced motion preserves loading feedback on mobile without spinning", asy
 });
 
 test("the library links to an installable loading button with documentation", async ({ page, request }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   await page.locator('.catalog-row-link[href="/components/loading-button"]').click();
   await expect(page).toHaveURL(/\/components\/loading-button$/);
   await expect(
@@ -138,7 +138,7 @@ test("the library links to an installable loading button with documentation", as
   ).toHaveText("Loading Button");
   await expect(
     page
-      .getByRole("navigation", { name: "Components", exact: true })
+      .getByRole("navigation", { name: "Basics", exact: true })
       .getByRole("link", { name: "Loading Button", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator('[data-slot="loading-button"]')).toHaveCount(1);

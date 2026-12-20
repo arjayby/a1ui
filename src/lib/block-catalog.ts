@@ -13,32 +13,8 @@ export const blocks = registry.items
   }))
   .sort((a, b) => a.title.localeCompare(b.title));
 
-export const newBlockCount = blocks.filter((block) => block.isNew).length;
-
 export type BlockSlug = (typeof blocks)[number]["slug"];
 
 export function getBlock(slug: string) {
   return blocks.find((block) => block.slug === slug);
 }
-
-export type CatalogBlock = (typeof blocks)[number];
-
-/** Category order is intentional; blocks inside each category sort by title. */
-const categorySlugs = [
-  { title: "Navigation", slugs: ["section-rail", "particle-menu", "command-palette", "card-vortex"] },
-  { title: "ASCII", slugs: ["ascii-morph", "ascii-lens", "ascii-terrain"] },
-  { title: "Text Effects", slugs: ["text-scramble", "text-banner", "spiral-text", "shape-flow"] },
-  { title: "Carousels", slugs: ["arc-reel"] },
-  { title: "Status", slugs: ["activity-pill", "task-steps"] },
-] as const;
-
-const categorized = new Set<string>(categorySlugs.flatMap(({ slugs }) => slugs));
-const uncategorized = blocks.filter(({ slug }) => !categorized.has(slug));
-
-export const blockCategories: { title: string; blocks: CatalogBlock[] }[] = [
-  ...categorySlugs.map(({ title, slugs }) => ({
-    title,
-    blocks: blocks.filter(({ slug }) => (slugs as readonly string[]).includes(slug)),
-  })),
-  ...(uncategorized.length ? [{ title: "Other", blocks: uncategorized }] : []),
-];

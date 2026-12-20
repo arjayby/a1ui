@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { getCollectionOf, type Collection } from "@/lib/collections";
 import { getSiteUrl } from "@/lib/site-url.mjs";
 
 export const siteName = "a1ui";
@@ -45,15 +46,6 @@ export function pageMetadata({
   };
 }
 
-type DocGroup = {
-  name: "Components" | "Blocks" | "Navigation";
-  path: "/components" | "/blocks" | "/navigation";
-};
-
-export const componentsGroup: DocGroup = { name: "Components", path: "/components" };
-export const blocksGroup: DocGroup = { name: "Blocks", path: "/blocks" };
-export const navigationGroup: DocGroup = { name: "Navigation", path: "/navigation" };
-
 function breadcrumbs(trail: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
@@ -71,18 +63,20 @@ const website = { "@type": "WebSite", name: siteName, url: absoluteUrl("/") };
 
 // Describes a component or block page as a breadcrumb trail and a piece of source code.
 export function docStructuredData({
-  group,
   title,
   description,
   path,
 }: {
-  group: DocGroup;
   title: string;
   description: string;
   path: string;
 }) {
+  const collection = getCollectionOf(path);
   return [
-    breadcrumbs([group, { name: title, path }]),
+    breadcrumbs([
+      ...(collection ? [{ name: collection.title, path: collection.path }] : []),
+      { name: title, path },
+    ]),
     {
       "@context": "https://schema.org",
       "@type": "SoftwareSourceCode",
@@ -99,34 +93,25 @@ export function docStructuredData({
   ];
 }
 
-// Describes a catalog page as a breadcrumb trail and the list of pages it links to. Navigation
-// gathers entries from both catalogs, so its entries name the group their own page is in.
-export function collectionStructuredData({
-  group,
-  description,
-  items,
-}: {
-  group: DocGroup;
-  description: string;
-  items: { slug: string; title: string; group?: "components" | "blocks" }[];
-}) {
+// Describes a collection page as a breadcrumb trail and the list of pages it links to.
+export function collectionStructuredData({ title, description, path, entries }: Collection) {
   return [
-    breadcrumbs([group]),
+    breadcrumbs([{ name: title, path }]),
     {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
-      name: group.name,
+      name: title,
       description,
-      url: absoluteUrl(group.path),
+      url: absoluteUrl(path),
       isPartOf: website,
       mainEntity: {
         "@type": "ItemList",
-        numberOfItems: items.length,
-        itemListElement: items.map(({ slug, title, group: own }, index) => ({
+        numberOfItems: entries.length,
+        itemListElement: entries.map((entry, index) => ({
           "@type": "ListItem",
           position: index + 1,
-          name: title,
-          url: absoluteUrl(`${own ? `/${own}` : group.path}/${slug}`),
+          name: entry.title,
+          url: absoluteUrl(entry.href),
         })),
       },
     },

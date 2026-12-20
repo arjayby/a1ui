@@ -132,7 +132,7 @@ test("reduced motion moves everything instantly on a phone", async ({ page }) =>
 });
 
 test("catalog, registry, and agent docs include the pagination", async ({ page, request }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   const card = page.locator('.catalog-row-link[href="/components/pagination"]');
   await settle(card);
   await card.click();

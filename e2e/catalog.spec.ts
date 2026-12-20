@@ -1,15 +1,16 @@
 import { expect, test } from "./fixtures";
 import registry from "../registry.json" with { type: "json" };
+import collections from "../src/lib/collections.json" with { type: "json" };
 
-for (const group of ["components", "blocks"] as const) {
-  const type = group === "blocks" ? "registry:block" : "registry:component";
-  const entries = registry.items
-    .filter((item) => item.type === type)
-    .sort((a, b) => a.title.localeCompare(b.title));
+for (const { id: group, categories } of collections.filter(({ id }) => id !== "showcase")) {
+  const entries = categories
+    .flatMap(({ slugs }) => slugs)
+    .map((slug) => registry.items.find(({ name }) => name === slug)!);
 
-  test(`${group} catalog is one numbered row per entry, in title order`, async ({ page }) => {
+  test(`${group} catalog is one numbered row per entry, under its category`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/${group}`);
+    await expect(page.locator(".catalog-category > h2")).toHaveText(categories.map(({ title }) => title));
     const rows = page.locator(".catalog-row");
     await expect(rows).toHaveCount(entries.length);
     await expect(page.locator(".catalog-row-link")).toHaveText(entries.map((entry) => entry.title));
@@ -50,7 +51,7 @@ for (const group of ["components", "blocks"] as const) {
     // A click on the description, well away from the name, still opens the entry.
     const description = (await row.locator(".catalog-row-description").boundingBox())!;
     await page.mouse.click(description.x + description.width / 2, description.y + description.height / 2);
-    await expect(page).toHaveURL(new RegExp(`/${group}/${first.name}$`));
+    await expect(page).toHaveURL(new RegExp(`/(components|blocks)/${first.name}$`));
   });
 }
 

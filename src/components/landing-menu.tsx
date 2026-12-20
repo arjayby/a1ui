@@ -2,10 +2,8 @@
 
 import { startTransition, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
-import { blockPreviews, componentPreviews, navigationPreviews } from "@/components/landing-previews";
-import { blocks } from "@/lib/block-catalog";
-import { components } from "@/lib/component-catalog";
-import { navigation } from "@/lib/navigation-catalog";
+import { basicsPreviews, extrasPreviews, showcasePreviews } from "@/components/landing-previews";
+import { collections, type Collection, type CollectionId } from "@/lib/collections";
 import { CardVortex, type CardVortexItem } from "@/registry/blocks/card-vortex";
 import { ParticleMenu, type ParticleMenuItem } from "@/registry/blocks/particle-menu";
 
@@ -14,25 +12,11 @@ const MOUNT_DELAY = 320;
 /** How long the previews stay mounted after the ring closes, so they don't vanish mid-exit. */
 const UNMOUNT_DELAY = 600;
 
-const sections = {
-  navigation: {
-    label: "Navigation",
-    previews: navigationPreviews,
-    catalog: navigation,
-  },
-  components: {
-    label: "Components",
-    previews: componentPreviews,
-    catalog: components.map((item) => ({ ...item, group: "components" })),
-  },
-  blocks: {
-    label: "Blocks",
-    previews: blockPreviews,
-    catalog: blocks.map((item) => ({ ...item, group: "blocks" })),
-  },
+const previews: Record<CollectionId, Record<string, () => ReactNode>> = {
+  showcase: showcasePreviews,
+  basics: basicsPreviews,
+  extras: extrasPreviews,
 };
-
-type SectionId = keyof typeof sections;
 
 // The block sets its theme inline, so overrides go through its style prop. The page background
 // behind each preview lets muted surfaces, such as chips and key caps, stand out from it.
@@ -47,8 +31,7 @@ function PreviewStage({ children }: { children: ReactNode }) {
   );
 }
 
-function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
-  const { label, previews, catalog } = sections[id];
+function CollectionVortex({ collection, control }: { collection: Collection; control: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [live, setLive] = useState(false);
 
@@ -62,14 +45,14 @@ function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
     return () => clearTimeout(timer);
   }, [open]);
 
-  const items: CardVortexItem[] = Object.entries(previews).flatMap(([slug, Preview]) => {
-    const entry = catalog.find((item) => item.slug === slug);
+  const items: CardVortexItem[] = Object.entries(previews[collection.id]).flatMap(([slug, Preview]) => {
+    const entry = collection.entries.find((item) => item.slug === slug);
     if (!entry) return [];
     return [
       {
         id: slug,
         title: entry.title,
-        href: `/${entry.group}/${slug}`,
+        href: entry.href,
         image: <PreviewStage>{live ? <Preview /> : null}</PreviewStage>,
       },
     ];
@@ -80,7 +63,7 @@ function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
       items={items}
       open={open}
       onOpenChange={setOpen}
-      ariaLabel={`${label} previews`}
+      ariaLabel={`${collection.title} previews`}
       className="landing-vortex"
       style={vortexStyle}
     >
@@ -91,9 +74,9 @@ function SectionVortex({ id, control }: { id: SectionId; control: ReactNode }) {
 
 export function LandingMenu({ githubUrl }: { githubUrl: string }) {
   const menu: ParticleMenuItem[] = [
-    { id: "navigation", label: "Navigation", shape: "spiral", href: "/navigation" },
-    { id: "components", label: "Components", shape: "ring", href: "/components" },
-    { id: "blocks", label: "Blocks", shape: "lattice", href: "/blocks" },
+    { id: "showcase", label: "Showcase", shape: "spiral", href: "/showcase" },
+    { id: "basics", label: "Basics", shape: "ring", href: "/basics" },
+    { id: "extras", label: "Extras", shape: "lattice", href: "/extras" },
     { id: "github", label: "GitHub", shape: "halo", href: githubUrl },
   ];
 
@@ -102,9 +85,10 @@ export function LandingMenu({ githubUrl }: { githubUrl: string }) {
       items={menu}
       ariaLabel="Main navigation"
       className="landing-menu"
-      renderItem={(item, control) =>
-        item.id in sections ? <SectionVortex id={item.id as SectionId} control={control} /> : control
-      }
+      renderItem={(item, control) => {
+        const collection = collections.find(({ id }) => id === item.id);
+        return collection ? <CollectionVortex collection={collection} control={control} /> : control;
+      }}
     />
   );
 }

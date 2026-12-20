@@ -99,7 +99,7 @@ test("sidebar keeps its dot across selection, groups, history, and scrolling", a
   const dot = '[data-slot="menu-dot"]';
   await page.goto("/components/menu");
   const sidebar = page.locator('[data-sidebar="content"]');
-  const buttons = sidebar.getByRole("button", { name: "Buttons & Actions", exact: true });
+  const buttons = sidebar.getByRole("button", { name: "Buttons", exact: true });
   await buttons.click();
   const link = sidebar.getByRole("link", { name: "Copy Button", exact: true });
   await link.click();
@@ -163,12 +163,13 @@ function sampleCategory(page: Page, name: string, turnAt = Infinity) {
 }
 
 test("sidebar categories open and close smoothly and turn around halfway", async ({ page }) => {
-  await page.goto("/components/menu");
+  // Dialog sits below the Buttons category, so opening it pushes the current row down.
+  await page.goto("/components/dialog");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-  const opening = await sampleCategory(page, "Buttons & Actions");
+  const opening = await sampleCategory(page, "Buttons");
   const full = opening.at(-1)!.height;
   expect(full).toBeGreaterThan(50);
-  const closing = await sampleCategory(page, "Buttons & Actions");
+  const closing = await sampleCategory(page, "Buttons");
   expect(closing.at(-1)).toMatchObject({ height: 0, caret: 0 });
   for (const frames of [opening, closing]) {
     expect(frames.some(({ height }) => height > full * 0.1 && height < full * 0.9)).toBe(true);
@@ -179,7 +180,7 @@ test("sidebar categories open and close smoothly and turn around halfway", async
   expect(opening.at(-1)!.caret).toBe(90);
 
   // Closed again before it has opened: it never reaches full height, and ends closed.
-  const turned = await sampleCategory(page, "Buttons & Actions", 40);
+  const turned = await sampleCategory(page, "Buttons", 40);
   expect(Math.max(...turned.map(({ height }) => height))).toBeLessThan(full);
   expect(turned.at(-1)).toMatchObject({ height: 0, caret: 0 });
 });
@@ -188,7 +189,7 @@ test("reduced motion opens sidebar categories at once", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/components/menu");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-  const frames = await sampleCategory(page, "Buttons & Actions");
+  const frames = await sampleCategory(page, "Buttons");
   const full = frames.at(-1)!.height;
   expect(full).toBeGreaterThan(50);
   for (const { height, caret } of frames) {
@@ -214,7 +215,7 @@ test("reduced motion switches instantly and mobile navigation closes after selec
   expect(positions.indicator).toBeCloseTo(positions.target, 1);
   await page.getByRole("button", { name: "Toggle Sidebar" }).click();
   const dialog = page.getByRole("dialog", { name: "Documentation" });
-  await dialog.getByRole("button", { name: "Buttons & Actions", exact: true }).click();
+  await dialog.getByRole("button", { name: "Buttons", exact: true }).click();
   await dialog.getByRole("link", { name: "Loading Button", exact: true }).click();
   await expect(page).toHaveURL(/\/components\/loading-button$/);
   await expect(dialog).not.toBeVisible();
@@ -222,7 +223,7 @@ test("reduced motion switches instantly and mobile navigation closes after selec
 });
 
 test("catalog and registry expose the installable component", async ({ page, request }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   await page.locator('.catalog-row-link[href="/components/menu"]').click();
   await expect(page.getByRole("heading", { name: "Menu", exact: true })).toBeVisible();
   const item = await (await request.get("/r/menu.json")).json();

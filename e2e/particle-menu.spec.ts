@@ -7,12 +7,12 @@ test.afterEach(async ({ page }) => {
 });
 
 for (const width of [1440, 390, 320]) {
-  test(`catalog row opens the demo at ${width}px`, async ({ page }) => {
+  test(`showcase title opens the demo at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/blocks");
+    await page.goto("/showcase");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
-    await page.getByRole("link", { name: "Particle Menu", exact: true }).click();
+    await page.locator(".showcase-piece").getByRole("link", { name: "Particle Menu", exact: true }).click();
     await expect(page).toHaveURL(/\/blocks\/particle-menu$/);
     await expect(page.getByRole("navigation", { name: "Particle menu demo" }).getByRole("button")).toHaveText(
       labels,

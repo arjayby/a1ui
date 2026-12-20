@@ -86,7 +86,7 @@ test("resizes without overflow and repaints inherited colors while paused", asyn
 });
 
 test("catalog lists the block with a working link", async ({ page }) => {
-  await page.goto("/blocks");
+  await page.goto("/extras");
   await page.getByRole("link", { name: "ASCII Terrain", exact: true }).click();
   await expect(page.getByRole("heading", { name: "ASCII Terrain", exact: true })).toBeVisible();
 });

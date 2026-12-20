@@ -17,8 +17,8 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { collections, getCollectionOf } from "@/lib/collections";
 import { Switch } from "@/registry/components/switch";
-import registry from "../../registry.json";
 
 export function GitHubLink() {
   return (
@@ -93,19 +93,14 @@ function SearchButton() {
   );
 }
 
-const pageTitles: Record<string, string> = {
-  "/agents": "Install with an agent",
-  "/components": "Components",
-  "/navigation": "Navigation",
-};
-
 export function DocsHeader() {
   const pathname = usePathname();
-  const item = registry.items.find(
-    ({ name, type }) => pathname === `/${type === "registry:block" ? "blocks" : "components"}/${name}`,
-  );
-  const group = item?.type === "registry:component" ? "Components" : "Blocks";
-  const title = item?.title ?? pageTitles[pathname] ?? "Blocks";
+  const collection = getCollectionOf(pathname);
+  const item = collection?.entries.find(({ href }) => href === pathname);
+  const title =
+    item?.title ??
+    collections.find(({ path }) => path === pathname)?.title ??
+    (pathname === "/agents" ? "Install with an agent" : "Documentation");
 
   return (
     <header className="docs-header">
@@ -118,12 +113,10 @@ export function DocsHeader() {
             <BreadcrumbLink render={<Link href="/" />}>Documentation</BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator className="hidden lg:block" />
-          {item ? (
+          {collection ? (
             <>
               <BreadcrumbItem className="hidden sm:inline-flex md:max-lg:hidden">
-                <BreadcrumbLink render={<Link href={group === "Components" ? "/components" : "/blocks"} />}>
-                  {group}
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<Link href={collection.path} />}>{collection.title}</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden sm:block md:max-lg:hidden" />
             </>

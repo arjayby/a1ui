@@ -24,6 +24,9 @@ const nextConfig = {
         { source: `/docs/components/${name}.md`, destination: `/docs/blocks/${name}.md`, permanent: true },
       ])
       .concat([
+        // The two catalogs became the Showcase, Basics and Extras collections.
+        { source: "/components", destination: "/basics", permanent: true },
+        { source: "/blocks", destination: "/showcase", permanent: true },
         { source: "/components/toggle-group", destination: "/components/chip-group", permanent: true },
         {
           source: "/docs/components/toggle-group.md",

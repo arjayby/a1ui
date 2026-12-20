@@ -55,7 +55,7 @@ test("waits until the field is left before showing an error", async ({ page }) =
 });
 
 test("ships a catalog entry, source, and agent guide", async ({ page, request }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   await page.locator('.catalog-row-link[href="/components/validated-input"]').click();
   await expect(page.getByRole("heading", { name: "Validated Input", exact: true })).toBeVisible();
   const item = await (await request.get("/r/validated-input.json")).json();

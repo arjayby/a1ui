@@ -179,7 +179,7 @@ test("keyboard holds work with reduced motion on mobile", async ({ page }) => {
 });
 
 test("the library links to an installable component and its API reference", async ({ page, request }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   await page.locator('.catalog-row-link[href="/components/confirm-button"]').click();
   await expect(
     page
@@ -188,7 +188,7 @@ test("the library links to an installable component and its API reference", asyn
   ).toHaveText("Confirm Button");
   await expect(
     page
-      .getByRole("navigation", { name: "Components", exact: true })
+      .getByRole("navigation", { name: "Basics", exact: true })
       .getByRole("link", { name: "Confirm Button", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   const buttons = page.locator(".component-demo-stage button");

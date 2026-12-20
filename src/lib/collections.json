@@ -1,0 +1,65 @@
+[
+  {
+    "id": "showcase",
+    "title": "Showcase",
+    "description": "Navigation worth playing with. Every piece still works as plain links and buttons.",
+    "categories": [
+      { "title": "Navigation", "slugs": ["card-vortex", "particle-menu", "arc-reel", "section-rail"] }
+    ]
+  },
+  {
+    "id": "basics",
+    "title": "Basics",
+    "description": "The everyday pieces, ready for a production app.",
+    "categories": [
+      {
+        "title": "Navigation",
+        "slugs": [
+          "tabs",
+          "menu",
+          "breadcrumb",
+          "pagination",
+          "dropdown-menu",
+          "context-menu",
+          "command-palette"
+        ]
+      },
+      { "title": "Buttons", "slugs": ["copy-button", "loading-button", "confirm-button", "icon-toggle"] },
+      {
+        "title": "Forms",
+        "slugs": [
+          "validated-input",
+          "password-input",
+          "otp-input",
+          "tag-input",
+          "checkbox",
+          "switch",
+          "radio-group",
+          "chip-group",
+          "segmented-control",
+          "slider",
+          "wheel-picker",
+          "select"
+        ]
+      },
+      {
+        "title": "Overlays",
+        "slugs": ["dialog", "alert-dialog", "sheet", "popover", "tooltip", "hover-card"]
+      },
+      { "title": "Feedback", "slugs": ["toast", "loader", "skeleton", "activity-pill", "task-steps"] },
+      {
+        "title": "Display",
+        "slugs": ["badge", "rolling-number", "avatar-group", "lightbox", "kbd", "accordion", "swipe-row"]
+      }
+    ]
+  },
+  {
+    "id": "extras",
+    "title": "Extras",
+    "description": "Text effects and ASCII art, for when a page needs decoration.",
+    "categories": [
+      { "title": "ASCII", "slugs": ["ascii-morph", "ascii-lens", "ascii-terrain"] },
+      { "title": "Text Effects", "slugs": ["text-scramble", "text-banner", "spiral-text", "shape-flow"] }
+    ]
+  }
+]

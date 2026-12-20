@@ -10,19 +10,15 @@ import { AsciiLens, type AsciiLensHandle } from "@/registry/blocks/ascii-lens";
 import { AsciiTerrain, type AsciiTerrainHandle } from "@/registry/blocks/ascii-terrain";
 import { ParticleMenu, type ParticleMenuItem } from "@/registry/blocks/particle-menu";
 import { SpiralText, type SpiralTextHandle } from "@/registry/blocks/spiral-text";
-import { TaskSteps, type TaskStep } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
 import { Checkbox } from "@/registry/components/checkbox";
 import { ChipGroup, ChipGroupItem } from "@/registry/components/chip-group";
 import { Kbd, KbdGroup } from "@/registry/components/kbd";
 import { Loader } from "@/registry/components/loader";
-import { Menu, MenuItem } from "@/registry/components/menu";
-import { Pagination } from "@/registry/components/pagination";
 import { RadioGroup, RadioGroupItem } from "@/registry/components/radio-group";
 import { RollingNumber } from "@/registry/components/rolling-number";
 import { Switch } from "@/registry/components/switch";
-import { Tabs, TabsList, TabsTrigger } from "@/registry/components/tabs";
 import { ValidatedInput } from "@/registry/components/validated-input";
 
 /** Counts up once every `interval` milliseconds while the preview is mounted. */
@@ -169,7 +165,7 @@ function ValidatedInputPreview() {
 }
 
 /** Small, self-running versions of each demo, shown inside the landing page's Card Vortex cards. */
-export const componentPreviews: Record<string, () => ReactNode> = {
+export const basicsPreviews: Record<string, () => ReactNode> = {
   switch: SwitchPreview,
   checkbox: CheckboxPreview,
   "radio-group": RadioGroupPreview,
@@ -270,22 +266,6 @@ function SpiralTextPreview() {
   );
 }
 
-const stepLabels = ["Build", "Deploy"];
-
-function TaskStepsPreview() {
-  const tick = useTick(900);
-  const phase = tick % (stepLabels.length * 2 + 2);
-  const steps: TaskStep[] = stepLabels.map((label, index) => {
-    const at = phase - index * 2;
-    return { id: label, label, status: at >= 2 ? "done" : at >= 0 ? "running" : "pending" };
-  });
-  return (
-    <Fit zoom={0.8}>
-      <TaskSteps steps={steps} className="w-full" />
-    </Fit>
-  );
-}
-
 // The path a pointer takes over the image, as fractions of its width and height. Null lifts it away.
 const lensPath: ([number, number] | null)[] = [
   [0.28, 0.4],
@@ -373,25 +353,22 @@ function ParticleMenuPreview() {
   );
 }
 
-/** In ring order: the first sits at the top and the rest go round clockwise. */
-export const blockPreviews: Record<string, () => ReactNode> = {
-  "particle-menu": ParticleMenuPreview,
-  "arc-reel": ArcReelPreview,
-  "ascii-terrain": AsciiTerrainPreview,
-  "text-scramble": TextScramblePreview,
-  "spiral-text": SpiralTextPreview,
-  "task-steps": TaskStepsPreview,
+export const extrasPreviews: Record<string, () => ReactNode> = {
   "ascii-lens": AsciiLensPreview,
   "text-banner": TextBannerPreview,
+  "spiral-text": SpiralTextPreview,
+  "ascii-terrain": AsciiTerrainPreview,
+  "text-scramble": TextScramblePreview,
 };
 
-// Navigation: the pieces the site leads with.
+// Showcase: the pieces the site leads with.
 
 function CardVortexPreview() {
   // Drawn, not live: the block's cards are links, and a link can't hold another link.
-  const tick = useTick(1400);
+  // It closes for one beat in four, so the card is rarely caught empty.
+  const tick = useTick(700);
   return (
-    <span className="landing-preview-vortex" data-open={tick % 2 === 0 ? "" : undefined}>
+    <span className="landing-preview-vortex" data-open={tick % 4 < 3 ? "" : undefined}>
       {Array.from({ length: 6 }, (_, index) => (
         <i key={index} style={{ "--turn": `${index * 60}deg` } as CSSProperties} />
       ))}
@@ -399,66 +376,24 @@ function CardVortexPreview() {
   );
 }
 
-const tabLabels = ["Work", "About"];
+const RAIL_TICKS = 5;
 
-function TabsPreview() {
-  const tick = useTick(1200);
+function SectionRailPreview() {
+  // Drawn for the same reason: the rail is a list of links. The marked tick moves down the page.
+  const tick = useTick(800);
   return (
-    <Fit zoom={0.85}>
-      <Tabs value={tabLabels[tick % tabLabels.length]}>
-        <TabsList aria-label="Pages">
-          {tabLabels.map((label) => (
-            <TabsTrigger key={label} value={label}>
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
-    </Fit>
+    <span className="landing-preview-rail">
+      {Array.from({ length: RAIL_TICKS }, (_, index) => (
+        <i key={index} data-active={tick % RAIL_TICKS === index ? "" : undefined} />
+      ))}
+    </span>
   );
 }
 
-const pageSteps = [1, 2, 3, 2];
-
-function PaginationPreview() {
-  const tick = useTick(1000);
-  return (
-    <Fit zoom={0.7}>
-      {/* The card has room for the numbers and arrows only. */}
-      <Pagination
-        page={pageSteps[tick % pageSteps.length]}
-        pageCount={3}
-        previousLabel=""
-        nextLabel=""
-        aria-label="Pages"
-      />
-    </Fit>
-  );
-}
-
-const menuLabels = ["Home", "Work"];
-
-function MenuPreview() {
-  const tick = useTick(1100);
-  return (
-    <Fit zoom={0.8}>
-      <Menu value={menuLabels[tick % menuLabels.length]} className="flex w-28 flex-col gap-0.5">
-        {menuLabels.map((label) => (
-          <MenuItem key={label} value={label} className="flex h-8 items-center rounded-md px-4 text-sm">
-            {label}
-          </MenuItem>
-        ))}
-      </Menu>
-    </Fit>
-  );
-}
-
-/** In ring order, like the blocks above. */
-export const navigationPreviews: Record<string, () => ReactNode> = {
+/** In ring order: the first sits at the top and the rest go round clockwise. */
+export const showcasePreviews: Record<string, () => ReactNode> = {
   "card-vortex": CardVortexPreview,
   "particle-menu": ParticleMenuPreview,
-  tabs: TabsPreview,
   "arc-reel": ArcReelPreview,
-  pagination: PaginationPreview,
-  menu: MenuPreview,
+  "section-rail": SectionRailPreview,
 };

@@ -5,7 +5,7 @@ import { DocsToc } from "@/components/docs-toc";
 import { getMDXComponents } from "@/components/mdx";
 import { Badge } from "@/components/ui/badge";
 import { componentMetadata } from "@/lib/doc-metadata";
-import { componentsGroup, docStructuredData, JsonLd } from "@/lib/seo";
+import { docStructuredData, JsonLd } from "@/lib/seo";
 import { source } from "@/lib/source";
 
 export const metadata = componentMetadata("tabs");
@@ -19,7 +19,6 @@ export default function TabsPage() {
     <article className="docs-article">
       <JsonLd
         data={docStructuredData({
-          group: componentsGroup,
           title: page.data.title,
           description: page.data.description ?? "",
           path: "/components/tabs",

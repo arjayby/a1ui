@@ -1,3 +1,5 @@
+import collections from "../../src/lib/collections.json" with { type: "json" };
+
 export function installCommands(url) {
   return [
     `npm: npx shadcn@latest add ${url} --yes`,
@@ -69,7 +71,7 @@ export function renderBlockGuide(item, mdx, siteUrl) {
 export function renderAgentIndex(registry, siteUrl) {
   return `# a1ui
 
-> Playful navigation for React, such as Card Vortex and Particle Menu, plus the animated components and blocks that go with it. Installed as editable source through the shadcn CLI.
+> Playful navigation for React, such as Card Vortex and Particle Menu, plus everyday components for production apps and a few decorative extras. Installed as editable source through the shadcn CLI.
 
 ## Supported projects
 
@@ -91,15 +93,24 @@ ${installCommands(`${siteUrl}/r/NAME.json`)}
 7. Adapt the documented example to the requested page. Use the target project's actual import aliases, state, data, and callbacks. Keep accessible labels and reduced-motion behavior. Preserve the app's theme; check the guide for CSS tokens or font requirements. Demo artwork is not included.
 8. Run the project's typecheck, lint, and build scripts where available. Render the result, check browser errors and styling, and exercise the primary interaction. Report the selected block, changed files, checks, and any missing integration data.
 
-## Components and blocks
+## Catalog
 
-${[...registry.items]
-  .sort((a, b) => a.title.localeCompare(b.title))
-  .map(
-    (item) =>
-      `- [${item.title}](${siteUrl}/docs/${item.type === "registry:block" ? "blocks" : "components"}/${item.name}.md): ${item.description} ${item.meta.a1ui.useCases.join(" ")}`,
+${collections
+  .map(({ title, description, categories }) =>
+    [
+      `### ${title}`,
+      description,
+      categories
+        .flatMap(({ slugs }) => slugs)
+        .map((slug) => registry.items.find(({ name }) => name === slug))
+        .map(
+          (item) =>
+            `- [${item.title}](${siteUrl}/docs/${item.type === "registry:block" ? "blocks" : "components"}/${item.name}.md): ${item.description} ${item.meta.a1ui.useCases.join(" ")}`,
+        )
+        .join("\n"),
+    ].join("\n\n"),
   )
-  .join("\n")}
+  .join("\n\n")}
 
 ## Optional shadcn MCP setup
 

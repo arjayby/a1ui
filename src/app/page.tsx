@@ -4,9 +4,7 @@ import Link from "next/link";
 import { HydrationMarker } from "@/components/hydration-marker";
 import { LandingMenu } from "@/components/landing-menu";
 import { ThemeSwitch } from "@/components/site-navigation";
-import { blocks } from "@/lib/block-catalog";
-import { components } from "@/lib/component-catalog";
-import { navigation } from "@/lib/navigation-catalog";
+import { collections } from "@/lib/collections";
 import {
   absoluteUrl,
   author,
@@ -70,7 +68,7 @@ export default function HomePage() {
         </p>
         <footer className="landing-card-footer">
           <span>
-            {navigation.length} for navigation · {components.length + blocks.length} in all
+            {collections.reduce((total, { entries }) => total + entries.length, 0)} pieces · MIT licensed
           </span>
           <ThemeSwitch />
         </footer>

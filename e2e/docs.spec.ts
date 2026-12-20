@@ -17,13 +17,11 @@ function settledScroll(page: Page) {
   );
 }
 
-test("catalog opens block documentation in the agreed order", async ({ page }) => {
-  await page.goto("/blocks");
+test("showcase opens block documentation in the agreed order", async ({ page }) => {
+  await page.goto("/showcase");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
-  await expect(page.getByRole("heading", { name: "Blocks", exact: true })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Section Rail/ }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /Spiral Text/ }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Showcase", exact: true })).toBeVisible();
 
   await page
     .getByRole("link", { name: /Section Rail/ })
@@ -44,7 +42,7 @@ test("catalog opens block documentation in the agreed order", async ({ page }) =
 test("selected block navigation is marked with a dot and keeps its text color", async ({ page }) => {
   await page.goto("/blocks/section-rail");
   const activeLink = page
-    .getByRole("navigation", { name: "Blocks" })
+    .getByRole("navigation", { name: "Showcase" })
     .getByRole("link", { name: "Section Rail" });
 
   const colors = await activeLink.evaluate((element) => {
@@ -73,17 +71,17 @@ test("selected block navigation is marked with a dot and keeps its text color", 
   });
 });
 
-test("desktop sidebar can scroll to its final block", async ({ page }) => {
+test("desktop sidebar can scroll to its final entry", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
-  await page.goto("/blocks");
+  await page.goto("/extras");
 
   const sidebar = page.locator('[data-sidebar="content"]');
-  const blocksNav = page.getByRole("navigation", { name: "Blocks" });
-  const closed = blocksNav.locator('button[aria-expanded="false"]');
+  const extrasNav = page.getByRole("navigation", { name: "Extras" });
+  const closed = extrasNav.locator('button[aria-expanded="false"]');
   while ((await closed.count()) > 0) await closed.first().click();
-  const finalLink = blocksNav.getByRole("link").last();
-  // Status is the last category in the block catalog, and Task Steps its last block.
-  await expect(finalLink).toHaveText("Task Steps");
+  const finalLink = extrasNav.getByRole("link").last();
+  // Text Effects is the last category in Extras, and Shape Flow its last entry.
+  await expect(finalLink).toHaveText("Shape Flow");
 
   // The categories are still opening, so the end moves down for a moment.
   await expect
@@ -97,7 +95,7 @@ test("desktop sidebar can scroll to its final block", async ({ page }) => {
 });
 
 test("search finds block documentation", async ({ page }) => {
-  await page.goto("/blocks");
+  await page.goto("/extras");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page.getByRole("button", { name: "Search documentation" })).toHaveCount(1);
   await page.locator("header").getByRole("button", { name: "Search documentation" }).click();
@@ -109,7 +107,7 @@ test("search finds block documentation", async ({ page }) => {
 
 test("mobile sidebar opens, navigates, closes, and restores focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/blocks");
+  await page.goto("/extras");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
   await expect(page.getByRole("button", { name: "Search documentation" })).toBeVisible();
@@ -128,14 +126,14 @@ test("mobile sidebar opens, navigates, closes, and restores focus", async ({ pag
   await expect(trigger).toBeFocused();
 });
 
-test("desktop sidebar stays open while component categories collapse", async ({ page }) => {
+test("desktop sidebar stays open while categories collapse", async ({ page }) => {
   await page.goto("/components/dialog");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const sidebar = page.locator('[data-slot="sidebar-container"]');
-  const components = page.getByRole("navigation", { name: "Components", exact: true });
-  const overlays = components.getByRole("button", { name: "Overlays", exact: true });
-  const activeComponent = components.getByRole("link", { name: "Dialog", exact: true });
-  await expect(components.getByRole("link", { name: "Copy Button", exact: true })).not.toBeVisible();
+  const basics = page.getByRole("navigation", { name: "Basics", exact: true });
+  const overlays = basics.getByRole("button", { name: "Overlays", exact: true });
+  const activeComponent = basics.getByRole("link", { name: "Dialog", exact: true });
+  await expect(basics.getByRole("link", { name: "Copy Button", exact: true })).not.toBeVisible();
   await expect(activeComponent).toBeVisible();
   await overlays.click();
   await expect(activeComponent).not.toBeVisible();
@@ -150,7 +148,7 @@ test("desktop sidebar stays open while component categories collapse", async ({ 
 for (const method of ["button", "shortcut"]) {
   test(`mobile search via ${method} leaves the selected page visible`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/blocks");
+    await page.goto("/extras");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     const sidebar = page.getByRole("dialog", { name: "Documentation", exact: true });
     if (method === "button") {

@@ -177,7 +177,7 @@ test("honors live reduced motion and keeps both theme and responsive geometry", 
 });
 
 test("catalog lists the block and links to its demo", async ({ page }) => {
-  await page.goto("/blocks");
+  await page.goto("/extras");
   await page.getByRole("link", { name: "ASCII Morph", exact: true }).click();
   await expect(page.getByRole("button", { name: "Change ASCII shape" })).toBeVisible();
 });

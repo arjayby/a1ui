@@ -110,15 +110,15 @@ test("documentation shares the component geometry in both themes", async ({ page
     await expect(page.getByRole("tab", { name: "Usage", exact: true })).toHaveCSS("font-family", /^Inter/);
     await expect(
       page
-        .getByRole("navigation", { name: "Components", exact: true })
-        .getByRole("button", { name: "Buttons & Actions", exact: true }),
+        .getByRole("navigation", { name: "Basics", exact: true })
+        .getByRole("button", { name: "Buttons", exact: true }),
     ).toHaveCSS("font-family", /^Inter/);
     await page.getByRole("switch", { name: "Dark theme" }).click();
   }
 });
 
 test("the status bar colour follows the theme switch, reloads and navigation", async ({ page }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const themeColor = page.locator('meta[name="theme-color"]');
   await expect(themeColor).toHaveAttribute("content", "#f9f9f9");
@@ -219,7 +219,7 @@ test.describe("on a phone", () => {
   });
 
   test("the site's own hover styles wait for a pointer that can hover", async ({ page }) => {
-    for (const path of ["/", "/components"]) {
+    for (const path of ["/", "/basics"]) {
       await page.goto(path);
       const ungated = await page.evaluate(() => {
         const found: string[] = [];
@@ -281,7 +281,7 @@ test.describe("on a phone in landscape", () => {
 });
 
 test("the logo and the toolbar share a centre line, also while the page scrolls", async ({ page }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   const centre = async (selector: string) => {
     const { y, height } = (await page.locator(selector).first().boundingBox())!;
     return y + height / 2;
@@ -298,7 +298,7 @@ test("the logo and the toolbar share a centre line, also while the page scrolls"
 });
 
 test("the sidebar's group titles and rows start on the logo's left edge", async ({ page }) => {
-  await page.goto("/components");
+  await page.goto("/basics");
   const textStart = (selector: string) =>
     page
       .locator(selector)

@@ -6,7 +6,7 @@ test("home introduces the library and its menu opens each section", async ({ pag
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Menus worth playing with");
   await expect(page.locator('[data-sidebar="sidebar"]')).toHaveCount(0);
   const menu = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(menu.getByRole("link")).toHaveText(["Navigation", "Components", "Blocks", "GitHub"], {
+  await expect(menu.getByRole("link")).toHaveText(["Showcase", "Basics", "Extras", "GitHub"], {
     ignoreCase: true,
   });
   await expect(page.getByRole("link", { name: "install it with your agent" })).toHaveAttribute(
@@ -18,17 +18,17 @@ test("home introduces the library and its menu opens each section", async ({ pag
     "https://github.com/arjayby/a1ui",
   );
 
-  await menu.getByRole("link", { name: "Components", exact: true }).click();
-  await expect(page).toHaveURL(/\/components$/);
-  await expect(page.getByRole("heading", { name: "Components", exact: true })).toBeVisible();
+  await menu.getByRole("link", { name: "Basics", exact: true }).click();
+  await expect(page).toHaveURL(/\/basics$/);
+  await expect(page.getByRole("heading", { name: "Basics", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "a1ui", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Menus worth playing with");
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Blocks", exact: true })
+    .getByRole("link", { name: "Extras", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/blocks$/);
-  await expect(page.getByRole("heading", { name: "Blocks", exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/extras$/);
+  await expect(page.getByRole("heading", { name: "Extras", exact: true })).toBeVisible();
 });
 
 test("the monogram morphs when clicked", async ({ page }) => {
@@ -52,7 +52,7 @@ for (const width of [1440, 390, 320]) {
       await expect(page.locator("html")).toHaveClass(new RegExp(theme));
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       const menu = page.getByRole("navigation", { name: "Main navigation" });
-      for (const name of ["Navigation", "Components", "Blocks", "GitHub"]) {
+      for (const name of ["Showcase", "Basics", "Extras", "GitHub"]) {
         const link = menu.getByRole("link", { name, exact: true });
         await link.scrollIntoViewIfNeeded();
         await expect(link).toBeVisible();
@@ -62,7 +62,7 @@ for (const width of [1440, 390, 320]) {
   });
 }
 
-const menuItems = ["Navigation", "Components", "Blocks", "GitHub"];
+const menuItems = ["Showcase", "Basics", "Extras", "GitHub"];
 
 for (const [width, height] of [
   [1340, 800],
@@ -75,7 +75,7 @@ for (const [width, height] of [
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
     const menu = page.getByRole("navigation", { name: "Main navigation" });
-    for (const name of ["Navigation", "Components", "Blocks"]) {
+    for (const name of ["Showcase", "Basics", "Extras"]) {
       await menu.getByRole("link", { name, exact: true }).hover();
       const ring = page.locator('.landing-menu [data-card-vortex][data-state="open"]');
       await expect(ring).toHaveCount(1);
@@ -109,7 +109,7 @@ test("on a compact screen the other menu items step back while a ring is open", 
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   const items = page.locator(".landing-menu > ul > li");
-  await page.getByRole("link", { name: "Navigation", exact: true }).hover();
+  await page.getByRole("link", { name: "Showcase", exact: true }).hover();
   await expect(items.nth(0)).toHaveCSS("opacity", "1");
   for (const index of [1, 2, 3]) await expect(items.nth(index)).toHaveCSS("opacity", "0");
   await page.mouse.move(2, 2);

@@ -80,8 +80,8 @@ test("copy prompts support both discovery and a chosen block", async ({ page, co
 test("each catalog copies a discovery prompt for its own kind", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   for (const [path, kind] of [
-    ["/blocks", "block"],
-    ["/components", "component"],
+    ["/extras", "block"],
+    ["/basics", "component"],
   ]) {
     await page.goto(path);
     await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
