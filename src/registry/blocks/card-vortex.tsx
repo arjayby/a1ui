@@ -69,7 +69,8 @@ const LIFT = settle(0.24);
 const PRESS = settle(0.12);
 const surfaceVariants: Variants = {
   hover: { scale: 1.05 },
-  focus: { scale: 1.05 },
+  // Tab is pressed many times in a row, so a focused card is lifted at once.
+  focus: { scale: 1.05, transition: { duration: 0 } },
   press: { scale: 0.98, transition: PRESS },
 };
 const iconVariants: Variants = { hover: { scale: 1.1 } };
@@ -102,12 +103,15 @@ function VortexCard({
   index,
   count,
   open,
+  instant,
   geometry,
 }: {
   item: CardVortexItem;
   index: number;
   count: number;
   open: boolean;
+  /** The keyboard opened or closed the ring, so the card is placed or hidden at once. */
+  instant: boolean;
   geometry: Geometry;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
@@ -161,6 +165,10 @@ function VortexCard({
     // Cards enter one after another and leave in reverse order. Both springs are
     // critically damped and start from the current value. Only a card at rest waits
     // its turn: one that is already moving turns round at once, so it never stalls.
+    if (instant) {
+      progress.jump(open ? 1 : 0);
+      return;
+    }
     const p = progress.get();
     const fromRest = open ? p <= 0.001 : p >= 0.999;
     const controls = reducedMotion
@@ -179,7 +187,7 @@ function VortexCard({
             delay: fromRest ? (count - 1 - index) * 0.01 : 0,
           });
     return () => controls.stop();
-  }, [open, index, count, reducedMotion, progress]);
+  }, [open, instant, index, count, reducedMotion, progress]);
 
   // The link names the gestures; the surface and the icon inside it answer them. Motion
   // has nothing to animate on the link itself, so its transform stays with paint above.
@@ -247,6 +255,8 @@ export function CardVortex({
   const skipFocusOpen = useRef(false);
   const navId = useId();
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  /** Whether the keyboard made the last change, so the ring opens or closes without the vortex. */
+  const [instant, setInstant] = useState(false);
   const [layout, setLayout] = useState<Layout>({
     fit: 1,
     reach: 0,
@@ -303,9 +313,10 @@ export function CardVortex({
   }, [radius]);
 
   const setOpen = useCallback(
-    (next: boolean) => {
+    (next: boolean, keyboard = false) => {
       if (closeTimer.current) clearTimeout(closeTimer.current);
       closeTimer.current = null;
+      setInstant(keyboard);
       setUncontrolledOpen(next);
       if (next !== open) onOpenChange?.(next);
     },
@@ -384,12 +395,14 @@ export function CardVortex({
         } catch {
           // Older engines without :focus-visible open on any focus.
         }
-        if (keyboard) setOpen(true);
+        if (keyboard) setOpen(true, true);
       }}
       onBlur={(event) => {
         const root = event.currentTarget;
-        if (root.contains(event.relatedTarget)) return;
-        if (!root.matches(":hover")) setOpen(false);
+        // A press outside has already closed it, and that close keeps its animation.
+        if (!open || root.contains(event.relatedTarget)) return;
+        // Focus that leaves for somewhere else on the page went there by the keyboard.
+        if (!root.matches(":hover")) setOpen(false, event.relatedTarget !== null);
       }}
       onKeyDown={(event) => {
         if (event.key !== "Escape" || !open) return;
@@ -400,7 +413,7 @@ export function CardVortex({
           triggerRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
           skipFocusOpen.current = false;
         }
-        setOpen(false);
+        setOpen(false, true);
       }}
     >
       {/* Covers the ring while it is open so the pointer can cross the gaps between
@@ -446,6 +459,7 @@ export function CardVortex({
             index={index}
             count={items.length}
             open={open}
+            instant={instant}
             geometry={{
               fit: layout.fit,
               offsetX: layout.offsetX,

@@ -263,6 +263,21 @@ describe("CardVortex", () => {
     expect(root()).toHaveAttribute("data-state", "closed");
   });
 
+  it("closes at once on Escape, without the vortex", async () => {
+    renderVortex();
+    const card = document.querySelector<HTMLElement>("[data-card-vortex-card]")!;
+    const button = screen.getByRole("button", { name: "Work" });
+    fireEvent.pointerEnter(trigger(), mouse);
+    await settle();
+    expect(card.style.opacity).toBe("1");
+
+    // One frame later every card is already hidden.
+    fireEvent.keyDown(button, { key: "Escape" });
+    await act(() => vi.advanceTimersByTimeAsync(16));
+    expect(Number(card.style.opacity)).toBe(0);
+    expect(card.style.visibility).toBe("hidden");
+  });
+
   it("follows the open prop when controlled", () => {
     const { rerender } = renderVortex({ open: true });
     expect(root()).toHaveAttribute("data-state", "open");

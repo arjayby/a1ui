@@ -68,6 +68,7 @@ export function WorkLink() {
 
 - The cards are ordinary links inside a `nav` named by `ariaLabel`. While the ring is closed they are hidden from the keyboard and from screen readers.
 - Focusing the trigger with the keyboard opens the ring, and Tab then moves through the cards in order. Escape closes it and returns focus to the trigger. Use a button or a link as the trigger so it can be focused.
+- The keyboard opens and closes the ring at once, without the vortex, and lifts a focused card at once, so Tab and Escape are never kept waiting.
 - The trigger's button or link gets `aria-expanded` and `aria-controls` pointing at the cards' `nav`.
 - On a touch screen, a tap on the trigger opens the ring and a tap outside the cards closes it. If the trigger is a link, the first tap opens the ring and a second tap follows the link.
 - Under `prefers-reduced-motion`, the cards fade in at their final positions with no sliding or scaling. A card keeps its size under the pointer and focus, and dims while it is pressed.
