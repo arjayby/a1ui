@@ -459,12 +459,12 @@ function TidyPilePreview() {
 
 /** In ring order: the first sits at the top and the rest go round clockwise. */
 export const showcasePreviews: Record<string, () => ReactNode> = {
-  "card-vortex": CardVortexPreview,
   "particle-menu": ParticleMenuPreview,
-  "page-slivers": PageSliversPreview,
   "letter-wheel": LetterWheelPreview,
   "stretch-rail": StretchRailPreview,
+  "section-rail": SectionRailPreview,
+  "card-vortex": CardVortexPreview,
   "tidy-pile": TidyPilePreview,
   "film-reel": FilmReelPreview,
-  "section-rail": SectionRailPreview,
+  "page-slivers": PageSliversPreview,
 };

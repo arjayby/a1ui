@@ -18,20 +18,20 @@ import { collectionStructuredData, JsonLd, pageMetadata } from "@/lib/seo";
 
 const showcase = getCollection("showcase");
 
-// Particle Menu comes first: a closed Card Vortex is one small button on an empty stage.
+// In the same order as the Showcase list in collections.json.
 const demos = [
   { slug: "particle-menu", Demo: ParticleMenuDemo },
-  { slug: "card-vortex", Demo: CardVortexDemo },
-  { slug: "page-slivers", Demo: PageSliversDemo },
   { slug: "letter-wheel", Demo: LetterWheelDemo },
   { slug: "stretch-rail", Demo: StretchRailDemo },
   { slug: "dust-menu", Demo: DustMenuDemo },
   { slug: "thread-index", Demo: ThreadIndexDemo },
+  { slug: "section-rail", Demo: SectionRailDemo },
+  { slug: "card-vortex", Demo: CardVortexDemo },
   { slug: "tidy-pile", Demo: TidyPileDemo },
   { slug: "film-reel", Demo: FilmReelDemo },
   { slug: "tick-dial", Demo: TickDialDemo },
+  { slug: "page-slivers", Demo: PageSliversDemo },
   { slug: "flip-ring", Demo: FlipRingDemo },
-  { slug: "section-rail", Demo: SectionRailDemo },
 ];
 
 export const metadata: Metadata = pageMetadata({

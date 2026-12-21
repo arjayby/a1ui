@@ -7,18 +7,18 @@
       {
         "title": "Navigation",
         "slugs": [
-          "card-vortex",
           "particle-menu",
-          "page-slivers",
           "letter-wheel",
           "stretch-rail",
           "dust-menu",
           "thread-index",
+          "section-rail",
+          "card-vortex",
           "tidy-pile",
           "film-reel",
           "tick-dial",
-          "flip-ring",
-          "section-rail"
+          "page-slivers",
+          "flip-ring"
         ]
       }
     ]

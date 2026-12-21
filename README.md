@@ -8,20 +8,20 @@
 
 ## What's inside
 
-**[Showcase](https://ui.arjayby1.xyz/showcase)**: navigation worth playing with. The homepage menu above is the first two together.
+**[Showcase](https://ui.arjayby1.xyz/showcase)**: navigation worth playing with. The homepage menu above is Particle Menu and Card Vortex together.
 
-- [Card Vortex](https://ui.arjayby1.xyz/blocks/card-vortex): a ring of link cards that fans out from any element on hover, focus or tap.
 - [Particle Menu](https://ui.arjayby1.xyz/blocks/particle-menu): grainy symbols that scatter around the pointer and spring back into place.
-- [Page Slivers](https://ui.arjayby1.xyz/blocks/page-slivers): a row of pages cut into slivers that widen under the pointer and open when you choose one.
 - [Letter Wheel](https://ui.arjayby1.xyz/blocks/letter-wheel): a ring of letters that turns with a long list, and scrolls it when you spin it.
 - [Stretch Rail](https://ui.arjayby1.xyz/blocks/stretch-rail): a scrollbar of dotted shapes that stretch where you are on the page.
 - [Dust Menu](https://ui.arjayby1.xyz/blocks/dust-menu): words made of dust that clear into letters around the pointer.
 - [Thread Index](https://ui.arjayby1.xyz/blocks/thread-index): two lists tied together by strings you can strum.
+- [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.
+- [Card Vortex](https://ui.arjayby1.xyz/blocks/card-vortex): a ring of link cards that fans out from any element on hover, focus or tap.
 - [Tidy Pile](https://ui.arjayby1.xyz/blocks/tidy-pile): a heap of link cards to throw around, and tidy into rows with one press.
 - [Film Reel](https://ui.arjayby1.xyz/blocks/film-reel): a strip of frames that curls around a drum under a full-frame stage.
 - [Tick Dial](https://ui.arjayby1.xyz/blocks/tick-dial): a dial of links that clicks round one item at a time, with each item's picture beside it.
+- [Page Slivers](https://ui.arjayby1.xyz/blocks/page-slivers): a row of pages cut into slivers that widen under the pointer and open when you choose one.
 - [Flip Ring](https://ui.arjayby1.xyz/blocks/flip-ring): a ring of link cards that flip over as you spin it, with the one on top open.
-- [Section Rail](https://ui.arjayby1.xyz/blocks/section-rail): a compact rail that tracks progress through a page.
 
 **[Basics](https://ui.arjayby1.xyz/basics)**: the everyday pieces, ready for a production app. Tabs, menus, forms, overlays, toasts and more.
 

@@ -6,17 +6,17 @@ test("the showcase runs all twelve pieces live", async ({ page }) => {
   const pieces = page.locator(".showcase-piece");
   await expect(pieces.getByRole("heading", { level: 2 })).toHaveText([
     "Particle Menu",
-    "Card Vortex",
-    "Page Slivers",
     "Letter Wheel",
     "Stretch Rail",
     "Dust Menu",
     "Thread Index",
+    "Section Rail",
+    "Card Vortex",
     "Tidy Pile",
     "Film Reel",
     "Tick Dial",
+    "Page Slivers",
     "Flip Ring",
-    "Section Rail",
   ]);
   await expect(pieces.locator(".demo-frame")).toHaveCount(12);
   await pieces.getByRole("button", { name: "Blocks", exact: true }).hover();

@@ -23,10 +23,8 @@ test("showcase opens block documentation in the agreed order", async ({ page }) 
 
   await expect(page.getByRole("heading", { name: "Showcase", exact: true })).toBeVisible();
 
-  await page
-    .getByRole("link", { name: /Section Rail/ })
-    .last()
-    .click();
+  // Some demos link to Section Rail too, so go through its heading.
+  await page.getByRole("heading", { level: 2, name: "Section Rail" }).getByRole("link").click();
   await expect(page).toHaveURL(/\/blocks\/section-rail$/);
   // The standard sections come in order; a block may add its own before the API reference.
   const sections = page.locator(".docs-article-body h2");
