@@ -4,7 +4,6 @@ import { CheckIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { z } from "zod";
 
-import { DemoPicture, type DemoScene } from "@/components/block-demos/demo-picture";
 import { FilmReel, type FilmReelItem } from "@/registry/blocks/film-reel";
 import { AsciiLens, type AsciiLensHandle } from "@/registry/blocks/ascii-lens";
 import { AsciiTerrain, type AsciiTerrainHandle } from "@/registry/blocks/ascii-terrain";
@@ -182,33 +181,28 @@ function TextBannerPreview() {
   return <TextBanner items={["a1ui", "Blocks"]} speed={30} className="landing-preview-banner w-full" />;
 }
 
-const reelScenes: DemoScene[] = [
-  "isola-bella",
-  "hudson-river-scene",
-  "from-jerusalem",
-  "haverstraw-bay",
-  "mount-starr-king",
-  "view-near-newport",
-];
-const reelItems: FilmReelItem[] = reelScenes.map((scene) => ({
-  id: scene,
+// Ink patterns instead of pictures, so the reel matches the drawn cards around it.
+const reelInks = ["dots", "tint", "stripes", "shade", "diagonal", "lines"];
+const reelItems: FilmReelItem[] = reelInks.map((ink) => ({
+  id: ink,
   title: "",
-  image: <DemoPicture scene={scene} sizes="64px" />,
+  image: <i data-ink={ink} />,
 }));
 
 function FilmReelPreview() {
   const ref = useRef<HTMLSpanElement>(null);
-  // The reel has no autoplay, so the preview steps it with its own arrow key on a beat. A click
-  // on its next button would bubble up to the card's link and follow it.
+  // The reel has no autoplay, so the preview presses its next button on a beat. A press with a
+  // click count glides the strip along; without one the reel takes it for the keyboard and jumps.
   useEffect(() => {
     const timer = setInterval(() => {
-      const viewport = ref.current?.querySelector("[tabindex='0']");
-      viewport?.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      const next = ref.current?.querySelector("button[aria-label='Next frame']");
+      next?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
     }, 1600);
     return () => clearInterval(timer);
   }, []);
   return (
-    <span ref={ref} className="landing-preview-reel">
+    // The press bubbles up to the card, which is a link, so it must not follow it.
+    <span ref={ref} className="landing-preview-reel" onClick={(event) => event.preventDefault()}>
       <FilmReel items={reelItems} initialIndex={1} ariaLabel="" />
     </span>
   );

@@ -282,6 +282,28 @@
 .landing-preview-reel [data-film-reel-caption] {
   display: none;
 }
+/* Its pictures are plain, dotted and striped ink, like the drawn cards beside it. */
+.landing-preview-reel i {
+  display: block;
+}
+.landing-preview-reel i[data-ink="dots"] {
+  background: radial-gradient(circle, var(--foreground) 1px, transparent 1.4px) center / 5px 5px;
+}
+.landing-preview-reel i[data-ink="tint"] {
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.landing-preview-reel i[data-ink="stripes"] {
+  background: repeating-linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px 4px);
+}
+.landing-preview-reel i[data-ink="shade"] {
+  background: color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+.landing-preview-reel i[data-ink="diagonal"] {
+  background: repeating-linear-gradient(135deg, var(--foreground) 0 1px, transparent 1px 5px);
+}
+.landing-preview-reel i[data-ink="lines"] {
+  background: repeating-linear-gradient(var(--foreground) 0 1px, transparent 1px 4px);
+}
 /* Card Vortex in miniature: six cards that curve out from the middle and back. */
 .landing-preview-vortex {
   position: relative;
