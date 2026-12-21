@@ -309,6 +309,44 @@
       "docs": "Read http://localhost:3000/docs/blocks/section-rail.md for usage, required props, and integration instructions."
     },
     {
+      "name": "wind-text",
+      "type": "registry:block",
+      "title": "Wind Text",
+      "description": "Letters made of short threads that hang, stream and swing in a wind you can stir with the pointer.",
+      "dependencies": [
+        "clsx",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/registry/blocks/wind-text.tsx",
+          "type": "registry:component",
+          "target": "components/blocks/wind-text.tsx"
+        }
+      ],
+      "categories": [
+        "typography",
+        "animation",
+        "interactive"
+      ],
+      "meta": {
+        "a1ui": {
+          "useCases": [
+            "A headline or a few large words on a landing page, poster, or portfolio."
+          ],
+          "limitations": [
+            "For a few large words. Text under about 32px, or too long to draw, stays solid type. Plain text without links or markup, in one font and one colour."
+          ],
+          "requirements": [
+            "Supply text, a font size of 48px or more, and a pause control that sets wind to 0. Requires Tailwind CSS, Motion, Canvas 2D, ResizeObserver, and IntersectionObserver. Reduced motion holds the threads still, and higher contrast shows plain letters."
+          ],
+          "docsUrl": "http://localhost:3000/docs/blocks/wind-text.md",
+          "registryUrl": "http://localhost:3000/r/wind-text.json"
+        }
+      },
+      "docs": "Read http://localhost:3000/docs/blocks/wind-text.md for usage, required props, and integration instructions."
+    },
+    {
       "name": "spiral-text",
       "type": "registry:block",
       "title": "Spiral Text",

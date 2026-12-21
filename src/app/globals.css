@@ -1367,6 +1367,18 @@ h6 {
   }
 }
 
+.wind-text-demo {
+  display: grid;
+  min-height: 24rem;
+  place-items: center;
+  padding: 1rem;
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  text-align: center;
+}
+
 .spiral-demo {
   display: grid;
   place-items: center;

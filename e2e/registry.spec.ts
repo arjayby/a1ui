@@ -19,6 +19,7 @@ for (const [name, exportedComponent] of [
   ["text-scramble", "TextScramble"],
   ["text-banner", "TextBanner"],
   ["shape-flow", "ShapeFlow"],
+  ["wind-text", "WindText"],
 ]) {
   test(`registry serves ${name} source`, async ({ request }) => {
     const response = await request.get(`/r/${name}.json`);

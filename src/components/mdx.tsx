@@ -64,6 +64,7 @@ import { SwipeRowDemo } from "@/components/component-demos/swipe-row-demo";
 import { ParticleMenuDemo } from "@/components/block-demos/particle-menu-demo";
 import { TextScrambleDemo } from "@/components/block-demos/text-scramble-demo";
 import { TextBannerDemo } from "@/components/block-demos/text-banner-demo";
+import { WindTextDemo } from "@/components/block-demos/wind-text-demo";
 import { ShapeFlowDemo } from "@/components/block-demos/shape-flow-demo";
 import { TaskStepsDemo } from "@/components/block-demos/task-steps-demo";
 
@@ -136,6 +137,7 @@ export function getMDXComponents(components?: MDXComponents) {
     TaskStepsDemo,
     TextScrambleDemo,
     TextBannerDemo,
+    WindTextDemo,
     Tab: DocsTab,
     Tabs: DocsTabs,
     table: (props: ComponentProps<"table">) => (

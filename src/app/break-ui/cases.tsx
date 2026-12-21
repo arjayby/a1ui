@@ -22,6 +22,7 @@ import { FlipRing } from "@/registry/blocks/flip-ring";
 import { TaskSteps } from "@/registry/blocks/task-steps";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
+import { WindText } from "@/registry/blocks/wind-text";
 import {
   Accordion,
   AccordionContent,
@@ -756,6 +757,10 @@ function ScrambleCase({ data }: CaseProps) {
   return <TextScramble text={data.headline} className="text-xl" />;
 }
 
+function WindCase({ data }: CaseProps) {
+  return <WindText text={data.headline} className="text-5xl font-semibold" />;
+}
+
 function SpiralCase({ data }: CaseProps) {
   return <SpiralText text={data.spiral} rotating={false} />;
 }
@@ -810,5 +815,6 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "text-banner", title: "Text Banner", render: BannerCase },
   { id: "text-scramble", title: "Text Scramble", render: ScrambleCase },
   { id: "spiral-text", title: "Spiral Text", render: SpiralCase },
+  { id: "wind-text", title: "Wind Text", render: WindCase },
   { id: "film-reel", title: "Film Reel", render: ReelCase },
 ];

@@ -75,7 +75,10 @@
     "description": "Text effects and ASCII art, for when a page needs decoration.",
     "categories": [
       { "title": "ASCII", "slugs": ["ascii-morph", "ascii-lens", "ascii-terrain"] },
-      { "title": "Text Effects", "slugs": ["text-scramble", "text-banner", "spiral-text", "shape-flow"] }
+      {
+        "title": "Text Effects",
+        "slugs": ["text-scramble", "text-banner", "wind-text", "spiral-text", "shape-flow"]
+      }
     ]
   }
 ]
