@@ -76,7 +76,7 @@ export function Work() {
 ## Behaviour
 
 - **Dial.** The labels sit on the rim of a large wheel whose middle is off the left edge. The current label lies level, and the others tilt along the rim and fade the further they are from it.
-- **Turning.** Scroll over the dial, drag it up or down, or use the arrow keys. Each turn moves one item and clicks into place on a stiff spring. A quick flick carries it a little further. A turn can be caught mid-way.
+- **Turning.** Scroll over the dial or drag it up or down. Each turn moves one item and clicks into place on a stiff spring. A quick flick carries it a little further. A turn can be caught mid-way. The arrow keys turn it at once, with no spring, so keys pressed in a row are never kept waiting.
 - **Opening.** The level label opens on press. Pressing another label turns the dial to it first.
 - **Pictures.** The current item's picture fades in on the stage beside the dial. On a narrow block the stage sits above the dial.
 - **Ends.** Scrolling past the first or last item scrolls the page on. Dragged past an end, the dial follows less and less and springs back.

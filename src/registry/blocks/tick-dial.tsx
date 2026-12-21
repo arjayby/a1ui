@@ -131,18 +131,26 @@ export function TickDial({
   /** When the pointer last went down on the dial, so the focus a press brings is told apart. */
   const pressedAt = useRef(-Infinity);
   const reducedRef = useRef(reducedMotion);
+  /** Set while the keyboard turns the dial, so the pawl does not kick for a turn that is not shown. */
+  const still = useRef(false);
   useLayoutEffect(() => {
     reducedRef.current = reducedMotion;
   });
   const hasStage = items.some(({ image }) => image !== undefined && image !== null);
 
-  /** Turns the dial to an item: at once, or on the detent spring from wherever it is now. */
-  const turnTo = (index: number, velocity = position.getVelocity()) => {
+  /**
+   * Turns the dial to an item: at once, or on the detent spring from wherever it is now. The
+   * keyboard and screen readers turn it at once, since keys are pressed many times in a row.
+   */
+  const turnTo = (index: number, velocity = position.getVelocity(), instant = false) => {
     const next = clamp(index, 0, last);
     target.current = next;
     setCurrent(next);
-    if (reducedMotion) position.jump(next);
-    else animate(position, next, { ...DETENT, velocity: clamp(velocity, -24, 24) });
+    if (reducedMotion || instant) {
+      still.current = true;
+      position.jump(next);
+      still.current = false;
+    } else animate(position, next, { ...DETENT, velocity: clamp(velocity, -24, 24) });
     if (next !== reported.current) {
       reported.current = next;
       onIndexChange?.(next);
@@ -182,7 +190,7 @@ export function TickDial({
       lastTick = tick;
       // The pawl gives a little as each tick passes it.
       const pawl = pawlRef.current;
-      if (pawl && !reducedRef.current)
+      if (pawl && !reducedRef.current && !still.current)
         animate(pawl, { x: [-3, 0] }, { duration: 0.16, ease: [0.2, 0, 0, 1] });
     };
     paint();
@@ -257,7 +265,7 @@ export function TickDial({
     } else return;
     event.preventDefault();
     next = clamp(next, 0, last);
-    if (next !== from) turnTo(next);
+    if (next !== from) turnTo(next, 0, true);
     links()[next]?.focus({ preventScroll: true });
   };
 
@@ -408,7 +416,7 @@ export function TickDial({
                       // A screen reader moving to another label turns the dial to it. A press does that on
                       // click instead, so a tap on another label turns the dial and does not open it.
                       if (performance.now() - pressedAt.current < 1000 || index === target.current) return;
-                      turnTo(index, 0);
+                      turnTo(index, 0, true);
                     }}
                     onClick={(event) => {
                       if (event.defaultPrevented || !isPlainPress(event)) return;

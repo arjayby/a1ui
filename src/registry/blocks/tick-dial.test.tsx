@@ -130,9 +130,21 @@ describe("TickDial", () => {
     expect(links()[0]).toHaveFocus();
   });
 
+  it("turns at once from the keyboard, with no spring", async () => {
+    renderDial();
+    const frame = () => act(() => vi.advanceTimersByTimeAsync(16));
+    // One frame paints each turn, with nothing left to settle.
+    fireEvent.keyDown(links()[0], { key: "ArrowDown" });
+    await frame();
+    expect(turns()[0]).toBe(-12);
+    fireEvent.keyDown(links()[1], { key: "End" });
+    await frame();
+    expect(turns()[0]).toBe(-12 * (links().length - 1));
+  });
+
   it("clicks into place with an overshoot, rather than gliding", async () => {
     renderDial();
-    fireEvent.keyDown(links()[0], { key: "ArrowDown" });
+    fireEvent.click(links()[1], { detail: 1 });
     let furthest = 0;
     for (let step = 0; step < 40; step += 1) {
       await act(() => vi.advanceTimersByTimeAsync(16));
