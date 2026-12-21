@@ -401,13 +401,36 @@ describe("SectionRail", () => {
     render(<SectionRail sections={sections} />, { container: reactRoot });
     const link = screen.getByRole("link", { name: "Details" });
 
-    expect(fireEvent.click(link)).toBe(false);
+    expect(fireEvent.click(link, { detail: 1 })).toBe(false);
     expect(scroll).toHaveBeenCalledWith({ top: 118, behavior: reduced ? "instant" : "smooth" });
     expect(windowScroll).not.toHaveBeenCalled();
     expect(history).toHaveBeenCalledWith(window.history.state, "", expect.stringMatching(/#details$/));
 
     expect(fireEvent.click(link, { ctrlKey: true })).toBe(true);
     expect(scroll).toHaveBeenCalledTimes(1);
+  });
+
+  it("jumps straight to a section on Enter, as every keyboard action does", () => {
+    motionPreference.reduced = false;
+    const panel = document.createElement("div");
+    const reactRoot = document.createElement("div");
+    panel.style.overflowY = "auto";
+    Object.defineProperties(panel, {
+      clientHeight: { value: 200 },
+      scrollHeight: { value: 600 },
+      clientTop: { value: 2 },
+    });
+    panel.getBoundingClientRect = () => new DOMRect(0, 100, 100, 200);
+    const scroll = vi.fn();
+    panel.scrollTo = scroll;
+    panel.append(reactRoot);
+    document.body.append(panel);
+    addTrackedSection("details", 220, panel);
+    vi.spyOn(window.history, "replaceState").mockImplementation(() => {});
+    render(<SectionRail sections={sections} />, { container: reactRoot });
+    // Enter on a focused link clicks it with no pointer behind the click.
+    fireEvent.click(screen.getByRole("link", { name: "Details" }), { detail: 0 });
+    expect(scroll).toHaveBeenCalledWith({ top: 118, behavior: "instant" });
   });
 
   it("activates the last section when a scroll container reaches the bottom", async () => {

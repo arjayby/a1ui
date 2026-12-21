@@ -55,8 +55,8 @@ export function ArticlePage() {
 - **Tracking.** The active marker belongs to the last section whose top has crossed the reading line, which sits `activeOffset` of the way down the nearest scroll container, or the window when there is none. At the end of the scroll range the last section is active.
 - **Motion.** [Motion](https://motion.dev) drives every animation. Markers change length and opacity on a spring that settles without overshooting. A marker that is still moving heads for its new target from wherever it is, so the rail keeps up while you scroll or sweep the pointer along it.
 - **Press.** The marker you press shortens on pointer-down, or on Enter, and springs back on release.
-- **Labels.** A label grows out of its marker under the pointer or on keyboard focus, and returns along the same path when you move on.
-- **Jumps.** Inside a scroll container, choosing a marker scrolls only that container and updates the URL hash. It uses the browser's smooth scrolling, so the wheel, touch, or keyboard can take over at any point.
+- **Labels.** A label grows out of its marker under the pointer, and returns along the same path when you move on. Keyboard focus shows the label and stretches the markers at once, so Tab is never kept waiting.
+- **Jumps.** Inside a scroll container, choosing a marker scrolls only that container and updates the URL hash. It uses the browser's smooth scrolling, so the wheel, touch, or keyboard can take over at any point. Enter on a focused marker jumps straight there.
 
 ## Accessibility
 

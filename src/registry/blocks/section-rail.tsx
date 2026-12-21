@@ -32,6 +32,15 @@ const LABEL_SHOWN = { opacity: 1, x: 0, scale: 1 };
 const LABEL_HIDDEN = { opacity: 0, x: -4, scale: 0.96 };
 const LABEL_FADE: Transition = { duration: 0.12, ease: "easeOut" };
 const LABEL_SPRING: Transition = { ...SPRING, opacity: LABEL_FADE };
+// The keyboard moves the highlight many times in a row, so what it changes lands at once.
+const INSTANT: Transition = { duration: 0 };
+// A label the keyboard leaves goes at once. AnimatePresence hands this to the leaving label.
+const LABEL_EXIT: Variants = {
+  exit: ({ instant, hidden }: { instant: boolean; hidden: typeof LABEL_HIDDEN | { opacity: number } }) => ({
+    ...hidden,
+    transition: instant ? INSTANT : undefined,
+  }),
+};
 
 export interface SectionRailItem {
   id: string;
@@ -95,6 +104,16 @@ export function SectionRail({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
   const highlightedIndex = hoveredIndex ?? focusedIndex;
+  /** Whether the keyboard moved the highlight last. Any pointer, wheel or touch hands it back. */
+  const [keyed, setKeyed] = useState(false);
+
+  useEffect(() => {
+    if (!keyed) return;
+    const release = () => setKeyed(false);
+    const events = ["pointermove", "pointerdown", "wheel", "touchstart"] as const;
+    events.forEach((type) => window.addEventListener(type, release, { passive: true, once: true }));
+    return () => events.forEach((type) => window.removeEventListener(type, release));
+  }, [keyed]);
 
   useEffect(() => {
     const nav = navRef.current;
@@ -179,6 +198,7 @@ export function SectionRail({
               length={markerWidth}
               opacity={markerOpacity}
               reducedMotion={reducedMotion}
+              instant={keyed}
               onClick={(event) => {
                 if (
                   event.defaultPrevented ||
@@ -204,14 +224,16 @@ export function SectionRail({
                     target.getBoundingClientRect().top -
                     container.getBoundingClientRect().top -
                     container.clientTop,
-                  behavior: reducedMotion ? "instant" : "smooth",
+                  // Enter on a focused marker lands at once, as every keyboard action here does.
+                  behavior: reducedMotion || event.detail === 0 ? "instant" : "smooth",
                 });
                 window.history.replaceState(window.history.state, "", event.currentTarget.href);
               }}
               onHover={() => setHoveredIndex(index)}
-              onFocus={() => {
+              onFocus={(keyboard) => {
                 setHoveredIndex(null);
                 setFocusedIndex(index);
+                if (keyboard) setKeyed(true);
               }}
             />
           );
@@ -228,6 +250,7 @@ function SectionRailMarker({
   length,
   opacity,
   reducedMotion,
+  instant,
   onClick,
   onHover,
   onFocus,
@@ -236,9 +259,11 @@ function SectionRailMarker({
   length: number;
   opacity: number;
   reducedMotion: boolean;
+  /** The keyboard moved the highlight, so ticks and labels change at once. */
+  instant: boolean;
   onClick: MouseEventHandler<HTMLAnchorElement>;
   onHover: () => void;
-  onFocus: () => void;
+  onFocus: (keyboard: boolean) => void;
 }) {
   // The label shows under the pointer and on keyboard focus, as :hover and :focus-visible would.
   const [hovered, setHovered] = useState(false);
@@ -262,8 +287,9 @@ function SectionRailMarker({
         }}
         onPointerLeave={() => setHovered(false)}
         onFocus={(event) => {
-          setFocusVisible(isFocusVisible(event.currentTarget));
-          onFocus();
+          const keyboard = isFocusVisible(event.currentTarget);
+          setFocusVisible(keyboard);
+          onFocus(keyboard);
         }}
         onBlur={() => setFocusVisible(false)}
       >
@@ -274,15 +300,16 @@ function SectionRailMarker({
           initial={false}
           animate={{ scaleX: length / TICK_LENGTH, opacity }}
           variants={reducedMotion ? PRESS_FADE : PRESS}
-          transition={reducedMotion ? FADE : SPRING}
+          transition={instant ? INSTANT : reducedMotion ? FADE : SPRING}
         />
-        <AnimatePresence>
+        <AnimatePresence custom={{ instant, hidden: labelHidden }}>
           {(hovered || focusVisible) && (
             <motion.span
               className="bg-popover/80 text-popover-foreground border-border [@media(prefers-reduced-transparency:reduce)]:bg-popover pointer-events-none absolute left-9 w-max max-w-52 origin-left rounded-sm border px-2 py-1 text-[0.6875rem] backdrop-blur-xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
-              initial={labelHidden}
+              initial={instant ? false : labelHidden}
               animate={LABEL_SHOWN}
-              exit={labelHidden}
+              variants={LABEL_EXIT}
+              exit="exit"
               transition={reducedMotion ? LABEL_FADE : LABEL_SPRING}
             >
               {label}
