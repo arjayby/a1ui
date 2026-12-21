@@ -188,9 +188,19 @@ describe("FlipRing", () => {
     expect(pinch.defaultPrevented).toBe(false);
   });
 
-  it("turns each card over as it travels, and faces them front at rest", async () => {
+  it("turns at once from the keyboard, with no spin", async () => {
     renderRing();
     fireEvent.keyDown(ring(), { key: "ArrowRight" });
+    // One frame paints it, with nothing left to settle.
+    await tick();
+    expect(current()).toBe(1);
+    expect(ring()).not.toHaveAttribute("data-flipped");
+    expect(poses()[1]![1]).toBeCloseTo(-RADIUS);
+  });
+
+  it("turns each card over as it travels, and faces them front at rest", async () => {
+    renderRing();
+    fireEvent.click(cards()[1].querySelector("a")!, { detail: 1 });
     let flipped = false;
     for (let step = 0; step < 40; step += 1) {
       await tick();

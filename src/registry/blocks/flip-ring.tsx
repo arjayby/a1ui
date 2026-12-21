@@ -149,10 +149,13 @@ export function FlipRing({
     wheel.current = null;
   };
 
-  /** Turns the ring until the card at `to` reaches 12 o'clock, keeping any speed it has. */
-  const settle = (to: number) => {
+  /**
+   * Turns the ring until the card at `to` reaches 12 o'clock, keeping any speed it has. The keyboard
+   * turns it at once, since keys are pressed many times in a row.
+   */
+  const settle = (to: number, instant = false) => {
     goal.current = to;
-    if (reducedRef.current) {
+    if (reducedRef.current || instant) {
       position.stop();
       position.jump(to);
       return;
@@ -160,14 +163,14 @@ export function FlipRing({
     animate(position, to, SPIN);
   };
   const base = () => goal.current ?? Math.round(position.get());
-  const spinTo = (index: number) => {
+  const spinTo = (index: number, instant = false) => {
     const from = base();
     const to = from + offsetOf(index, from, count);
-    if (to !== goal.current) settle(to);
+    if (to !== goal.current || (instant && position.get() !== to)) settle(to, instant);
   };
   const step = (by: number) => {
     endWheel();
-    settle(base() + by);
+    settle(base() + by, true);
   };
 
   // Paints every card straight onto the page, once a frame, while the ring turns.
@@ -296,7 +299,7 @@ export function FlipRing({
         if (by === undefined && to === undefined) return;
         event.preventDefault();
         if (by !== undefined) step(by);
-        else spinTo(to!);
+        else spinTo(to!, true);
         // Keyboard focus moves with the ring, to the card now at 12 o'clock.
         const list = listRef.current;
         if (list?.contains(document.activeElement)) {
@@ -393,7 +396,7 @@ export function FlipRing({
                 className="group/link focus-visible:outline-ring relative block rounded-md text-inherit no-underline outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
                 onFocus={() => {
                   // A card reached with the keyboard turns to 12 o'clock. One pressed waits for the click.
-                  if (!press.current) spinTo(index);
+                  if (!press.current) spinTo(index, true);
                 }}
                 onClick={(event) => {
                   // A click on a card away from 12 o'clock turns it there first. The keyboard,
