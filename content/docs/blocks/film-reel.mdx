@@ -27,28 +27,28 @@ const plates = [
   {
     id: "orbit",
     title: "Orbit",
-    meta: "Plate 01 · Sky",
+    meta: "Sky",
     href: "/work/orbit",
     image: <img src="/orbit.webp" alt="" />,
   },
   {
     id: "avenue",
     title: "Avenue",
-    meta: "Plate 02 · Fog",
+    meta: "Fog",
     href: "/work/avenue",
     image: <img src="/avenue.webp" alt="" />,
   },
   {
     id: "depths",
     title: "Depths",
-    meta: "Plate 03 · Water",
+    meta: "Water",
     href: "/work/depths",
     image: <img src="/depths.webp" alt="" />,
   },
   {
     id: "stacks",
     title: "Stacks",
-    meta: "Plate 04 · Timber",
+    meta: "Timber",
     href: "/work/stacks",
     image: <img src="/stacks.webp" alt="" />,
   },
@@ -70,7 +70,6 @@ export function Work() {
 - **Strip.** [Embla Carousel](https://www.embla-carousel.com) owns the film strip. Frames follow the pointer one to one while you drag. A release carries its momentum to the frame nearest where the flick would land, and you can catch the strip again at any point.
 - **Drum.** The strip wraps around a drum seen from outside: the frame in the gate is nearest, and the frames either side turn away, darken and recede as they run off toward the edges. The curve is drawn from Embla's scroll position in the same frame, so the strip never trails the track.
 - **Stage.** Every picture sits on the stage, each as opaque as its frame is near the gate, so dragging the strip scrubs from one picture into the next. The incoming picture settles from a slight push-in.
-- **Timecode.** The counter reads the item and the frame within it, 24 to an item, so it runs like film while the strip moves and rests on `:00` in the gate.
 - **Links.** The frame in the gate, the stage and the title all follow the current item's link. A press on any other frame brings it to the gate instead, and the click that ends a drag is ignored.
 - **Arrows.** An arrow gives on pointer-down, or on Enter, and springs back on release without overshooting. Tapping an arrow while the strip is moving shifts the target by one frame and keeps its speed, so repeated taps bend one glide instead of restarting it.
 - **Looping.** The strip loops in both directions. A list too short to fill the strip is repeated as often as needed.

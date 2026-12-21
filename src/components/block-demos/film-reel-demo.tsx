@@ -18,15 +18,15 @@ function ReelImage({ scene, eager = false, sizes }: { scene: string; eager?: boo
 
 // A made-up photo series. Each frame links to its own plate on the page.
 const plates = [
-  { scene: "astral", title: "Orbit", meta: "Plate 01 · Sky" },
-  { scene: "sound-wave", title: "Resonance", meta: "Plate 02 · Studio" },
-  { scene: "porsche-garage", title: "Garage", meta: "Plate 03 · Concrete" },
-  { scene: "city", title: "Avenue", meta: "Plate 04 · Fog" },
-  { scene: "railway", title: "Platform", meta: "Plate 05 · Steel" },
-  { scene: "deep-ocean", title: "Depths", meta: "Plate 06 · Water" },
-  { scene: "airport-runway", title: "Runway", meta: "Plate 07 · Morning" },
-  { scene: "library", title: "Stacks", meta: "Plate 08 · Timber" },
-  { scene: "radio-telescope", title: "Listening", meta: "Plate 09 · Desert" },
+  { scene: "astral", title: "Orbit", meta: "Sky" },
+  { scene: "sound-wave", title: "Resonance", meta: "Studio" },
+  { scene: "porsche-garage", title: "Garage", meta: "Concrete" },
+  { scene: "city", title: "Avenue", meta: "Fog" },
+  { scene: "railway", title: "Platform", meta: "Steel" },
+  { scene: "deep-ocean", title: "Depths", meta: "Water" },
+  { scene: "airport-runway", title: "Runway", meta: "Morning" },
+  { scene: "library", title: "Stacks", meta: "Timber" },
+  { scene: "radio-telescope", title: "Listening", meta: "Desert" },
 ];
 
 const startIndex = 3;

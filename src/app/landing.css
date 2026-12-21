@@ -270,7 +270,7 @@
     animation: none;
   }
 }
-/* A miniature reel: the stage and the film strip, without the title, timecode or arrows. */
+/* A miniature reel: the stage and the film strip, without the title or arrows. */
 .landing-preview .landing-preview-reel {
   width: 100%;
   --film-reel-aspect: 4 / 3;

@@ -7,16 +7,13 @@ for (const { id: group, categories } of collections.filter(({ id }) => id !== "s
     .flatMap(({ slugs }) => slugs)
     .map((slug) => registry.items.find(({ name }) => name === slug)!);
 
-  test(`${group} catalog is one numbered row per entry, under its category`, async ({ page }) => {
+  test(`${group} catalog is one row per entry, under its category`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/${group}`);
     await expect(page.locator(".catalog-category > h2")).toHaveText(categories.map(({ title }) => title));
     const rows = page.locator(".catalog-row");
     await expect(rows).toHaveCount(entries.length);
     await expect(page.locator(".catalog-row-link")).toHaveText(entries.map((entry) => entry.title));
-    await expect(page.locator(".catalog-row-number")).toHaveText(
-      entries.map((_, index) => String(index + 1).padStart(2, "0")),
-    );
     await expect(page.locator(".catalog-row-description")).toHaveText(
       entries.map((entry) => entry.description),
     );

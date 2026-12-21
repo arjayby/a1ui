@@ -111,14 +111,12 @@ describe("FlipRing", () => {
     expect(new Set(rest.map(([, , lean]) => lean)).size).toBeGreaterThan(1);
     expect(current()).toBe(0);
     expect(cards()[0]).toHaveStyle({ "--flip-ring-near": "1.000" });
-    expect(screen.getByText("01 / 06")).toHaveAttribute("aria-hidden", "true");
   });
 
   it("starts on the card given by defaultIndex", () => {
     renderRing({ defaultIndex: 3 });
     expect(current()).toBe(3);
     expect(poses()[3]![1]).toBeCloseTo(-RADIUS);
-    expect(screen.getByText("04 / 06")).toBeInTheDocument();
   });
 
   it("steps one card at a time with the arrow keys, and focus follows", async () => {

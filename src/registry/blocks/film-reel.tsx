@@ -43,9 +43,6 @@ export interface FilmReelProps {
 // preference straight away. Motion animates the title and the arrows.
 const motionQuery = "(prefers-reduced-motion: reduce)";
 
-// The timecode counts this many frames between two items, like film running at 24 frames a second.
-const FRAMES = 24;
-
 // Critically damped with about a 0.2s response, so a pressed arrow gives and returns without
 // overshooting. Written as stiffness and damping because Motion drops velocity on duration-based
 // springs, and a quick second tap catches the button while it is still moving.
@@ -76,8 +73,6 @@ const filmReelTheme = {
   "--film-reel-accent": "var(--foreground)",
 } as CSSProperties;
 
-const pad = (value: number) => String(value).padStart(2, "0");
-
 export function FilmReel({
   items,
   initialIndex = 0,
@@ -101,7 +96,6 @@ export function FilmReel({
     breakpoints: { [motionQuery]: { duration: 0 } },
   });
   const stageRef = useRef<HTMLDivElement>(null);
-  const timecodeRef = useRef<HTMLSpanElement>(null);
   const [position, setPosition] = useState(startIndex);
   const currentIndex = items.length ? position % items.length : 0;
   const reducedMotion = useReducedMotion() ?? false;
@@ -191,14 +185,6 @@ export function FilmReel({
         // The incoming picture settles from a slight push-in, like a camera finding its mark.
         backdrop.style.transform = cut ? "" : `scale(${1 + Math.min(1, away) * 0.06})`;
       });
-
-      if (timecodeRef.current) {
-        const playhead = (((index - distances[index] / spacing) % count) + count) % count;
-        // Round off float error first, so a frame resting in the gate reads :00 and not :23.
-        const item = Math.floor(playhead + 1e-4);
-        const frame = Math.min(FRAMES - 1, Math.max(0, Math.floor((playhead - item) * FRAMES + 1e-4)));
-        timecodeRef.current.textContent = `${pad((item % count) + 1)}:${pad(frame)}`;
-      }
 
       if (index !== previousIndex) {
         previousIndex = index;
@@ -330,17 +316,7 @@ export function FilmReel({
         ) : null}
       </div>
 
-      <div className="pointer-events-none relative flex items-start justify-between gap-4 p-[var(--film-reel-inset,1rem)]">
-        <p
-          aria-hidden="true"
-          data-film-reel-bar=""
-          className="m-0 font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--film-reel-foreground)] tabular-nums"
-        >
-          <span className="rounded-[2px] bg-[var(--film-reel-background)] px-1.5 py-1">
-            <span ref={timecodeRef}>{pad(startIndex + 1)}:00</span>
-            <span className="text-[var(--film-reel-muted)]"> / {pad(items.length)}</span>
-          </span>
-        </p>
+      <div className="pointer-events-none relative flex justify-end p-[var(--film-reel-inset,1rem)]">
         <div data-film-reel-bar="" className="pointer-events-auto flex gap-1">
           <ReelButton
             direction="previous"

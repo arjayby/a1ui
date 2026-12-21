@@ -66,7 +66,6 @@ export function Work() {
 - The ring is a `nav` named by `ariaLabel`, with a list of links in item order. Tab follows that order wherever the cards sit on the ring.
 - Every card's title stays in the link, so it names the link while it is hidden. Give images an empty `alt`.
 - Spinning is never needed: every card is a link, reached with Tab or the arrow keys.
-- The counter in the middle repeats what the ring shows and is hidden from assistive technology.
 - Under `prefers-reduced-motion`, the cards do not flip, and the ring jumps to its card instead of turning.
 
 ## API reference

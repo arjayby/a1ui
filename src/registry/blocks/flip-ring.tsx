@@ -284,8 +284,6 @@ export function FlipRing({
 
   if (count === 0) return null;
 
-  const pad = (value: number) => String(value).padStart(Math.max(2, String(count).length), "0");
-
   return (
     <nav
       aria-label={ariaLabel}
@@ -424,12 +422,6 @@ export function FlipRing({
           );
         })}
       </ul>
-      <span
-        aria-hidden="true"
-        className="text-muted-foreground pointer-events-none absolute inset-0 grid place-items-center font-mono text-xs tabular-nums"
-      >
-        {pad(current + 1)} / {pad(count)}
-      </span>
     </nav>
   );
 }

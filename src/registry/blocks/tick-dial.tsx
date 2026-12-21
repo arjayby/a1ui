@@ -466,9 +466,6 @@ export function TickDial({
                 </span>
               );
             })}
-            <span className="bg-background/90 absolute bottom-2 left-2 rounded-sm px-1.5 font-mono text-xs leading-5 tabular-nums">
-              {String(current + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
-            </span>
           </div>
         )}
       </div>

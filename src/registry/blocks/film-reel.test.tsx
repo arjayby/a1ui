@@ -21,7 +21,7 @@ vi.mock("motion/react", async (importOriginal) => ({
 }));
 
 const items = [
-  { id: "orbit", title: "Orbit", meta: "Plate 01", href: "#orbit" },
+  { id: "orbit", title: "Orbit", meta: "Sky", href: "#orbit" },
   { id: "resonance", title: "Resonance", href: "#resonance" },
   { id: "garage", title: "Garage", href: "#garage" },
   { id: "avenue", title: "Avenue", href: "#avenue" },
@@ -121,10 +121,6 @@ function backdrops() {
   return Array.from(document.querySelectorAll<HTMLElement>("[data-film-reel-backdrop]"));
 }
 
-function timecode() {
-  return document.querySelector("[data-film-reel] p")!.textContent;
-}
-
 function next() {
   return screen.getByRole("button", { name: "Next frame" });
 }
@@ -194,7 +190,6 @@ describe("FilmReel", () => {
     expect(frame).toBeVisible();
     expect(recession(frame)).toBeCloseTo(0);
     expect(yaw(frame)).toBeCloseTo(0);
-    expect(timecode()).toBe("01:00 / 01");
   });
 
   it.each([
@@ -238,10 +233,8 @@ describe("FilmReel", () => {
     expect(from).toBeGreaterThan(0);
     expect(from).toBeLessThan(1);
     expect(from + to).toBeCloseTo(1);
-    expect(timecode()).toMatch(/^03:(0[1-9]|1\d|2[0-3]) \/ 09$/);
     advance();
     expect(opacities()).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 0]);
-    expect(timecode()).toBe("04:00 / 09");
   });
 
   it("keeps the arrows, the keys and the title in step with the gate", () => {
@@ -272,7 +265,6 @@ describe("FilmReel", () => {
     fireEvent.keyDown(getViewport(), { key: "ArrowRight" });
     advance(16);
     expect(opacities()).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 0]);
-    expect(timecode()).toBe("04:00 / 09");
     expect(screen.getByRole("status")).toHaveTextContent("Avenue, 4 of 9");
     expect(screen.getByRole("link", { name: "Avenue" }).closest("[data-film-reel-caption] > *")).toHaveStyle({
       opacity: "1",
@@ -294,7 +286,6 @@ describe("FilmReel", () => {
       const name = `${items[index].title}, ${index + 1} of 9`;
       expect(screen.getByRole("status")).toHaveTextContent(name);
       expect(recession(getFrame(name))).toBeCloseTo(0);
-      expect(timecode()).toBe(`${String(index + 1).padStart(2, "0")}:00 / 09`);
     }
   });
 

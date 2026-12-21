@@ -552,7 +552,7 @@ h6 {
   box-shadow: var(--well-edge);
 }
 
-/* A catalog is an index: one numbered row per entry, set apart by hairlines, under its category. */
+/* A catalog is an index: one row per entry, set apart by hairlines, under its category. */
 .catalog-category {
   margin-top: var(--space-16);
 }
@@ -570,7 +570,7 @@ h6 {
 .catalog-row {
   position: relative;
   display: grid;
-  grid-template-columns: 2rem 15rem minmax(0, 1fr) auto;
+  grid-template-columns: 15rem minmax(0, 1fr) auto;
   align-items: baseline;
   column-gap: var(--space-6);
   min-height: 44px;
@@ -581,13 +581,6 @@ h6 {
 
 .catalog-row + .catalog-row {
   border-top: 1px solid var(--line);
-}
-
-.catalog-row-number {
-  color: var(--ink-faint);
-  font-family: var(--font-mono);
-  font-size: var(--type-mono-sm-size);
-  font-variant-numeric: tabular-nums;
 }
 
 .catalog-row-title {
@@ -669,10 +662,6 @@ h6 {
 @media (max-width: 39.999rem) {
   .catalog-row {
     grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .catalog-row-number {
-    display: none;
   }
 
   .catalog-row-description {

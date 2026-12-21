@@ -21,7 +21,7 @@ test("scrolling over the dial turns it one item at a time, and the page scrolls 
   await expect(currentLink(page)).toHaveAccessibleName("Stretch Rail");
   expect(await page.evaluate(() => window.scrollY)).toBe(scrollY);
   // The picture beside it changes with it.
-  await expect(page.locator("[data-tick-dial]")).toContainText("05 / 09");
+  await expect(page.locator("[data-tick-dial] [data-picture]").nth(4)).toHaveCSS("opacity", "1");
   for (let turn = 0; turn < 6; turn += 1) await page.mouse.wheel(0, 100);
   await expect(currentLink(page)).toHaveAccessibleName("Section Rail");
   await page.mouse.wheel(0, 100);

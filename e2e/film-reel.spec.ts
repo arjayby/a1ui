@@ -4,7 +4,6 @@ import { expect, test } from "./fixtures";
 const reel = (page: Page) => page.getByRole("region", { name: "Photo series" });
 const strip = (page: Page) => reel(page).getByRole("group", { name: "Film strip.", exact: false });
 const status = (page: Page) => reel(page).getByRole("status");
-const timecode = (page: Page) => reel(page).locator("p[data-film-reel-bar]");
 
 async function expectInGate(page: Page, name: string) {
   await expect(status(page)).toHaveText(name);
@@ -31,26 +30,22 @@ test.beforeEach(async ({ page }) => {
   await expect(status(page)).toHaveText("Avenue, 4 of 9");
 });
 
-test("dragging the strip scrubs the stage and runs the timecode, then settles in the gate", async ({
-  page,
-}) => {
+test("dragging the strip scrubs the stage, then settles in the gate", async ({ page }) => {
   const backdrops = reel(page).locator("[data-film-reel-backdrop]");
   const bounds = (await strip(page).boundingBox())!;
   const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
   await page.mouse.move(center.x, center.y);
   await page.mouse.down();
-  // Half a frame or so: two pictures share the stage, and the timecode is between items.
+  // Half a frame or so: two pictures share the stage.
   await page.mouse.move(center.x - 50, center.y, { steps: 10 });
   const midway = await opacities(backdrops);
   expect(midway[3]).toBeGreaterThan(0);
   expect(midway[3]).toBeLessThan(1);
   expect(midway[4]).toBeGreaterThan(0);
-  await expect(timecode(page)).not.toHaveText("04:00 / 09");
   await page.mouse.up();
   await expect
     .poll(async () => (await opacities(backdrops)).filter((opacity) => opacity === 1).length)
     .toBe(1);
-  await expect(timecode(page)).toHaveText(/^0\d:00 \/ 09$/);
   await expect(page).toHaveURL(/\/blocks\/film-reel$/);
 });
 
@@ -75,7 +70,6 @@ test("arrows and keys step the gate across the loop seam", async ({ page }) => {
   await expectInGate(page, "Orbit, 1 of 9");
   await page.keyboard.press("ArrowLeft");
   await expectInGate(page, "Listening, 9 of 9");
-  await expect(timecode(page)).toHaveText("09:00 / 09");
   await reel(page).getByRole("button", { name: "Next frame" }).click();
   await expectInGate(page, "Orbit, 1 of 9");
   await expect(reel(page).getByRole("link", { name: "Orbit" })).toHaveAttribute("href", "#plate-astral");
