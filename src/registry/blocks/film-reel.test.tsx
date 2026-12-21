@@ -232,7 +232,7 @@ describe("FilmReel", () => {
     renderReel({ initialIndex: 2 });
     const opacities = () => backdrops().map((backdrop) => Number(backdrop.style.opacity));
     expect(opacities()).toEqual([0, 0, 1, 0, 0, 0, 0, 0, 0]);
-    fireEvent.click(next());
+    fireEvent.click(next(), { detail: 1 });
     advance(160);
     const [from, to] = [opacities()[2], opacities()[3]];
     expect(from).toBeGreaterThan(0);
@@ -247,13 +247,13 @@ describe("FilmReel", () => {
   it("keeps the arrows, the keys and the title in step with the gate", () => {
     const onIndexChange = vi.fn();
     renderReel({ onIndexChange });
-    fireEvent.click(next());
+    fireEvent.click(next(), { detail: 1 });
     advance();
     expect(screen.getByRole("status")).toHaveTextContent("Resonance, 2 of 9");
     fireEvent.keyDown(getViewport(), { key: "ArrowRight" });
     advance();
     expect(screen.getByRole("status")).toHaveTextContent("Garage, 3 of 9");
-    fireEvent.click(previous());
+    fireEvent.click(previous(), { detail: 1 });
     advance();
     expect(screen.getByRole("status")).toHaveTextContent("Resonance, 2 of 9");
     fireEvent.keyDown(getViewport(), { key: "End" });
@@ -264,6 +264,23 @@ describe("FilmReel", () => {
     advance();
     expect(screen.getByRole("status")).toHaveTextContent("Orbit, 1 of 9");
     expect(onIndexChange.mock.calls.map(([index]) => index)).toEqual([1, 2, 1, 8, 0]);
+  });
+
+  it("lands at once from the keyboard, with no glide and no rising title", () => {
+    renderReel({ initialIndex: 2 });
+    const opacities = () => backdrops().map((backdrop) => Number(backdrop.style.opacity));
+    fireEvent.keyDown(getViewport(), { key: "ArrowRight" });
+    advance(16);
+    expect(opacities()).toEqual([0, 0, 0, 1, 0, 0, 0, 0, 0]);
+    expect(timecode()).toBe("04:00 / 09");
+    expect(screen.getByRole("status")).toHaveTextContent("Avenue, 4 of 9");
+    expect(screen.getByRole("link", { name: "Avenue" }).closest("[data-film-reel-caption] > *")).toHaveStyle({
+      opacity: "1",
+    });
+    // An arrow button pressed with Enter or Space is the keyboard too.
+    fireEvent.click(next());
+    advance(16);
+    expect(opacities()).toEqual([0, 0, 0, 0, 1, 0, 0, 0, 0]);
   });
 
   it.each(["Next frame", "Previous frame"])("loops past the seam using %s", (buttonName) => {
@@ -354,7 +371,7 @@ describe("FilmReel", () => {
     expect(screen.getAllByRole("group", { name: /, [12] of 2$/ })).toHaveLength(2);
     expect(getViewport().querySelectorAll('[aria-roledescription="slide"][inert]')).toHaveLength(4);
     for (let step = 1; step <= 6; step += 1) {
-      fireEvent.click(next());
+      fireEvent.click(next(), { detail: 1 });
       advance();
       const index = step % 2;
       const name = `${items[index].title}, ${index + 1} of 2`;
@@ -372,7 +389,7 @@ describe("FilmReel", () => {
     advance();
     expect(getViewport().querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(18);
     expect(screen.getByRole("status")).toHaveTextContent("Listening, 9 of 9");
-    fireEvent.click(next());
+    fireEvent.click(next(), { detail: 1 });
     advance();
     expect(screen.getByRole("status")).toHaveTextContent("Orbit, 1 of 9");
     act(() => {
@@ -399,10 +416,10 @@ describe("FilmReel", () => {
 
   it("bends a moving strip toward the new frame when an arrow is tapped mid-glide", () => {
     renderReel();
-    fireEvent.click(next());
+    fireEvent.click(next(), { detail: 1 });
     advance(96);
     const moving = trackOffset();
-    fireEvent.click(next());
+    fireEvent.click(next(), { detail: 1 });
     advance(16);
     // Still travelling the same way: the second tap extends the glide instead of restarting it.
     expect(trackOffset()).toBeLessThan(moving);
@@ -466,7 +483,7 @@ describe("FilmReel", () => {
 
   it("disconnects observers and cancels animation when unmounted during a glide", () => {
     const { unmount } = renderReel();
-    fireEvent.click(next());
+    fireEvent.click(next(), { detail: 1 });
     advance(48);
     expect(vi.getTimerCount()).toBeGreaterThan(0);
     unmount();

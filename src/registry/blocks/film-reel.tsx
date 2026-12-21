@@ -58,6 +58,11 @@ const DIM: Transition = { duration: 0.1, ease: "easeOut" };
 // The title rises into place as its frame reaches the gate, and the old one fades where it stood.
 const TITLE_IN: Transition = { duration: 0.32, ease: [0.23, 1, 0.32, 1] };
 const TITLE_OUT: Transition = { duration: 0.12, ease: "easeOut" };
+// A frame the keyboard brought to the gate swaps its title at once, since keys are pressed many
+// times in a row. The leaving title reads this through AnimatePresence, which keeps it mounted.
+const TITLE_EXIT: Variants = {
+  exit: (keyed: boolean) => ({ opacity: 0, transition: keyed ? { duration: 0 } : TITLE_OUT }),
+};
 
 const filmReelTheme = {
   "--film-reel-background": "var(--background)",
@@ -102,6 +107,8 @@ export function FilmReel({
   const reducedMotion = useReducedMotion() ?? false;
   const onIndexChangeRef = useRef(onIndexChange);
   const reportedIndex = useRef(startIndex);
+  /** Whether the keyboard made the last move, so it lands at once instead of gliding. */
+  const [keyed, setKeyed] = useState(false);
 
   useEffect(() => {
     onIndexChangeRef.current = onIndexChange;
@@ -246,7 +253,7 @@ export function FilmReel({
     };
   }, [api, items, copyCount, slideCount]);
 
-  const goTo = (index: number) => {
+  const goTo = (index: number, jump = false) => {
     if (!api) return;
     const selected = api.selectedScrollSnap();
     const delta = index - (selected % items.length);
@@ -256,14 +263,15 @@ export function FilmReel({
         : delta < -items.length / 2
           ? delta + items.length
           : delta;
-    api.scrollTo(selected + shortest);
+    api.scrollTo(selected + shortest, jump);
   };
 
   // Embla moves its target by one frame and keeps the strip's velocity, so a tap during a glide
-  // bends the motion toward the new frame instead of restarting it.
-  const step = (direction: "previous" | "next") => {
-    if (direction === "previous") api?.scrollPrev();
-    else api?.scrollNext();
+  // bends the motion toward the new frame instead of restarting it. The keyboard jumps instead.
+  const step = (direction: "previous" | "next", jump = false) => {
+    setKeyed(jump);
+    if (direction === "previous") api?.scrollPrev(jump);
+    else api?.scrollNext(jump);
   };
 
   // A press on a frame outside the gate brings it to the gate instead of following its link. Embla
@@ -271,6 +279,7 @@ export function FilmReel({
   const pressFrame = (event: MouseEvent<HTMLAnchorElement>, slideIndex: number) => {
     if (slideIndex === position) return;
     event.preventDefault();
+    setKeyed(false);
     goTo(slideIndex % items.length);
   };
 
@@ -291,6 +300,7 @@ export function FilmReel({
         .filter(Boolean)
         .join(" ")}
       style={{ ...filmReelTheme, ...style }}
+      onPointerDown={() => setKeyed(false)}
     >
       {/* The stage: every item's picture stacked, each as opaque as its frame is near the gate. */}
       <div ref={stageRef} aria-hidden="true" className="absolute inset-0 -z-10 bg-[var(--film-reel-image)]">
@@ -337,14 +347,14 @@ export function FilmReel({
             controls={viewportId}
             disabled={disabled}
             reducedMotion={reducedMotion}
-            onClick={() => step("previous")}
+            onClick={(event) => step("previous", event.detail === 0)}
           />
           <ReelButton
             direction="next"
             controls={viewportId}
             disabled={disabled}
             reducedMotion={reducedMotion}
-            onClick={() => step("next")}
+            onClick={(event) => step("next", event.detail === 0)}
           />
         </div>
       </div>
@@ -355,13 +365,14 @@ export function FilmReel({
         data-film-reel-caption=""
         className="relative grid min-h-[var(--film-reel-caption-height,3.75rem)] px-[var(--film-reel-inset,1rem)] pb-3"
       >
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} mode="popLayout" custom={keyed}>
           <motion.div
             key={current.id}
             className="col-start-1 row-start-1 flex min-w-0 flex-col justify-end gap-1 self-end"
-            initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            initial={keyed ? false : reducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0, transition: TITLE_IN }}
-            exit={{ opacity: 0, transition: TITLE_OUT }}
+            variants={TITLE_EXIT}
+            exit="exit"
           >
             {current.meta ? (
               <span className="truncate font-mono text-[0.6875rem] leading-none tracking-wide text-[var(--film-reel-muted)] uppercase">
@@ -405,7 +416,7 @@ export function FilmReel({
             if (event.target !== event.currentTarget || !api) return;
             if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
               event.preventDefault();
-              step(event.key === "ArrowLeft" ? "previous" : "next");
+              step(event.key === "ArrowLeft" ? "previous" : "next", true);
               return;
             }
             if (event.key === "Enter") {
@@ -423,7 +434,8 @@ export function FilmReel({
             const destinations: Record<string, number> = { Home: 0, End: items.length - 1 };
             if (!(event.key in destinations)) return;
             event.preventDefault();
-            goTo(destinations[event.key]);
+            setKeyed(true);
+            goTo(destinations[event.key], true);
           }}
         >
           <div className="flex items-center will-change-transform">
@@ -487,7 +499,9 @@ export function FilmReel({
                       <div
                         aria-hidden="true"
                         onClick={() => {
-                          if (!inGate) goTo(index);
+                          if (inGate) return;
+                          setKeyed(false);
+                          goTo(index);
                         }}
                       >
                         {contents}
@@ -536,7 +550,7 @@ function ReelButton({
   controls: string;
   disabled: boolean;
   reducedMotion: boolean;
-  onClick: () => void;
+  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
     <motion.button

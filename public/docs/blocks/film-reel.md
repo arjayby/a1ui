@@ -87,7 +87,7 @@ export function Work() {
 ## Accessibility
 
 - The reel is a region named by `ariaLabel` with the carousel role description. Each frame is a slide named after its item and position, the one in the gate has `aria-current`, and a status line announces it. Repeated copies of a short list are hidden from assistive technology.
-- The title is the current item's link, and the only one in the tab order. With the strip focused, the left and right arrow keys step one frame, Home and End go to the first and last, and Enter opens the item in the gate.
+- The title is the current item's link, and the only one in the tab order. With the strip focused, the left and right arrow keys step one frame, Home and End go to the first and last, and Enter opens the item in the gate. The keyboard moves the strip and swaps the title at once, without the glide, so keys pressed in a row are never kept waiting. The same goes for an arrow button pressed with Enter or Space.
 - Give images an empty `alt`: the title already names the item.
 - Under `prefers-reduced-motion`, the strip cuts to the chosen frame instead of sliding, and the stage cross-fades to its picture. A drag still follows the pointer, and its release cuts to the nearest frame. The title fades in without rising, and the pressed arrow dims instead of giving.
 
