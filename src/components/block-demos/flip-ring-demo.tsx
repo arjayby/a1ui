@@ -1,24 +1,25 @@
+import { DemoPicture, type DemoScene } from "@/components/block-demos/demo-picture";
 import { FlipRing, type FlipRingItem } from "@/registry/blocks/flip-ring";
 
-// Each card opens another block's docs. The patterns are the ones Page Slivers shows.
-const destinations = [
-  { id: "card-vortex", title: "Card Vortex", pattern: "solid" },
-  { id: "particle-menu", title: "Particle Menu", pattern: "dots" },
-  { id: "page-slivers", title: "Page Slivers", pattern: "stripes" },
-  { id: "letter-wheel", title: "Letter Wheel", pattern: "gray" },
-  { id: "stretch-rail", title: "Stretch Rail", pattern: "paper" },
-  { id: "dust-menu", title: "Dust Menu", pattern: "checks" },
-  { id: "thread-index", title: "Thread Index", pattern: "rules" },
-  { id: "tidy-pile", title: "Tidy Pile", pattern: "steps" },
-  { id: "section-rail", title: "Section Rail", pattern: "dots" },
-  { id: "spiral-text", title: "Spiral Text", pattern: "stripes" },
+// Each card opens another block's docs. A block keeps the same picture in every demo.
+const destinations: { id: string; title: string; scene: DemoScene }[] = [
+  { id: "card-vortex", title: "Card Vortex", scene: "isola-bella" },
+  { id: "particle-menu", title: "Particle Menu", scene: "from-jerusalem" },
+  { id: "page-slivers", title: "Page Slivers", scene: "hudson-river-scene" },
+  { id: "letter-wheel", title: "Letter Wheel", scene: "bonneville-peaks" },
+  { id: "stretch-rail", title: "Stretch Rail", scene: "newburyport-meadows" },
+  { id: "dust-menu", title: "Dust Menu", scene: "view-over-hallingdal" },
+  { id: "thread-index", title: "Thread Index", scene: "haverstraw-bay" },
+  { id: "tidy-pile", title: "Tidy Pile", scene: "chickadee-and-thistle" },
+  { id: "section-rail", title: "Section Rail", scene: "mount-starr-king" },
+  { id: "spiral-text", title: "Spiral Text", scene: "bonneville-sunrise" },
 ];
 
-const items: FlipRingItem[] = destinations.map(({ id, title, pattern }) => ({
+const items: FlipRingItem[] = destinations.map(({ id, title, scene }) => ({
   id,
   title,
   href: `/blocks/${id}`,
-  image: <span className="page-slivers-demo-page" data-pattern={pattern} />,
+  image: <DemoPicture scene={scene} sizes="200px" />,
 }));
 
 export function FlipRingDemo() {

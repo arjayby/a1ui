@@ -1,34 +1,24 @@
-import Image from "next/image";
-
+import { DemoPicture, type DemoScene } from "@/components/block-demos/demo-picture";
 import { Button } from "@/components/ui/button";
 import { CardVortex, type CardVortexItem } from "@/registry/blocks/card-vortex";
 
-// The artwork is shared with the Film Reel demo. Each card opens another block's page.
-const destinations = [
-  { id: "film-reel", title: "Film Reel", scene: "astral" },
-  { id: "ascii-lens", title: "ASCII Lens", scene: "radio-telescope" },
-  { id: "particle-menu", title: "Particle Menu", scene: "sound-wave" },
-  { id: "section-rail", title: "Section Rail", scene: "railway" },
-  { id: "shape-flow", title: "Shape Flow", scene: "deep-ocean" },
-  { id: "spiral-text", title: "Spiral Text", scene: "library" },
-  { id: "task-steps", title: "Task Steps", scene: "airport-runway" },
-  { id: "text-banner", title: "Text Banner", scene: "city" },
+// Each card opens another block's page.
+const destinations: { id: string; title: string; scene: DemoScene }[] = [
+  { id: "film-reel", title: "Film Reel", scene: "an-incident-of-whaling" },
+  { id: "ascii-lens", title: "ASCII Lens", scene: "chickadee-and-thistle" },
+  { id: "particle-menu", title: "Particle Menu", scene: "from-jerusalem" },
+  { id: "section-rail", title: "Section Rail", scene: "mount-starr-king" },
+  { id: "shape-flow", title: "Shape Flow", scene: "isola-bella" },
+  { id: "spiral-text", title: "Spiral Text", scene: "bonneville-sunrise" },
+  { id: "task-steps", title: "Task Steps", scene: "bonneville-peaks" },
+  { id: "text-banner", title: "Text Banner", scene: "view-near-newport" },
 ];
 
 const items: CardVortexItem[] = destinations.map(({ id, title, scene }) => ({
   id,
   title,
   href: `/blocks/${id}`,
-  image: (
-    <Image
-      src={`/images/film-reel/${scene}.webp`}
-      alt=""
-      fill
-      sizes="200px"
-      className="object-cover"
-      draggable={false}
-    />
-  ),
+  image: <DemoPicture scene={scene} sizes="200px" />,
 }));
 
 export function CardVortexDemo() {

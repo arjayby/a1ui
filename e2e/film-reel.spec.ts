@@ -1,7 +1,7 @@
 import { type Locator, type Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-const reel = (page: Page) => page.getByRole("region", { name: "Photo series" });
+const reel = (page: Page) => page.getByRole("region", { name: "Landscape paintings" });
 const strip = (page: Page) => reel(page).getByRole("group", { name: "Film strip.", exact: false });
 const status = (page: Page) => reel(page).getByRole("status");
 
@@ -27,7 +27,7 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
   await expect(page).toHaveTitle("Film Reel — Animated React block | a1ui");
   await strip(page).scrollIntoViewIfNeeded();
-  await expect(status(page)).toHaveText("Avenue, 4 of 9");
+  await expect(status(page)).toHaveText("Hudson River, 4 of 9");
 });
 
 test("dragging the strip scrubs the stage, then settles in the gate", async ({ page }) => {
@@ -55,47 +55,50 @@ test("the frames either side of the gate curl away around the drum", async ({ pa
       .getByRole("group", { name, exact: true })
       .locator("[data-film-reel-frame]")
       .boundingBox())!.width;
-  const gate = await width("Avenue, 4 of 9");
-  const near = await width("Platform, 5 of 9");
-  const far = await width("Depths, 6 of 9");
+  const gate = await width("Hudson River, 4 of 9");
+  const near = await width("Mount Starr King, 5 of 9");
+  const far = await width("Haverstraw Bay, 6 of 9");
   expect(near).toBeLessThan(gate);
   expect(far).toBeLessThan(near);
 });
 
 test("arrows and keys step the gate across the loop seam", async ({ page }) => {
   await reel(page).getByRole("button", { name: "Previous frame" }).click();
-  await expectInGate(page, "Garage, 3 of 9");
+  await expectInGate(page, "From Jerusalem, 3 of 9");
   await strip(page).focus();
   await page.keyboard.press("Home");
-  await expectInGate(page, "Orbit, 1 of 9");
+  await expectInGate(page, "Isola Bella, 1 of 9");
   await page.keyboard.press("ArrowLeft");
-  await expectInGate(page, "Listening, 9 of 9");
+  await expectInGate(page, "Near Newport, 9 of 9");
   await reel(page).getByRole("button", { name: "Next frame" }).click();
-  await expectInGate(page, "Orbit, 1 of 9");
-  await expect(reel(page).getByRole("link", { name: "Orbit" })).toHaveAttribute("href", "#plate-astral");
+  await expectInGate(page, "Isola Bella, 1 of 9");
+  await expect(reel(page).getByRole("link", { name: "Isola Bella" })).toHaveAttribute(
+    "href",
+    "#plate-isola-bella",
+  );
 });
 
 test("a side frame comes to the gate, and the frame in the gate opens its link", async ({ page }) => {
-  const side = strip(page).getByRole("group", { name: "Platform, 5 of 9", exact: true });
+  const side = strip(page).getByRole("group", { name: "Mount Starr King, 5 of 9", exact: true });
   await side.locator("[data-film-reel-frame]").click();
-  await expectInGate(page, "Platform, 5 of 9");
+  await expectInGate(page, "Mount Starr King, 5 of 9");
   await expect(page).toHaveURL(/\/blocks\/film-reel$/);
   await side.locator("[data-film-reel-frame]").click();
-  await expect(page).toHaveURL(/#plate-railway$/);
+  await expect(page).toHaveURL(/#plate-mount-starr-king$/);
 });
 
 test("Enter on the strip opens the item in the gate", async ({ page }) => {
   await strip(page).focus();
   await page.keyboard.press("ArrowRight");
-  await expectInGate(page, "Platform, 5 of 9");
+  await expectInGate(page, "Mount Starr King, 5 of 9");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#plate-railway$/);
+  await expect(page).toHaveURL(/#plate-mount-starr-king$/);
 });
 
 test("reduced motion cuts the strip and swaps the picture", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await reel(page).getByRole("button", { name: "Next frame" }).click();
-  await expect(status(page)).toHaveText("Platform, 5 of 9");
+  await expect(status(page)).toHaveText("Mount Starr King, 5 of 9");
   const opacity = await opacities(reel(page).locator("[data-film-reel-backdrop]"));
   expect(opacity).toEqual([0, 0, 0, 0, 1, 0, 0, 0, 0]);
   const frame = (await reel(page).locator('[aria-current="true"]').boundingBox())!;
@@ -121,7 +124,7 @@ test("touch swipes work on narrow screens without overflowing the page", async (
     });
   }
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-  await expect(status(page)).not.toHaveText("Avenue, 4 of 9");
+  await expect(status(page)).not.toHaveText("Hudson River, 4 of 9");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await context.close();
 });
@@ -159,7 +162,7 @@ test("the strip never shows flat while the page loads", async ({ page }) => {
     requestAnimationFrame(sample);
   });
   await page.reload();
-  await expectInGate(page, "Avenue, 4 of 9");
+  await expectInGate(page, "Hudson River, 4 of 9");
   const samples = await page.evaluate(
     () => (window as unknown as { reelSamples: { visible: number; flat: number }[] }).reelSamples,
   );

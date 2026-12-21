@@ -1173,85 +1173,32 @@ h6 {
   margin-top: 0.75rem;
 }
 
-/* Each sliver shows a page of its own: one pattern in ink and the name set across it. */
+/* Each sliver shows a page of its own: one picture, dimmed so the name set across it can be read. */
 .page-slivers-demo {
-  --sliver-ink: var(--foreground);
-  --sliver-paper: var(--background);
   height: 30rem;
-  background: var(--sliver-paper);
+  background: var(--background);
 }
 
 .page-slivers-demo-page {
+  position: relative;
   display: grid;
   width: 100%;
   height: 100%;
   place-items: center;
-  background-color: var(--sliver-paper);
-  color: var(--sliver-ink);
+  background-color: black;
+  color: white;
+}
+
+.page-slivers-demo-page > img {
+  opacity: 0.65;
 }
 
 .page-slivers-demo-page > span {
-  padding: 0 0.12em 0.06em;
-  background: var(--sliver-paper);
+  position: relative;
   font-size: 15cqw;
   letter-spacing: -0.06em;
   line-height: 1;
   white-space: nowrap;
-}
-
-.page-slivers-demo-page[data-pattern="solid"] {
-  background-color: var(--sliver-ink);
-  color: var(--sliver-paper);
-}
-
-.page-slivers-demo-page[data-pattern="solid"] > span {
-  background: none;
-}
-
-.page-slivers-demo-page[data-pattern="dots"] {
-  background-image: radial-gradient(circle, var(--sliver-ink) 3px, transparent 3.5px);
-  background-position: center;
-  background-size: 14px 14px;
-}
-
-.page-slivers-demo-page[data-pattern="stripes"] {
-  background-image: repeating-linear-gradient(90deg, var(--sliver-ink) 0 7px, transparent 7px 14px);
-}
-
-.page-slivers-demo-page[data-pattern="rules"] {
-  background-image: repeating-linear-gradient(var(--sliver-ink) 0 2px, transparent 2px 12px);
-}
-
-.page-slivers-demo-page[data-pattern="checks"] {
-  background-image: conic-gradient(
-    var(--sliver-ink) 25%,
-    transparent 0 50%,
-    var(--sliver-ink) 0 75%,
-    transparent 0
-  );
-  background-position: center;
-  background-size: 48px 48px;
-}
-
-.page-slivers-demo-page[data-pattern="steps"] {
-  background-image: linear-gradient(
-    color-mix(in oklab, var(--sliver-ink) 8%, var(--sliver-paper)) 0 12.5%,
-    color-mix(in oklab, var(--sliver-ink) 20%, var(--sliver-paper)) 0 25%,
-    color-mix(in oklab, var(--sliver-ink) 32%, var(--sliver-paper)) 0 37.5%,
-    color-mix(in oklab, var(--sliver-ink) 45%, var(--sliver-paper)) 0 50%,
-    color-mix(in oklab, var(--sliver-ink) 58%, var(--sliver-paper)) 0 62.5%,
-    color-mix(in oklab, var(--sliver-ink) 72%, var(--sliver-paper)) 0 75%,
-    color-mix(in oklab, var(--sliver-ink) 86%, var(--sliver-paper)) 0 87.5%,
-    var(--sliver-ink) 0
-  );
-}
-
-.page-slivers-demo-page[data-pattern="gray"] {
-  background-color: color-mix(in oklab, var(--sliver-ink) 16%, var(--sliver-paper));
-}
-
-.page-slivers-demo-page[data-pattern="gray"] > span {
-  background: none;
 }
 
 .letter-wheel-demo {
@@ -1368,8 +1315,6 @@ h6 {
 }
 
 .tidy-pile-demo {
-  --sliver-ink: var(--foreground);
-  --sliver-paper: var(--background);
   height: 32rem;
   padding: 1.5rem;
 }
@@ -1379,76 +1324,7 @@ h6 {
   padding: 1.5rem 1.5rem 1.5rem 0;
 }
 
-/* Each item's picture: one dotted pattern in ink on paper. */
-.tick-dial-demo-picture {
-  --ink: var(--foreground);
-  display: block;
-  background-color: color-mix(in oklab, var(--ink) 6%, var(--well));
-}
-
-.tick-dial-demo-picture[data-pattern="halftone"] {
-  background-image: radial-gradient(circle, var(--ink) 2.5px, transparent 3px);
-  background-position: center;
-  background-size: 10px 10px;
-  mask-image: radial-gradient(circle at 50% 50%, #000 0 22%, rgb(0 0 0 / 0.35) 38%, transparent 56%);
-}
-
-.tick-dial-demo-picture[data-pattern="dots"] {
-  background-image: radial-gradient(circle, var(--ink) 3px, transparent 3.5px);
-  background-position: center;
-  background-size: 18px 18px;
-}
-
-.tick-dial-demo-picture[data-pattern="stripes"] {
-  background-image: repeating-linear-gradient(-45deg, var(--ink) 0 6px, transparent 6px 18px);
-}
-
-.tick-dial-demo-picture[data-pattern="rings"] {
-  background-image: repeating-radial-gradient(circle at 30% 70%, var(--ink) 0 2px, transparent 2px 12px);
-}
-
-.tick-dial-demo-picture[data-pattern="rules"] {
-  background-image: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 12px);
-  mask-image: linear-gradient(90deg, #000, transparent);
-}
-
-.tick-dial-demo-picture[data-pattern="fade"] {
-  background-image: radial-gradient(circle, var(--ink) 2px, transparent 2.5px);
-  background-size: 8px 8px;
-  mask-image: linear-gradient(transparent 10%, #000 90%);
-}
-
-.tick-dial-demo-picture[data-pattern="checks"] {
-  background-image: conic-gradient(var(--ink) 25%, transparent 0 50%, var(--ink) 0 75%, transparent 0);
-  background-position: center;
-  background-size: 56px 56px;
-}
-
-.tick-dial-demo-picture[data-pattern="steps"] {
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in oklab, var(--ink) 10%, transparent) 0 20%,
-    color-mix(in oklab, var(--ink) 28%, transparent) 0 40%,
-    color-mix(in oklab, var(--ink) 48%, transparent) 0 60%,
-    color-mix(in oklab, var(--ink) 70%, transparent) 0 80%,
-    var(--ink) 0
-  );
-}
-
-.tick-dial-demo-picture[data-pattern="grain"] {
-  background-image:
-    radial-gradient(circle, var(--ink) 1.5px, transparent 2px),
-    radial-gradient(circle, var(--ink) 1.5px, transparent 2px);
-  background-position:
-    0 0,
-    6px 6px;
-  background-size: 12px 12px;
-  mask-image: radial-gradient(circle at 70% 30%, transparent 0 18%, #000 19%);
-}
-
 .flip-ring-demo {
-  --sliver-ink: var(--foreground);
-  --sliver-paper: var(--background);
   height: 32rem;
   padding: 1.5rem;
 }

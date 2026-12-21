@@ -1,10 +1,10 @@
 "use client";
 
 import { CheckIcon, XIcon } from "@phosphor-icons/react";
-import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { z } from "zod";
 
+import { DemoPicture, type DemoScene } from "@/components/block-demos/demo-picture";
 import { FilmReel, type FilmReelItem } from "@/registry/blocks/film-reel";
 import { AsciiLens, type AsciiLensHandle } from "@/registry/blocks/ascii-lens";
 import { AsciiTerrain, type AsciiTerrainHandle } from "@/registry/blocks/ascii-terrain";
@@ -182,20 +182,18 @@ function TextBannerPreview() {
   return <TextBanner items={["a1ui", "Blocks"]} speed={30} className="landing-preview-banner w-full" />;
 }
 
-const reelScenes = ["astral", "city", "railway", "deep-ocean", "library", "sound-wave"];
+const reelScenes: DemoScene[] = [
+  "isola-bella",
+  "hudson-river-scene",
+  "from-jerusalem",
+  "haverstraw-bay",
+  "mount-starr-king",
+  "view-near-newport",
+];
 const reelItems: FilmReelItem[] = reelScenes.map((scene) => ({
   id: scene,
   title: "",
-  image: (
-    <Image
-      src={`/images/film-reel/${scene}.webp`}
-      alt=""
-      fill
-      sizes="64px"
-      className="object-cover"
-      draggable={false}
-    />
-  ),
+  image: <DemoPicture scene={scene} sizes="64px" />,
 }));
 
 function FilmReelPreview() {
@@ -288,7 +286,7 @@ function AsciiLensPreview() {
   return (
     <AsciiLens
       ref={ref}
-      src="/images/film-reel/city.webp"
+      src="/images/landscapes/mount-starr-king.webp"
       alt=""
       cellSize={6}
       radius={32}

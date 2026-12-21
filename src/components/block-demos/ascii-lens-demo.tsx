@@ -1,7 +1,7 @@
 import { AsciiLens } from "@/registry/blocks/ascii-lens";
 
-const src = "/images/film-reel/city.webp";
-const alt = "City buildings glowing at dusk";
+const src = "/images/landscapes/mount-starr-king.webp";
+const alt = "Sunbeams breaking through clouds over a mountain lake";
 
 export function AsciiLensDemo() {
   return (

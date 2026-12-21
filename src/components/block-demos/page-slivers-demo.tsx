@@ -2,26 +2,28 @@
 
 import { useRouter } from "next/navigation";
 
+import { DemoPicture, type DemoScene } from "@/components/block-demos/demo-picture";
 import { PageSlivers, type PageSliversItem } from "@/registry/blocks/page-slivers";
 
-// Each page opens another block's docs. The patterns keep neighbors apart in one ink.
-const destinations = [
-  { id: "card-vortex", title: "Card Vortex", pattern: "solid" },
-  { id: "particle-menu", title: "Particle Menu", pattern: "dots" },
-  { id: "letter-wheel", title: "Letter Wheel", pattern: "gray" },
-  { id: "stretch-rail", title: "Stretch Rail", pattern: "stripes" },
-  { id: "film-reel", title: "Film Reel", pattern: "steps" },
-  { id: "section-rail", title: "Section Rail", pattern: "rules" },
-  { id: "spiral-text", title: "Spiral Text", pattern: "checks" },
-  { id: "text-banner", title: "Text Banner", pattern: "paper" },
+// Each page opens another block's docs. A block keeps the same picture in every demo.
+const destinations: { id: string; title: string; scene: DemoScene }[] = [
+  { id: "card-vortex", title: "Card Vortex", scene: "isola-bella" },
+  { id: "particle-menu", title: "Particle Menu", scene: "from-jerusalem" },
+  { id: "letter-wheel", title: "Letter Wheel", scene: "bonneville-peaks" },
+  { id: "stretch-rail", title: "Stretch Rail", scene: "newburyport-meadows" },
+  { id: "film-reel", title: "Film Reel", scene: "an-incident-of-whaling" },
+  { id: "section-rail", title: "Section Rail", scene: "mount-starr-king" },
+  { id: "spiral-text", title: "Spiral Text", scene: "bonneville-sunrise" },
+  { id: "text-banner", title: "Text Banner", scene: "view-near-newport" },
 ];
 
-const items: PageSliversItem[] = destinations.map(({ id, title, pattern }) => ({
+const items: PageSliversItem[] = destinations.map(({ id, title, scene }) => ({
   id,
   title,
   href: `/blocks/${id}`,
   page: (
-    <span className="page-slivers-demo-page" data-pattern={pattern}>
+    <span className="page-slivers-demo-page">
+      <DemoPicture scene={scene} sizes="(max-width: 640px) 100vw, 768px" />
       <span>{title}</span>
     </span>
   ),

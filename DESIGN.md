@@ -144,6 +144,7 @@ Two families. **Inter** (`font-sans`, and `font-heading`, which is the same fami
 ## Imagery and iconography
 
 - Pictures are dots in one ink with no frame and no background. The dotted grounds behind the Text Banner and Text Scramble demos are square 2px dots (`dot-size`) in `paper-300`.
+- **Local:** the block demos that show pictures use the public domain paintings and photos in `public/images/landscapes`, through `DemoPicture`. They stay inside the demo; site chrome keeps to dots.
 - Stipple has no icon set and asks for a word in `mono-label` where an icon would go. **Local:** the component library and the docs toolbar use Phosphor icons, 16px in `currentColor`, because the components need them. Do not add icon tiles or emoji, and prefer a mono label in new site chrome.
 
 ## Name and logo
