@@ -139,3 +139,30 @@ test("the registry includes installable source and its Motion and carousel depen
   expect(item.dependencies).toContain("motion");
   expect(item.files[0].content).toContain("export function FilmReel");
 });
+
+test("the strip never shows flat while the page loads", async ({ page }) => {
+  // Sample every painted frame from the server markup on: a visible frame must already be curled.
+  await page.addInitScript(() => {
+    const samples: { visible: number; flat: number }[] = [];
+    Object.assign(window, { reelSamples: samples });
+    const sample = () => {
+      const frames = Array.from(document.querySelectorAll<HTMLElement>("[data-film-reel-frame]"));
+      const visible = frames.filter((frame) => getComputedStyle(frame).visibility === "visible");
+      if (frames.length) {
+        samples.push({
+          visible: visible.length,
+          flat: visible.filter((frame) => getComputedStyle(frame).transform === "none").length,
+        });
+      }
+      requestAnimationFrame(sample);
+    };
+    requestAnimationFrame(sample);
+  });
+  await page.reload();
+  await expectInGate(page, "Avenue, 4 of 9");
+  const samples = await page.evaluate(
+    () => (window as unknown as { reelSamples: { visible: number; flat: number }[] }).reelSamples,
+  );
+  expect(samples.at(-1)!.visible).toBeGreaterThan(3);
+  expect(Math.max(...samples.map(({ flat }) => flat))).toBe(0);
+});

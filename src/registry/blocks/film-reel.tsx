@@ -456,6 +456,9 @@ export function FilmReel({
                   <div
                     data-film-reel-frame=""
                     className="relative bg-[var(--film-reel-film)] px-[3px] will-change-transform backface-hidden"
+                    // Hidden until the first draw wraps it around the drum. The server's markup, and a
+                    // copy React has just added, would otherwise paint flat for a moment.
+                    style={{ visibility: "hidden" }}
                     onDragStart={(event) => event.preventDefault()}
                   >
                     {item.href ? (
