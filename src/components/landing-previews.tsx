@@ -197,7 +197,7 @@ function FilmReelPreview() {
     const timer = setInterval(() => {
       const next = ref.current?.querySelector("button[aria-label='Next frame']");
       next?.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }));
-    }, 1600);
+    }, 1200);
     return () => clearInterval(timer);
   }, []);
   return (
