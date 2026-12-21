@@ -760,11 +760,12 @@ const MAX_POINTER_SPEED = 600;
 const FLICK_WINDOW = 100;
 
 // Pressing dims an item the moment the pointer or the Enter key goes down, like a highlighted
-// menu row, and it fades back on release. With reduced motion the sigil stays still, so hover and
-// keyboard focus dim it slightly instead of scattering it.
-const PRESSED = { opacity: 0.6, transition: { duration: 0 } };
-const DIMMED = { opacity: 0.75 };
+// menu row, and gives it slightly; both come back on release. With reduced motion the sigil stays
+// still, so the press only dims, and hover and keyboard focus dim it slightly instead of scattering it.
 const FADE: Transition = { type: "spring", visualDuration: 0.15, bounce: 0 };
+const PRESSED = { opacity: 0.6, scale: 0.97, transition: { opacity: { duration: 0 }, scale: FADE } };
+const PRESSED_STILL = { opacity: 0.6, transition: { duration: 0 } };
+const DIMMED = { opacity: 0.75 };
 
 // Motion's useReducedMotion keeps the value from the first render. The menu follows the setting
 // as it changes, so it subscribes to the media query. The server renders as if motion is allowed.
@@ -837,6 +838,8 @@ function ParticleMenuEntry({
     }));
     const pointer = { x: CENTER, y: CENTER, velocityX: 0, velocityY: 0, time: -Infinity };
     let active = false;
+    /** Whether keyboard focus scattered the grains, so they go home at once when it moves on. */
+    let keyed = false;
     let running = false;
     let curves = RETURN;
 
@@ -952,6 +955,7 @@ function ParticleMenuEntry({
     };
 
     const move = (event: PointerEvent) => {
+      keyed = false;
       const bounds = svg.getBoundingClientRect();
       if (!bounds.width || !bounds.height) return;
       const x = ((event.clientX - bounds.left) / bounds.width) * 120;
@@ -977,23 +981,56 @@ function ParticleMenuEntry({
       steer(pointer.velocityX, pointer.velocityY);
     };
 
-    const focus = () => {
+    // Puts every grain straight onto its target, at rest.
+    const place = () => {
+      stop();
+      grains.forEach((grain) =>
+        Object.assign(grain, {
+          x: grain.targetX,
+          y: grain.targetY,
+          offsetX: 0,
+          offsetY: 0,
+          velocityX: 0,
+          velocityY: 0,
+          elapsed: 0,
+        }),
+      );
+      path.setAttribute("d", dotPath(grains));
+    };
+
+    // Tab is pressed many times in a row, so keyboard focus scatters the grains at once. Focus kept
+    // after the pointer leaves scatters them on the springs, from wherever the pointer left them.
+    const focus = (instant = true) => {
       if (!control.matches(":focus-visible")) return;
       Object.assign(pointer, { x: CENTER, y: CENTER, time: -Infinity });
       active = true;
-      steer();
+      if (!instant) return steer();
+      if (document.hidden) return;
+      keyed = true;
+      aim();
+      place();
     };
 
     const leave = () => {
       active = false;
       pointer.time = -Infinity;
-      if (control.matches(":focus-visible")) return focus();
+      if (control.matches(":focus-visible")) return focus(false);
       steer();
+    };
+
+    const blur = () => {
+      if (!keyed) return leave();
+      keyed = false;
+      active = false;
+      pointer.time = -Infinity;
+      reset();
     };
 
     const endTouch = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") leave();
     };
+
+    const onFocus = () => focus();
 
     const visibilityChanged = () => {
       active = false;
@@ -1005,8 +1042,8 @@ function ParticleMenuEntry({
     control.addEventListener("pointerleave", leave);
     control.addEventListener("pointercancel", leave);
     control.addEventListener("pointerup", endTouch);
-    control.addEventListener("focus", focus);
-    control.addEventListener("blur", leave);
+    control.addEventListener("focus", onFocus);
+    control.addEventListener("blur", blur);
     document.addEventListener("visibilitychange", visibilityChanged);
 
     return () => {
@@ -1016,8 +1053,8 @@ function ParticleMenuEntry({
       control.removeEventListener("pointerleave", leave);
       control.removeEventListener("pointercancel", leave);
       control.removeEventListener("pointerup", endTouch);
-      control.removeEventListener("focus", focus);
-      control.removeEventListener("blur", leave);
+      control.removeEventListener("focus", onFocus);
+      control.removeEventListener("blur", blur);
       document.removeEventListener("visibilitychange", visibilityChanged);
     };
   }, [points, restingPath, strength, radius, reducedMotion, item.href]);
@@ -1038,7 +1075,7 @@ function ParticleMenuEntry({
   const feedback = {
     className:
       "text-foreground flex cursor-pointer flex-col items-center gap-2 rounded-sm bg-transparent px-3 pt-1 pb-4 font-sans no-underline outline-offset-4 select-none focus-visible:outline-1 focus-visible:outline-current",
-    whileTap: PRESSED,
+    whileTap: reducedMotion ? PRESSED_STILL : PRESSED,
     whileHover: reducedMotion ? DIMMED : undefined,
     whileFocus: reducedMotion ? DIMMED : undefined,
     transition: FADE,
