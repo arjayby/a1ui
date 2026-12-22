@@ -5,6 +5,8 @@ import { SiteProvider } from "@/components/site-provider";
 import { author, sharedOpenGraph, siteDescription, siteKeywords, siteName, siteUrl } from "@/lib/seo";
 
 import "./globals.css";
+import "./docs.css";
+import "./demos.css";
 
 // Inter sets everything a person wrote, Geist Mono everything a machine wrote. stipple-tokens.css
 // reads both variables into --font-sans and --font-mono. globals.css defines the two placeholders, which

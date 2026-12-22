@@ -1,0 +1,489 @@
+/* The live demos on the docs pages and the Showcase. Loaded after globals.css and docs.css. */
+
+/* Demos sit on the page's own paper inside a hairline. */
+.demo-frame {
+  width: 100%;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--well);
+}
+
+/* Inside a well, components that paint the page background (bg-background) match the well. */
+.demo-frame {
+  --background: var(--well);
+}
+
+.component-demo-stage {
+  display: flex;
+  min-height: 16rem;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-6);
+}
+
+.component-demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.component-demo-control {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.shape-flow-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+
+.ascii-morph-demo [data-slot="ascii-morph"] {
+  height: clamp(17rem, 48vw, 27rem);
+}
+
+.shape-flow-demo-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.shape-flow-demo-eyebrow {
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-label-size);
+  font-weight: var(--type-mono-label-weight);
+  letter-spacing: var(--type-mono-label-tracking);
+  text-transform: uppercase;
+}
+
+.shape-flow-demo-heading h3 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-weight: 400;
+  letter-spacing: var(--type-display-xl-tracking);
+  line-height: 1;
+}
+
+.ascii-terrain-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ascii-terrain-controls,
+.text-banner-demo-controls,
+.text-scramble-demo-controls {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.ascii-terrain-controls button,
+.text-banner-demo-controls button,
+.text-scramble-demo-controls button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  color: var(--foreground);
+  cursor: pointer;
+}
+
+.ascii-terrain-controls svg,
+.text-banner-demo-controls svg,
+.text-scramble-demo-controls svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.ascii-terrain-demo [data-slot="ascii-terrain"] {
+  height: clamp(16rem, 45vw, 24rem);
+}
+
+.ascii-terrain-reduced-hint {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ascii-terrain-hint {
+    display: none;
+  }
+
+  .ascii-terrain-reduced-hint {
+    display: inline;
+  }
+}
+
+/* Square, so the ring has the same room on every side at any width. */
+.card-vortex-demo-stage {
+  display: grid;
+  aspect-ratio: 1;
+  max-height: 31rem;
+  place-items: center;
+}
+
+/* Smaller cards on a phone, so the ring fits the frame without dropping below its minimum scale. */
+@media (max-width: 30rem) {
+  .card-vortex-demo-stage {
+    --card-vortex-card-width: 7.5rem;
+    --card-vortex-image-height: 4rem;
+  }
+}
+
+.section-rail-demo {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 1.5rem;
+  height: min(32rem, 70svh);
+  padding: 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.section-rail-demo-copy {
+  display: grid;
+  gap: 0;
+}
+
+.section-rail-demo-copy section {
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-rail-demo-copy section + section {
+  padding-top: 1.5rem;
+}
+
+.section-rail-demo-copy section:last-child {
+  border-bottom: 0;
+}
+
+.section-rail-demo-copy h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--type-body-size);
+  font-weight: 400;
+}
+
+.section-rail-demo-copy p {
+  max-width: 34rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+
+.section-rail-demo-copy p + p {
+  margin-top: 0.75rem;
+}
+
+/* Each sliver shows a page of its own: one picture, dimmed so the name set across it can be read. */
+.page-slivers-demo {
+  height: 30rem;
+  background: var(--background);
+}
+
+.page-slivers-demo-page {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background-color: black;
+  color: white;
+}
+
+.page-slivers-demo-page > img {
+  opacity: 0.65;
+}
+
+.page-slivers-demo-page > span {
+  position: relative;
+  font-size: 15cqw;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.letter-wheel-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 30rem;
+}
+
+.letter-wheel-demo-list {
+  position: relative;
+  height: 100%;
+  padding: 0 1.5rem 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.letter-wheel-demo-list section {
+  padding: 0.75rem 0 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.letter-wheel-demo-list section:first-child {
+  border-top: 0;
+}
+
+.letter-wheel-demo-list h3 {
+  margin: 0 0 0.25rem;
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-sm-size, 11px);
+  font-weight: 400;
+}
+
+.letter-wheel-demo-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.letter-wheel-demo-list li {
+  font-size: 1.375rem;
+  letter-spacing: -0.034em;
+  line-height: 1.75rem;
+}
+
+.letter-wheel-demo-stage {
+  display: grid;
+  border-left: 1px solid var(--border);
+  padding: 1rem;
+  place-items: center;
+}
+
+.letter-wheel-demo-count {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stretch-rail-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  height: 30rem;
+}
+
+.stretch-rail-demo-copy {
+  position: relative;
+  height: 100%;
+  padding: 0 1.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.stretch-rail-demo-copy section {
+  padding: 1.5rem 0 2.5rem;
+}
+
+.stretch-rail-demo-copy h3 {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 2.25rem;
+}
+
+.stretch-rail-demo-copy p {
+  max-width: 34rem;
+  margin: 0 0 0.75rem;
+  color: var(--muted-foreground);
+  line-height: 1.7;
+}
+
+.stretch-rail-demo-rail {
+  display: grid;
+  padding: 1.25rem 0;
+  justify-items: center;
+}
+
+.dust-menu-demo {
+  display: grid;
+  padding: 3rem 1.5rem;
+  place-items: center;
+}
+
+.dust-menu-demo-menu {
+  font-size: clamp(3rem, 12cqi, 6rem);
+  letter-spacing: -0.06em;
+}
+
+.thread-index-demo {
+  padding: 2.5rem clamp(1rem, 6cqi, 4rem);
+  font-size: clamp(0.8125rem, 2.4cqi, 1.125rem);
+  letter-spacing: -0.02em;
+}
+
+.tidy-pile-demo {
+  height: 32rem;
+  padding: 1.5rem;
+}
+
+.tick-dial-demo {
+  height: 30rem;
+  padding: 1.5rem 1.5rem 1.5rem 0;
+}
+
+.flip-ring-demo {
+  height: 32rem;
+  padding: 1.5rem;
+}
+
+/* On a phone the wheel sits under the list, in reach of a thumb. */
+@media (max-width: 40rem) {
+  .letter-wheel-demo {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 38rem;
+  }
+
+  .letter-wheel-demo-stage {
+    border-top: 1px solid var(--border);
+    border-left: 0;
+  }
+
+  .stretch-rail-demo {
+    grid-template-columns: minmax(0, 1fr) 4rem;
+  }
+
+  .stretch-rail-demo-copy {
+    padding: 0 0.5rem 0 1rem;
+  }
+
+  .tidy-pile-demo {
+    --tidy-pile-card-width: 7.5rem;
+    padding: 1rem;
+  }
+
+  .tick-dial-demo {
+    height: 34rem;
+    padding: 1rem 1rem 0.25rem;
+  }
+
+  .flip-ring-demo {
+    --flip-ring-card-width: 3.75rem;
+    height: 22rem;
+    padding: 1rem;
+  }
+}
+
+.wind-text-demo {
+  display: grid;
+  min-height: 24rem;
+  place-items: center;
+  padding: 1rem;
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.spiral-demo {
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.spiral-demo:not(.demo-frame) {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.spiral-demo > div {
+  width: min(100%, 38rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.demo-caption {
+  margin: 0.75rem 0 0 !important;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+
+.text-banner-demo-stage {
+  display: flex;
+  min-height: 16rem;
+  align-items: center;
+  padding: 0;
+}
+
+.text-banner-demo-controls {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.text-scramble-demo {
+  display: flex;
+  min-height: 22rem;
+  flex-direction: column;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.text-scramble-demo-stage {
+  display: grid;
+  min-height: 15rem;
+  flex: 1;
+  place-items: center;
+}
+
+.text-scramble-demo-text {
+  font-size: clamp(1.125rem, 3.5vw, 2.5rem);
+  font-weight: 400;
+  letter-spacing: var(--type-heading-lg-tracking);
+}
+
+.text-scramble-demo-controls {
+  justify-content: center;
+}
+
+.particle-menu-demo {
+  container-type: inline-size;
+  display: flex;
+  min-height: 26rem;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.4rem;
+}
+
+.particle-menu-demo nav ul {
+  display: grid;
+  width: fit-content;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-inline: auto;
+}
+
+.particle-menu-demo svg {
+  width: clamp(5rem, 25cqi, 7rem);
+  height: clamp(5rem, 25cqi, 7rem);
+}
+
+@container (min-width: 38rem) {
+  .particle-menu-demo nav ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 47.999rem) {
+  .section-rail-demo {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1rem;
+    height: min(26rem, 65svh);
+    padding: 1rem;
+  }
+}
