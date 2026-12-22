@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
@@ -22,7 +21,8 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Menu, MenuItem } from "@/registry/components/menu";
-import { collections, type Collection, type CollectionEntry } from "@/lib/collections";
+import type { CatalogEntry } from "@/lib/catalog";
+import { collections, type Collection } from "@/lib/collections";
 
 const guides = [{ href: "/agents", label: "Install with an agent" }];
 
@@ -199,13 +199,13 @@ function EntryList({
   pathname,
   onNavigate,
 }: {
-  entries: CollectionEntry[];
+  entries: CatalogEntry[];
   pathname: string;
   onNavigate: () => void;
 }) {
   return (
     <SidebarMenuSub className="mr-0 border-l-0 pr-0">
-      {entries.map(({ slug, title, href, isNew }) => {
+      {entries.map(({ slug, title, href }) => {
         const current = pathname === href;
         return (
           <SidebarMenuSubItem key={slug}>
@@ -216,18 +216,12 @@ function EntryList({
                 <MenuItem
                   value={href}
                   render={
-                    <Link
-                      href={href}
-                      onClick={onNavigate}
-                      aria-current={current ? "page" : undefined}
-                      aria-description={isNew ? "Newly shipped" : undefined}
-                    />
+                    <Link href={href} onClick={onNavigate} aria-current={current ? "page" : undefined} />
                   }
                 />
               }
             >
               <span className="flex-1">{title}</span>
-              {isNew ? <Badge variant="dot" className="size-1.5" aria-hidden="true" /> : null}
             </SidebarMenuSubButton>
           </SidebarMenuSubItem>
         );

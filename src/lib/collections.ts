@@ -1,15 +1,5 @@
-import { blocks } from "@/lib/block-catalog";
-import { components } from "@/lib/component-catalog";
+import { catalog, type CatalogEntry } from "@/lib/catalog";
 import data from "@/lib/collections.json";
-
-export type CollectionEntry = {
-  slug: string;
-  title: string;
-  description: string;
-  /** Where the entry's own page lives. Moving an entry between collections never changes it. */
-  href: string;
-  isNew: boolean;
-};
 
 export type CollectionId = "showcase" | "basics" | "extras";
 
@@ -18,14 +8,9 @@ export type Collection = {
   title: string;
   description: string;
   path: `/${CollectionId}`;
-  categories: { title: string; entries: CollectionEntry[] }[];
-  entries: CollectionEntry[];
+  categories: { title: string; entries: CatalogEntry[] }[];
+  entries: CatalogEntry[];
 };
-
-const catalog: CollectionEntry[] = [
-  ...blocks.map((block) => ({ ...block, href: `/blocks/${block.slug}` })),
-  ...components.map((component) => ({ ...component, href: `/components/${component.slug}`, isNew: false })),
-];
 
 function findEntry(slug: string) {
   const entry = catalog.find((item) => item.slug === slug);

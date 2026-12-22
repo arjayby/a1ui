@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import registry from "../../registry.json";
 import { renderAgentIndex, renderBlockGuide } from "../../scripts/lib/agent-docs.mjs";
+import { groupOf } from "./registry-item.mjs";
 import { getSiteUrl } from "./site-url.mjs";
 
 const origin = "https://components.example.com";
@@ -10,7 +11,7 @@ const origin = "https://components.example.com";
 describe("agent documentation", () => {
   for (const item of registry.items) {
     it(`publishes usable ${item.name} documentation without MDX wrappers`, async () => {
-      const group = item.type === "registry:block" ? "blocks" : "components";
+      const group = groupOf(item);
       const mdx = await readFile(`content/docs/${group}/${item.name}.mdx`, "utf8");
       const guide = renderBlockGuide(item, mdx, origin);
       expect(guide).toContain(`${origin}/r/${item.name}.json --yes`);
@@ -34,7 +35,7 @@ describe("agent documentation", () => {
 
   it("rejects unknown MDX and incomplete examples instead of publishing broken instructions", async () => {
     const item = registry.items[0];
-    const group = item.type === "registry:block" ? "blocks" : "components";
+    const group = groupOf(item);
     const mdx = await readFile(`content/docs/${group}/${item.name}.mdx`, "utf8");
     expect(() => renderBlockGuide(item, mdx + "\n<NewInstructions />", origin)).toThrow("Unresolved MDX");
     expect(() => renderBlockGuide(item, mdx.replaceAll("```tsx", "```text"), origin)).toThrow("Incomplete");

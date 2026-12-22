@@ -8,6 +8,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "@playwright/test";
 import ts from "typescript";
 
+import { groupOf } from "../src/lib/registry-item.mjs";
+
 const root = process.cwd();
 const catalog = JSON.parse(await readFile("public/r/registry.json", "utf8"));
 const project = JSON.parse(await readFile("package.json", "utf8"));
@@ -163,7 +165,7 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
         );
       }
     }
-    const group = item.type === "registry:block" ? "blocks" : "components";
+    const group = groupOf(item);
     const guide = await readFile(`public/docs/${group}/${item.name}.md`, "utf8");
     const example = guide.match(/```tsx\n([\s\S]*?)```/)?.[1];
     assert(example, `${item.name} has no executable example`);

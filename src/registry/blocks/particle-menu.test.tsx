@@ -304,7 +304,7 @@ describe("ParticleMenu", () => {
         renderItem={(item, control) => (
           <div data-testid={`wrap-${item.id}`}>
             {control}
-            <a href="/extra">Extra</a>
+            <a href="#extra">Extra</a>
           </div>
         )}
       />,

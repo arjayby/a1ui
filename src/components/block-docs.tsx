@@ -5,27 +5,23 @@ import { Fragment } from "react";
 import { DocsTab, InstallationTabs } from "@/components/docs-tabs";
 import { HighlightedCode } from "@/components/highlighted-code";
 
-import type { BlockSlug } from "@/lib/block-catalog";
+import { installCommands } from "@/lib/registry-item.mjs";
 import { getSiteUrl } from "@/lib/site-url.mjs";
 
 import registry from "../../registry.json";
 
-const packageCommands = [
-  { name: "npm", command: (url: string) => `npx shadcn@latest add ${url}` },
-  { name: "pnpm", command: (url: string) => `pnpm dlx shadcn@latest add ${url}` },
-  { name: "yarn", command: (url: string) => `yarn dlx shadcn@latest add ${url}` },
-  { name: "bun", command: (url: string) => `bunx --bun shadcn@latest add ${url}` },
-] as const;
+function getItem(name: string) {
+  const item = registry.items.find((entry) => entry.name === name);
+  if (!item) throw new Error(`Unknown registry item: ${name}`);
+  return item;
+}
 
-export function Installation({ name }: { name: BlockSlug }) {
-  const siteUrl = getSiteUrl();
-  const registryUrl = `${siteUrl}/r/${name}.json`;
-
+export function Installation({ name }: { name: string }) {
   return (
     <InstallationTabs>
-      {packageCommands.map(({ name: packageName, command }) => (
-        <DocsTab key={packageName} value={packageName}>
-          <HighlightedCode lang="bash" code={command(registryUrl)} />
+      {installCommands(`${getSiteUrl()}/r/${name}.json`).map(({ name: manager, command }) => (
+        <DocsTab key={manager} value={manager}>
+          <HighlightedCode lang="bash" code={command} />
         </DocsTab>
       ))}
     </InstallationTabs>
@@ -36,10 +32,7 @@ export function Installation({ name }: { name: BlockSlug }) {
 const packageName = (spec: string) => spec.replace(/(.)@.*$/, "$1");
 
 export function Dependencies({ name }: { name: string }) {
-  const item = registry.items.find((entry) => entry.name === name);
-  if (!item) throw new Error(`Unknown registry item: ${name}`);
-  const packages = ("dependencies" in item ? item.dependencies : undefined) ?? [];
-  const shadcn = ("registryDependencies" in item ? item.registryDependencies : undefined) ?? [];
+  const { dependencies: packages = [], registryDependencies: shadcn = [] } = getItem(name);
   if (!packages.length && !shadcn.length) return <p>None.</p>;
 
   return (
@@ -58,7 +51,7 @@ export function Dependencies({ name }: { name: string }) {
   );
 }
 
-export async function BlockSource({ name }: { name: BlockSlug }) {
+export async function BlockSource({ name }: { name: string }) {
   const read = (file: string) =>
     readFile(path.join(process.cwd(), "src", "registry", "blocks", path.basename(file)), "utf8");
   // A block that shares code with another one installs that file too, so it is shown as well.

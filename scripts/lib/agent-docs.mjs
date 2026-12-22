@@ -1,14 +1,11 @@
 import collections from "../../src/lib/collections.json" with { type: "json" };
 import menuGuide from "../../src/lib/menu-guide.json" with { type: "json" };
+import { groupOf, installCommands } from "../../src/lib/registry-item.mjs";
 
-export function installCommands(url) {
-  return [
-    `npm: npx shadcn@latest add ${url} --yes`,
-    `pnpm: pnpm dlx shadcn@latest add ${url} --yes`,
-    `yarn: yarn dlx shadcn@latest add ${url} --yes`,
-    `bun: bunx --bun shadcn@latest add ${url} --yes`,
-  ].join("\n");
-}
+const installList = (url) =>
+  installCommands(url)
+    .map(({ name, command }) => `${name}: ${command} --yes`)
+    .join("\n");
 
 function dependencyList(item) {
   const packages = (item.dependencies ?? []).map((spec) => `- \`${spec}\``);
@@ -21,7 +18,7 @@ function dependencyList(item) {
 // build so a new wrapper cannot silently hide instructions from agent readers.
 export function renderBlockGuide(item, mdx, siteUrl) {
   const registryUrl = `${siteUrl}/r/${item.name}.json`;
-  const group = item.type === "registry:block" ? "blocks" : "components";
+  const group = groupOf(item);
   const pageUrl = `${siteUrl}/${group}/${item.name}`;
   const body = mdx.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "");
   let fence = null;
@@ -42,7 +39,7 @@ export function renderBlockGuide(item, mdx, siteUrl) {
     if (/^\s*<Installation name="([\w-]+)"\s*\/>\s*$/.test(line)) {
       if (!line.includes(`name="${item.name}"`)) throw new Error(`Wrong installation item in ${item.name}`);
       installations++;
-      return `Choose the command for the target project's package manager. Run it from that project's directory.\n\n\`\`\`text\n${installCommands(registryUrl)}\n\`\`\``;
+      return `Choose the command for the target project's package manager. Run it from that project's directory.\n\n\`\`\`text\n${installList(registryUrl)}\n\`\`\``;
     }
     if (/^\s*<(?:BlockSource|ComponentSource) name="([\w-]+)"\s*\/>\s*$/.test(line)) {
       return `[Complete source and dependencies](${registryUrl}). Each file's content is embedded in the registry JSON.`;
@@ -112,7 +109,7 @@ The supported baseline is React 19, TypeScript, and Tailwind CSS 4. Installation
 6. Install from the selected item's URL using the target project's package manager. Replace NAME with the exact catalog name:
 
 \`\`\`text
-${installCommands(`${siteUrl}/r/NAME.json`)}
+${installList(`${siteUrl}/r/NAME.json`)}
 \`\`\`
 
 7. Adapt the documented example to the requested page. Use the target project's actual import aliases, state, data, and callbacks. Keep accessible labels and reduced-motion behavior. Preserve the app's theme; check the guide for CSS tokens or font requirements. Demo artwork is not included.
@@ -130,7 +127,7 @@ ${collections
         .map(itemOf)
         .map(
           (item) =>
-            `- [${item.title}](${siteUrl}/docs/${item.type === "registry:block" ? "blocks" : "components"}/${item.name}.md): ${item.description} ${item.meta.a1ui.useCases.join(" ")}`,
+            `- [${item.title}](${siteUrl}/docs/${groupOf(item)}/${item.name}.md): ${item.description} ${item.meta.a1ui.useCases.join(" ")}`,
         )
         .join("\n"),
     ].join("\n\n"),

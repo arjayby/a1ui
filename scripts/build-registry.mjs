@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import nextEnv from "@next/env";
 
+import { groupOf } from "../src/lib/registry-item.mjs";
 import { getSiteUrl } from "../src/lib/site-url.mjs";
 import { renderAgentIndex, renderBlockGuide } from "./lib/agent-docs.mjs";
 
@@ -20,7 +21,7 @@ const guides = await Promise.all(
     if (item.type === "registry:block" && !item.meta.a1ui.kind)
       throw new Error(`${item.name} needs meta.a1ui.kind`);
     if (!item.categories?.length) throw new Error(`${item.name} needs categories`);
-    const group = item.type === "registry:block" ? "blocks" : "components";
+    const group = groupOf(item);
     const mdx = await readFile(`content/docs/${group}/${item.name}.mdx`, "utf8");
     return { name: item.name, group, content: renderBlockGuide(item, mdx, siteUrl) };
   }),
@@ -41,7 +42,7 @@ registry.homepage = siteUrl;
 await mkdir("public/docs/blocks", { recursive: true });
 await mkdir("public/docs/components", { recursive: true });
 for (const item of registry.items) {
-  const group = item.type === "registry:block" ? "blocks" : "components";
+  const group = groupOf(item);
   const guideUrl = `${siteUrl}/docs/${group}/${item.name}.md`;
   item.docs = `Read ${guideUrl} for usage, required props, and integration instructions.`;
   item.meta.a1ui.docsUrl = guideUrl;

@@ -1,7 +1,6 @@
 import { ArrowUpRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 
-import { Badge } from "@/components/ui/badge";
 import type { Collection } from "@/lib/collections";
 
 /**
@@ -20,14 +19,9 @@ export function CatalogList({ categories }: { categories: Collection["categories
           {entries.map((entry) => (
             <li key={entry.slug} className="catalog-row">
               <h3 className="catalog-row-title">
-                <Link
-                  href={entry.href}
-                  aria-description={entry.isNew ? "Newly shipped" : undefined}
-                  className="catalog-row-link"
-                >
+                <Link href={entry.href} className="catalog-row-link">
                   {entry.title}
                 </Link>
-                {entry.isNew ? <Badge variant="dot" aria-hidden="true" /> : null}
               </h3>
               <p className="catalog-row-description">{entry.description}</p>
               <ArrowUpRightIcon aria-hidden="true" className="catalog-row-arrow" />

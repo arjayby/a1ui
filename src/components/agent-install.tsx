@@ -1,5 +1,6 @@
 import { CopyAgentPrompt } from "@/components/copy-agent-prompt";
 import { getSiteUrl } from "@/lib/site-url.mjs";
+import { groupOf } from "@/lib/registry-item.mjs";
 import { HighlightedCode } from "@/components/highlighted-code";
 import registry from "../../registry.json";
 
@@ -18,11 +19,11 @@ export function AgentRegistryConfiguration() {
  */
 export function AgentInstall({ name, kind = "block" }: { name?: string; kind?: "block" | "component" }) {
   const siteUrl = getSiteUrl();
-  const component = registry.items.find((item) => item.name === name)?.type === "registry:component";
+  const item = registry.items.find((entry) => entry.name === name);
   const prompt = [
     `Read ${siteUrl}/llms.txt and follow its setup and verification instructions.`,
-    name
-      ? `Install and integrate the a1ui ${name} ${component ? "component" : "block"}. Read ${siteUrl}/docs/${component ? "components" : "blocks"}/${name}.md first.`
+    item
+      ? `Install and integrate the a1ui ${name} ${item.type.replace("registry:", "")}. Read ${siteUrl}/docs/${groupOf(item)}/${name}.md first.`
       : `Choose and install the a1ui ${kind} best suited for this request: [describe what you want].`,
     "Adapt it to this project's framework, package manager, aliases, styles, and data. Preserve existing changes and verify that the result builds and works in the browser.",
   ].join("\n\n");
