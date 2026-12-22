@@ -145,6 +145,18 @@ describe("TidyPile", () => {
     expect(Math.abs(places()[0]![0])).toBeLessThanOrEqual(250);
   });
 
+  it("lets go of the card it picked up when the press began on the edge of another", async () => {
+    renderPile();
+    const [pressed, picked] = cards();
+    fireEvent.pointerDown(pressed, { pointerId: 1, button: 0, clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(picked, { pointerId: 1, buttons: 1, clientX: 110, clientY: 100 });
+    await settle();
+    expect(places()[1]![3]).toBeGreaterThan(1);
+    fireEvent.pointerUp(picked, { pointerId: 1 });
+    await settle();
+    expect(places()[1]![3]).toBe(1);
+  });
+
   it("follows a plain tap to the link", () => {
     renderPile();
     const card = cards()[1];

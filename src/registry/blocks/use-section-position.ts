@@ -3,6 +3,8 @@
 import { animate, cancelFrame, frame, motionValue, type MotionValue } from "motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { getScrollContainer } from "./dom-helpers";
+
 /** How much of the view the next section crosses, coming up to the top, while the position moves on to it. */
 const TURN = 0.4;
 /** How much of the view the sections too close to the end to reach the top are spread over. */
@@ -20,16 +22,6 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 /** Where a release at this speed, in sections a second, would coast to. */
 const project = (velocity: number, deceleration = 0.996) =>
   ((velocity / 1000) * deceleration) / (1 - deceleration);
-
-function getScrollContainer(element: HTMLElement) {
-  let parent = element.parentElement;
-  while (parent && parent !== document.body && parent !== document.documentElement) {
-    const canScroll = /auto|scroll|overlay/.test(window.getComputedStyle(parent).overflowY);
-    if (canScroll && parent.scrollHeight > parent.clientHeight) return parent;
-    parent = parent.parentElement;
-  }
-  return window;
-}
 
 interface Measurement {
   scroll: number;

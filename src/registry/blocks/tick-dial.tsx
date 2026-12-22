@@ -12,10 +12,11 @@ import {
   type CSSProperties,
   type HTMLAttributeAnchorTarget,
   type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
   type ReactNode,
 } from "react";
+
+import { isPlainPress } from "./dom-helpers";
+import { usePressDrag } from "./use-press-drag";
 
 export interface TickDialItem {
   id: string;
@@ -42,8 +43,6 @@ export interface TickDialProps extends Omit<ComponentPropsWithoutRef<"nav">, "ar
 const STEP = 12;
 /** How much each item fades for each place it sits from the current one. */
 const FADE = 0.26;
-/** Pointer travel before a press becomes a drag, so a click still picks an item. */
-const DRAG_SLOP = 4;
 /** Scrolling this far turns the dial one item. A mouse wheel's notch is about 100 pixels. */
 const WHEEL_STEP = 40;
 /** How strongly the dial catches on each item while it is dragged, from 0 to 1. */
@@ -84,10 +83,6 @@ function pictureStyle(distance: number) {
   return { opacity: (1 - away).toFixed(3), transform: `scale(${(1 + away * 0.06).toFixed(4)})` };
 }
 
-/** Whether a press should be left to the browser: modifier keys and other buttons. */
-const isPlainPress = (event: MouseEvent | PointerEvent) =>
-  event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-
 export function TickDial({
   items,
   defaultIndex = 0,
@@ -118,15 +113,8 @@ export function TickDial({
   const ringRef = useRef<HTMLDivElement>(null);
   const pawlRef = useRef<HTMLSpanElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const press = useRef<{
-    id: number;
-    y: number;
-    from: number;
-    /** Items per pixel of pointer travel. */
-    rate: number;
-    dragging: boolean;
-  } | null>(null);
-  const suppressClick = useRef(false);
+  /** Where the pointer picked the dial up, and how many items it turns per pixel. */
+  const held = useRef({ y: 0, from: 0, rate: 0 });
   const wheel = useRef({ travel: 0 });
   /** When the pointer last went down on the dial, so the focus a press brings is told apart. */
   const pressedAt = useRef(-Infinity);
@@ -269,16 +257,34 @@ export function TickDial({
     links()[next]?.focus({ preventScroll: true });
   };
 
-  const endPress = (event: PointerEvent<HTMLDivElement>, flung: boolean) => {
-    const held = press.current;
-    if (!held || held.id !== event.pointerId) return;
-    press.current = null;
-    if (!held.dragging) return;
-    delete event.currentTarget.dataset.dragging;
-    const velocity = flung ? position.getVelocity() : 0;
-    // A flick carries the dial a little further, then it clicks into the nearest notch.
-    turnTo(Math.round(position.get() + clamp(velocity, -24, 24) * 0.12), velocity);
-  };
+  const { handlers } = usePressDrag({
+    axis: "y",
+    onPress: isPlainPress,
+    onDragStart(event) {
+      // Caught from where it is, even mid-turn.
+      position.stop();
+      const radius = (ringRef.current?.offsetWidth ?? 0) / 2;
+      const rate = 1 / (radius > 0 ? (radius * STEP * Math.PI) / 180 : 40);
+      held.current = { y: event.clientY, from: position.get(), rate };
+    },
+    onDrag(event) {
+      // Pulling the rim up brings the next item round.
+      const { y, from, rate } = held.current;
+      const at = resist(notch(from - (event.clientY - y) * rate), last);
+      position.set(at);
+      const near = clamp(Math.round(at), 0, last);
+      if (near !== target.current) {
+        target.current = near;
+        setCurrent(near);
+      }
+    },
+    onRelease(event, dragged) {
+      if (!dragged) return;
+      const velocity = event.type === "pointerup" ? position.getVelocity() : 0;
+      // A flick carries the dial a little further, then it clicks into the nearest notch.
+      turnTo(Math.round(position.get() + clamp(velocity, -24, 24) * 0.12), velocity);
+    },
+  });
 
   if (count === 0) return null;
 
@@ -311,56 +317,10 @@ export function TickDial({
               "--tick-dial-inset": "2.75rem",
             } as CSSProperties
           }
+          {...handlers}
           onPointerDown={(event) => {
-            suppressClick.current = false;
             pressedAt.current = performance.now();
-            if (!isPlainPress(event) || press.current) return;
-            const radius = (ringRef.current?.offsetWidth ?? 0) / 2;
-            press.current = {
-              id: event.pointerId,
-              y: event.clientY,
-              from: position.get(),
-              rate: 1 / (radius > 0 ? (radius * STEP * Math.PI) / 180 : 40),
-              dragging: false,
-            };
-          }}
-          onPointerMove={(event) => {
-            const held = press.current;
-            if (!held || held.id !== event.pointerId) return;
-            const dy = event.clientY - held.y;
-            if (!held.dragging) {
-              if (Math.abs(dy) < DRAG_SLOP) return;
-              // The button may have been let go outside the window.
-              if (event.buttons === 0) {
-                press.current = null;
-                return;
-              }
-              event.currentTarget.setPointerCapture?.(event.pointerId);
-              event.currentTarget.dataset.dragging = "";
-              held.dragging = true;
-              suppressClick.current = true;
-              // Caught from where it is, even mid-turn.
-              position.stop();
-              held.from = position.get();
-              held.y = event.clientY;
-              return;
-            }
-            // Pulling the rim up brings the next item round.
-            const at = resist(notch(held.from - dy * held.rate), last);
-            position.set(at);
-            const near = clamp(Math.round(at), 0, last);
-            if (near !== target.current) {
-              target.current = near;
-              setCurrent(near);
-            }
-          }}
-          onPointerUp={(event) => endPress(event, true)}
-          onPointerCancel={(event) => endPress(event, false)}
-          onClickCapture={(event) => {
-            if (!suppressClick.current) return;
-            suppressClick.current = false;
-            event.preventDefault();
-            event.stopPropagation();
+            handlers.onPointerDown(event);
           }}
         >
           {/* The scale: a fine tick every third of a step from the first item to the last, turning with

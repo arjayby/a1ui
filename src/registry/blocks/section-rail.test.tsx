@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { SectionRail } from "./section-rail";
 
@@ -431,6 +431,48 @@ describe("SectionRail", () => {
     // Enter on a focused link clicks it with no pointer behind the click.
     fireEvent.click(screen.getByRole("link", { name: "Details" }), { detail: 0 });
     expect(scroll).toHaveBeenCalledWith({ top: 118, behavior: "instant" });
+  });
+
+  /** A body as tall as the view, with overflow on it, holding a page that is longer. */
+  function overflowingBody(rootOverflow: string) {
+    document.documentElement.style.overflowY = rootOverflow;
+    document.body.style.overflowY = "auto";
+    vi.spyOn(document.body, "clientHeight", "get").mockReturnValue(1000);
+    vi.spyOn(document.body, "scrollHeight", "get").mockReturnValue(3000);
+    const scroll = vi.fn();
+    document.body.scrollTo = scroll;
+    onTestFinished(() => {
+      document.documentElement.style.overflowY = "";
+      document.body.style.overflowY = "";
+      Reflect.deleteProperty(document.body, "scrollTo");
+    });
+    addTrackedSection("start", 0);
+    const details = addTrackedSection("details", 800);
+    render(<SectionRail sections={sections} />);
+    expect(screen.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "location");
+    details.getBoundingClientRect = () => new DOMRect(0, 100, 100, 100);
+    return scroll;
+  }
+
+  it("follows the window when the browser gives it the overflow of the body", async () => {
+    const scroll = overflowingBody("visible");
+    fireEvent.scroll(window);
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("aria-current", "location"),
+    );
+    // The browser follows the link, since the body itself can't scroll.
+    expect(fireEvent.click(screen.getByRole("link", { name: "Details" }))).toBe(true);
+    expect(scroll).not.toHaveBeenCalled();
+  });
+
+  it("follows the body when it scrolls itself, because the html element has overflow of its own", async () => {
+    const scroll = overflowingBody("hidden");
+    fireEvent.scroll(document.body);
+    await waitFor(() =>
+      expect(screen.getByRole("link", { name: "Details" })).toHaveAttribute("aria-current", "location"),
+    );
+    expect(fireEvent.click(screen.getByRole("link", { name: "Details" }))).toBe(false);
+    expect(scroll).toHaveBeenCalledOnce();
   });
 
   it("activates the last section when a scroll container reaches the bottom", async () => {

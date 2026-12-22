@@ -4,6 +4,8 @@ import { animate, cancelFrame, frame, motionValue } from "motion";
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
 import { useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type PointerEvent } from "react";
 
+import { isFocusVisible, isPlainPress } from "./dom-helpers";
+import { usePressDrag } from "./use-press-drag";
 import { useSectionPosition } from "./use-section-position";
 
 export type StretchRailShape = "bead" | "ring" | "spool" | "leaf";
@@ -35,7 +37,6 @@ const MIN_HEIGHT = 24;
 const ROOMY_HEIGHT = 44;
 /** How far the stretch reaches, in markers. */
 const REACH = 0.8;
-const DRAG_SLOP = 4;
 const DOT = 2.75;
 /** Space kept free above and below the dots of a marker, in pixels. */
 const PADDING = 3;
@@ -97,15 +98,6 @@ function heights(count: number, at: number, total: number) {
   return weights.map((weight) => least + (weight / sum) * (total - least * count));
 }
 
-/** Whether focus arrived from the keyboard. Browsers without the selector count every focus. */
-function isFocusVisible(element: Element) {
-  try {
-    return element.matches(":focus-visible");
-  } catch {
-    return true;
-  }
-}
-
 export function StretchRail({
   sections,
   labelSide = "left",
@@ -124,10 +116,8 @@ export function StretchRail({
   const [peek] = useState(() => motionValue(0));
   const [peeking] = useState(() => motionValue(0));
   const [labelled, setLabelled] = useState<number | null>(null);
-  const press = useRef<{ id: number; y: number; dragging: boolean } | null>(null);
   /** The marker the pointer went down on. That is where a click goes. */
   const aimed = useRef(0);
-  const suppressClick = useRef(false);
   /** Whether the keyboard put the stretch where it is, rather than the pointer. */
   const keyed = useRef(false);
 
@@ -212,13 +202,29 @@ export function StretchRail({
     return marker ? [...(listRef.current?.children ?? [])].indexOf(marker) : -1;
   };
 
-  const endPress = (event: PointerEvent) => {
-    const held = press.current;
-    if (!held || held.id !== event.pointerId) return;
-    press.current = null;
-    if (held.dragging) release();
-    if (event.pointerType !== "mouse") stopPeeking();
+  const scrub = (event: PointerEvent) => {
+    const at = positionAt(event);
+    if (event.pointerType !== "mouse") peekAt(at);
+    drag(at);
   };
+  const { press, handlers } = usePressDrag({
+    axis: "y",
+    onPress(event) {
+      // A press means the marker it landed on, wherever that goes once the stretch moves.
+      const pressed = markerOf(event.target);
+      aimed.current = pressed < 0 ? Math.round(positionAt(event)) : pressed;
+      if (event.pointerType !== "mouse") peekAt(aimed.current);
+    },
+    onDragStart(event) {
+      grab(positionAt(event));
+      scrub(event);
+    },
+    onDrag: scrub,
+    onRelease(event, dragged) {
+      if (dragged) release();
+      if (event.pointerType !== "mouse") stopPeeking();
+    },
+  });
 
   if (count === 0) return null;
 
@@ -233,61 +239,22 @@ export function StretchRail({
         ref={listRef}
         // A finger on the rail moves through the page, like the thumb of a scrollbar.
         className="absolute inset-0 m-0 touch-none list-none p-0"
-        onPointerDown={(event) => {
-          suppressClick.current = false;
-          if (event.button !== 0 || press.current) return;
-          press.current = { id: event.pointerId, y: event.clientY, dragging: false };
-          // A press means the marker it landed on, wherever that goes once the stretch moves.
-          const pressed = markerOf(event.target);
-          aimed.current = pressed < 0 ? Math.round(positionAt(event)) : pressed;
-          if (event.pointerType !== "mouse") peekAt(aimed.current);
-        }}
+        {...handlers}
         onPointerMove={(event) => {
-          const held = press.current;
-          const at = positionAt(event);
-          if (event.pointerType === "mouse") peekAt(at);
-          if (!held || held.id !== event.pointerId) return;
-          if (!held.dragging) {
-            if (Math.abs(event.clientY - held.y) < DRAG_SLOP) return;
-            // The button may have been let go outside the window.
-            if (event.buttons === 0) {
-              press.current = null;
-              return;
-            }
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-            held.dragging = true;
-            suppressClick.current = true;
-            grab(at);
-          }
-          if (event.pointerType !== "mouse") peekAt(at);
-          drag(at);
+          // A mouse moves the stretch without a press.
+          if (event.pointerType === "mouse") peekAt(positionAt(event));
+          handlers.onPointerMove(event);
         }}
-        onPointerUp={endPress}
-        onPointerCancel={endPress}
         onPointerLeave={() => {
           if (!press.current?.dragging) stopPeeking();
         }}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) stopPeeking();
         }}
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
         // On the list and not on each link: a marker can move out from under the pointer between
         // press and release, and then the click belongs to neither link.
         onClick={(event) => {
-          if (
-            event.defaultPrevented ||
-            event.button !== 0 ||
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey
-          )
-            return;
+          if (event.defaultPrevented || !isPlainPress(event)) return;
           // A click without a press behind it comes from the keyboard or a screen reader.
           const byKeyboard = event.detail === 0;
           const index = byKeyboard ? markerOf(event.target) : aimed.current;

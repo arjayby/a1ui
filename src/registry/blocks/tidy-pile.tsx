@@ -13,6 +13,9 @@ import {
   type ReactNode,
 } from "react";
 
+import { isPlainPress } from "./dom-helpers";
+import { usePressDrag } from "./use-press-drag";
+
 export interface TidyPileItem {
   id: string;
   title: string;
@@ -65,7 +68,6 @@ function spring(response: number, bounce = 0): Transition {
 const MOVE = spring(0.5, 0.12);
 const LIFT = spring(0.2);
 const GAP = 12;
-const DRAG_SLOP = 4;
 /** How much of a throw past the edge of the room still moves the card. */
 const RUBBER = 0.25;
 /** How far apart the cards set off: each one sooner after the last, so the group moves as one. */
@@ -119,15 +121,6 @@ function tidyPlaces(count: number, width: number, height: number, cardWidth: num
   });
 }
 
-/** Whether a press in the pile should go to the browser instead: modifier keys and other buttons. */
-const isPlainPress = (event: {
-  button: number;
-  altKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  shiftKey: boolean;
-}) => event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-
 export function TidyPile({
   items,
   tidy: controlledTidy,
@@ -161,16 +154,8 @@ export function TidyPile({
   const thrown = useRef(new Map<string, Spot>());
   const room = useRef({ width: 0, height: 0, cardWidth: 0, cardHeight: 0 });
   const stack = useRef(count);
-  const press = useRef<{
-    id: string;
-    pointer: number;
-    startX: number;
-    startY: number;
-    fromX: number;
-    fromY: number;
-    dragging: boolean;
-  } | null>(null);
-  const suppressClick = useRef(false);
+  /** The card being dragged, and how far its middle is from the pointer. */
+  const grabbed = useRef<{ id: string; x: number; y: number } | null>(null);
   /** Whether the next placing should travel, rather than jump. */
   const travel = useRef(false);
 
@@ -200,7 +185,7 @@ export function TidyPile({
     travel.current = false;
     items.forEach(({ id }, index) => {
       const card = cardFor(id);
-      if (press.current?.id === id && press.current.dragging) return;
+      if (grabbed.current?.id === id) return;
       const target = places[index];
       if (!moving) {
         card.x.jump(target.x);
@@ -287,13 +272,24 @@ export function TidyPile({
     element.style.zIndex = String(stack.current);
   };
 
-  const endPress = (event: PointerEvent<HTMLLIElement>, index: number) => {
-    const held = press.current;
-    if (!held || held.pointer !== event.pointerId) return;
-    press.current = null;
-    delete event.currentTarget.dataset.dragging;
-    if (!held.dragging) return;
-    const card = cardFor(held.id);
+  const moveCard = (event: PointerEvent) => {
+    if (!grabbed.current) return;
+    const { id, x, y } = grabbed.current;
+    const card = cardFor(id);
+    // Past the edge of the room the card follows the pointer less and less.
+    const edge = reach(card.scale.get());
+    const rubber = (value: number, limit: number) =>
+      Math.abs(value) <= limit ? value : Math.sign(value) * (limit + (Math.abs(value) - limit) * RUBBER);
+    card.x.set(rubber(event.clientX + x, edge.x));
+    card.y.set(rubber(event.clientY + y, edge.y));
+  };
+
+  const letGo = () => {
+    if (!grabbed.current) return;
+    const { id } = grabbed.current;
+    grabbed.current = null;
+    const index = items.findIndex((item) => item.id === id);
+    const card = cardFor(id);
     const lifted = tidy ? placesNow()[index].scale : 1;
     animate(card.scale, lifted, LIFT);
     if (tidy) {
@@ -310,7 +306,7 @@ export function TidyPile({
       return clamp(value.get() + coast, -limit, limit);
     };
     const [toX, toY] = [glide(card.x, edge.x), glide(card.y, edge.y)];
-    thrown.current.set(held.id, {
+    thrown.current.set(id, {
       across: edge.x ? toX / edge.x : 0,
       down: edge.y ? toY / edge.y : 0,
       rotate: card.rotate.get(),
@@ -323,6 +319,26 @@ export function TidyPile({
     animate(card.x, toX, MOVE);
     animate(card.y, toY, MOVE);
   };
+
+  // Every card has these handlers. The click that ends a drag is caught on the list around them.
+  const {
+    handlers: { onClickCapture, ...cardHandlers },
+  } = usePressDrag({
+    onPress: isPlainPress,
+    onDragStart(event) {
+      const element = event.currentTarget;
+      const { id } = items[[...listRef.current!.children].indexOf(element)];
+      const card = cardFor(id);
+      // It is picked up from where it is, even mid-flight.
+      [card.x, card.y].forEach((value) => value.stop());
+      grabbed.current = { id, x: card.x.get() - event.clientX, y: card.y.get() - event.clientY };
+      raise(element);
+      if (!reducedMotion) animate(card.scale, card.scale.get() * 1.06, LIFT);
+      moveCard(event);
+    },
+    onDrag: moveCard,
+    onRelease: letGo,
+  });
 
   if (count === 0) return null;
 
@@ -337,12 +353,7 @@ export function TidyPile({
       <ul
         ref={listRef}
         className="[container-type:size] relative m-0 min-h-0 flex-1 list-none p-0"
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
+        onClickCapture={onClickCapture}
       >
         {items.map(({ id, title, href, image, target, rel }, index) => {
           const spot = pileSpot(index, count, 0);
@@ -357,54 +368,7 @@ export function TidyPile({
                 zIndex: index + 1,
                 transform: `translate(-50%,-50%) translate(calc(${spot.across.toFixed(3)} * (50cqw - 50%)), calc(${spot.down.toFixed(3)} * (50cqh - 50%))) rotate(${spot.rotate.toFixed(2)}deg)`,
               }}
-              onPointerDown={(event) => {
-                suppressClick.current = false;
-                if (!isPlainPress(event) || press.current) return;
-                const card = cardFor(id);
-                press.current = {
-                  id,
-                  pointer: event.pointerId,
-                  startX: event.clientX,
-                  startY: event.clientY,
-                  fromX: card.x.get(),
-                  fromY: card.y.get(),
-                  dragging: false,
-                };
-              }}
-              onPointerMove={(event) => {
-                const held = press.current;
-                if (!held || held.pointer !== event.pointerId) return;
-                const [dx, dy] = [event.clientX - held.startX, event.clientY - held.startY];
-                const card = cardFor(id);
-                if (!held.dragging) {
-                  if (Math.hypot(dx, dy) < DRAG_SLOP) return;
-                  // The button may have been let go outside the window.
-                  if (event.buttons === 0) {
-                    press.current = null;
-                    return;
-                  }
-                  event.currentTarget.setPointerCapture?.(event.pointerId);
-                  held.dragging = true;
-                  suppressClick.current = true;
-                  // It is picked up from where it is, even mid-flight.
-                  [card.x, card.y].forEach((value) => value.stop());
-                  held.fromX = card.x.get() - dx;
-                  held.fromY = card.y.get() - dy;
-                  raise(event.currentTarget);
-                  event.currentTarget.dataset.dragging = "";
-                  if (!reducedMotion) animate(card.scale, card.scale.get() * 1.06, LIFT);
-                }
-                // Past the edge of the room the card follows the pointer less and less.
-                const edge = reach(card.scale.get());
-                const rubber = (value: number, limit: number) =>
-                  Math.abs(value) <= limit
-                    ? value
-                    : Math.sign(value) * (limit + (Math.abs(value) - limit) * RUBBER);
-                card.x.set(rubber(held.fromX + dx, edge.x));
-                card.y.set(rubber(held.fromY + dy, edge.y));
-              }}
-              onPointerUp={(event) => endPress(event, index)}
-              onPointerCancel={(event) => endPress(event, index)}
+              {...cardHandlers}
               onFocus={(event) => raise(event.currentTarget)}
             >
               <a

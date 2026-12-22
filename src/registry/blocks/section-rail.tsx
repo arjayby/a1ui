@@ -11,6 +11,8 @@ import {
   type MouseEventHandler,
 } from "react";
 
+import { getScrollContainer, isFocusVisible, isPlainPress } from "./dom-helpers";
+
 // Every tick is one bar of this length, scaled from its left edge, so a change of length never
 // touches layout.
 const TICK_LENGTH = 24;
@@ -55,18 +57,6 @@ export interface SectionRailProps extends Omit<ComponentPropsWithoutRef<"nav">, 
   gap?: CSSProperties["gap"];
 }
 
-function getScrollContainer(element: HTMLElement) {
-  let parent = element.parentElement;
-
-  while (parent) {
-    const canScroll = /auto|scroll|overlay/.test(window.getComputedStyle(parent).overflowY);
-    if (canScroll && parent.scrollHeight > parent.clientHeight) return parent;
-    parent = parent.parentElement;
-  }
-
-  return window;
-}
-
 function isAtScrollEnd(scrollContainer: Window | HTMLElement) {
   if (scrollContainer instanceof HTMLElement) {
     return (
@@ -77,15 +67,6 @@ function isAtScrollEnd(scrollContainer: Window | HTMLElement) {
 
   const scrollHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
   return scrollHeight > window.innerHeight && window.scrollY + window.innerHeight >= scrollHeight - 1;
-}
-
-/** Whether focus arrived from the keyboard. Browsers without the selector count every focus. */
-function isFocusVisible(element: Element) {
-  try {
-    return element.matches(":focus-visible");
-  } catch {
-    return true;
-  }
 }
 
 export function SectionRail({
@@ -200,15 +181,7 @@ export function SectionRail({
               reducedMotion={reducedMotion}
               instant={keyed}
               onClick={(event) => {
-                if (
-                  event.defaultPrevented ||
-                  event.button !== 0 ||
-                  event.altKey ||
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey
-                )
-                  return;
+                if (event.defaultPrevented || !isPlainPress(event)) return;
                 const nav = navRef.current;
                 const target = event.currentTarget.ownerDocument.getElementById(id);
                 if (!nav || !target) return;

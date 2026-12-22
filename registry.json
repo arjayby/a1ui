@@ -205,6 +205,11 @@
           "path": "src/registry/blocks/section-rail.tsx",
           "type": "registry:component",
           "target": "components/blocks/section-rail.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
         }
       ],
       "categories": ["navigation", "reading-progress"],
@@ -402,6 +407,11 @@
           "path": "src/registry/blocks/page-slivers.tsx",
           "type": "registry:component",
           "target": "components/blocks/page-slivers.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
         }
       ],
       "categories": ["navigation", "gallery", "animation"],
@@ -431,6 +441,16 @@
           "path": "src/registry/blocks/letter-wheel.tsx",
           "type": "registry:component",
           "target": "components/blocks/letter-wheel.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
+        },
+        {
+          "path": "src/registry/blocks/use-press-drag.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-press-drag.ts"
         },
         {
           "path": "src/registry/blocks/use-section-position.ts",
@@ -465,6 +485,16 @@
           "path": "src/registry/blocks/stretch-rail.tsx",
           "type": "registry:component",
           "target": "components/blocks/stretch-rail.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
+        },
+        {
+          "path": "src/registry/blocks/use-press-drag.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-press-drag.ts"
         },
         {
           "path": "src/registry/blocks/use-section-position.ts",
@@ -555,6 +585,16 @@
           "path": "src/registry/blocks/flip-ring.tsx",
           "type": "registry:component",
           "target": "components/blocks/flip-ring.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
+        },
+        {
+          "path": "src/registry/blocks/use-press-drag.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-press-drag.ts"
         }
       ],
       "categories": ["navigation", "gallery", "animation"],
@@ -584,6 +624,16 @@
           "path": "src/registry/blocks/tidy-pile.tsx",
           "type": "registry:component",
           "target": "components/blocks/tidy-pile.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
+        },
+        {
+          "path": "src/registry/blocks/use-press-drag.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-press-drag.ts"
         }
       ],
       "categories": ["navigation", "gallery", "animation"],
@@ -613,6 +663,16 @@
           "path": "src/registry/blocks/tick-dial.tsx",
           "type": "registry:component",
           "target": "components/blocks/tick-dial.tsx"
+        },
+        {
+          "path": "src/registry/blocks/dom-helpers.ts",
+          "type": "registry:component",
+          "target": "components/blocks/dom-helpers.ts"
+        },
+        {
+          "path": "src/registry/blocks/use-press-drag.ts",
+          "type": "registry:component",
+          "target": "components/blocks/use-press-drag.ts"
         }
       ],
       "categories": ["navigation", "gallery", "animation"],

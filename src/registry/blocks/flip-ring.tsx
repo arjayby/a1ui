@@ -14,6 +14,9 @@ import {
   type ReactNode,
 } from "react";
 
+import { isPlainPress } from "./dom-helpers";
+import { usePressDrag } from "./use-press-drag";
+
 export interface FlipRingItem {
   id: string;
   title: string;
@@ -53,7 +56,6 @@ const WHEEL_STEP = 100;
 const WHEEL_REST = 140;
 /** How far a let-go ring carries on, in seconds of its speed. */
 const CARRY = 0.35;
-const DRAG_SLOP = 4;
 /** Near the middle a pointer's angle swings wildly, so it does not turn the ring there. */
 const HUB = 12;
 /** The width of a card, which the CSS variable sets. */
@@ -97,15 +99,6 @@ function poseOf(index: number, position: number, count: number) {
   };
 }
 
-/** Whether a press should go to the browser instead: modifier keys and other buttons. */
-const isPlainPress = (event: {
-  button: number;
-  altKey: boolean;
-  ctrlKey: boolean;
-  metaKey: boolean;
-  shiftKey: boolean;
-}) => event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-
 export function FlipRing({
   items,
   defaultIndex = 0,
@@ -134,14 +127,8 @@ export function FlipRing({
     onIndexChangeRef.current = onIndexChange;
   });
   const wheel = useRef<{ to: number; timer: ReturnType<typeof setTimeout> } | null>(null);
-  const press = useRef<{
-    pointer: number;
-    startX: number;
-    startY: number;
-    angle: number;
-    dragging: boolean;
-  } | null>(null);
-  const suppressClick = useRef(false);
+  /** The pointer's last angle round the ring. */
+  const heldAngle = useRef(0);
 
   const endWheel = () => {
     if (!wheel.current) return;
@@ -172,6 +159,53 @@ export function FlipRing({
     endWheel();
     settle(base() + by, true);
   };
+
+  /** The pointer's angle round the middle of the ring, clockwise from 12 o'clock, and how far out it is. */
+  const pointerAngle = (event: { clientX: number; clientY: number }) => {
+    const box = listRef.current!.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2];
+    return { angle: Math.atan2(x, -y), reach: Math.hypot(x, y) };
+  };
+  /** Stops the ring where it is, for the pointer to take over. */
+  const catchRing = () => {
+    endWheel();
+    position.stop();
+    goal.current = null;
+  };
+  /** The ring turns with the pointer as it goes round the middle. */
+  const turnWith = (event: PointerEvent) => {
+    const { angle, reach } = pointerAngle(event);
+    const turn = Math.atan2(Math.sin(angle - heldAngle.current), Math.cos(angle - heldAngle.current));
+    heldAngle.current = angle;
+    if (reach < HUB) return;
+    position.set(position.get() - (turn / TAU) * count);
+  };
+  const { press, suppressClick, handlers } = usePressDrag({
+    onPress(event) {
+      if (!isPlainPress(event)) return false;
+      // Pressing a turning ring catches it, and that press does not follow a link.
+      const turning = wheel.current !== null || Math.abs(position.getVelocity()) > 0.5;
+      if (turning) suppressClick.current = true;
+      if (turning || position.isAnimating()) catchRing();
+      heldAngle.current = pointerAngle(event).angle;
+    },
+    onDragStart(event) {
+      catchRing();
+      turnWith(event);
+    },
+    onDrag: turnWith,
+    onRelease(_, dragged) {
+      if (!dragged) {
+        // A press that caught the ring mid-turn lets it settle where it is.
+        if (goal.current === null && !wheel.current) settle(Math.round(position.get()));
+        return;
+      }
+      // Let go while turning, the ring carries on as far as its speed takes it.
+      const turned = position.get();
+      const carry = reducedRef.current ? 0 : clamp(position.getVelocity() * CARRY, -count, count);
+      settle(Math.round(turned + carry));
+    },
+  });
 
   // Paints every card straight onto the page, once a frame, while the ring turns.
   useLayoutEffect(() => {
@@ -259,29 +293,6 @@ export function FlipRing({
 
   useEffect(() => () => position.stop(), [position]);
 
-  /** The pointer's angle round the middle of the ring, clockwise from 12 o'clock, and how far out it is. */
-  const pointerAngle = (event: { clientX: number; clientY: number }) => {
-    const box = listRef.current!.getBoundingClientRect();
-    const [x, y] = [event.clientX - box.left - box.width / 2, event.clientY - box.top - box.height / 2];
-    return { angle: Math.atan2(x, -y), reach: Math.hypot(x, y) };
-  };
-
-  const endPress = (event: PointerEvent<HTMLUListElement>) => {
-    const held = press.current;
-    if (!held || held.pointer !== event.pointerId) return;
-    press.current = null;
-    delete event.currentTarget.dataset.dragging;
-    if (!held.dragging) {
-      // A press that caught the ring mid-turn lets it settle where it is.
-      if (goal.current === null && !wheel.current) settle(Math.round(position.get()));
-      return;
-    }
-    // Let go while turning, the ring carries on as far as its speed takes it.
-    const turned = position.get();
-    const carry = reducedRef.current ? 0 : clamp(position.getVelocity() * CARRY, -count, count);
-    settle(Math.round(turned + carry));
-  };
-
   if (count === 0) return null;
 
   return (
@@ -316,58 +327,7 @@ export function FlipRing({
             "--flip-ring-radius": `max(0px, min(50cqw - 0.6 * ${CARD_WIDTH}, 50cqh - 0.65 * ${CARD_WIDTH}) - 4px)`,
           } as CSSProperties
         }
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-        onPointerDown={(event) => {
-          suppressClick.current = false;
-          if (!isPlainPress(event) || press.current) return;
-          // Pressing a turning ring catches it, and that press does not follow a link.
-          const turning = wheel.current !== null || Math.abs(position.getVelocity()) > 0.5;
-          if (turning) suppressClick.current = true;
-          if (turning || position.isAnimating()) {
-            endWheel();
-            position.stop();
-            goal.current = null;
-          }
-          press.current = {
-            pointer: event.pointerId,
-            startX: event.clientX,
-            startY: event.clientY,
-            angle: pointerAngle(event).angle,
-            dragging: false,
-          };
-        }}
-        onPointerMove={(event) => {
-          const held = press.current;
-          if (!held || held.pointer !== event.pointerId) return;
-          if (!held.dragging) {
-            if (Math.hypot(event.clientX - held.startX, event.clientY - held.startY) < DRAG_SLOP) return;
-            // The button may have been let go outside the window.
-            if (event.buttons === 0) {
-              press.current = null;
-              return;
-            }
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-            held.dragging = true;
-            suppressClick.current = true;
-            endWheel();
-            position.stop();
-            goal.current = null;
-            event.currentTarget.dataset.dragging = "";
-          }
-          // The ring turns with the pointer as it goes round the middle.
-          const { angle, reach } = pointerAngle(event);
-          const turn = Math.atan2(Math.sin(angle - held.angle), Math.cos(angle - held.angle));
-          held.angle = angle;
-          if (reach < HUB) return;
-          position.set(position.get() - (turn / TAU) * count);
-        }}
-        onPointerUp={endPress}
-        onPointerCancel={endPress}
+        {...handlers}
       >
         {items.map(({ id, title, href, image, target, rel }, index) => {
           const pose = poseOf(index, start, count);

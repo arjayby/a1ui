@@ -13,6 +13,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { isFocusVisible, isPlainPress } from "./dom-helpers";
+
 export interface PageSliversItem {
   id: string;
   title: string;
@@ -57,15 +59,6 @@ function fisheye(at: number, focus: number, power: number) {
   const distance = Math.abs(at - focus) / room;
   const pushed = ((power + 1) * distance) / (power * distance + 1);
   return focus + Math.sign(at - focus) * pushed * room;
-}
-
-/** Whether focus arrived from the keyboard. Browsers without the selector count every focus. */
-function isFocusVisible(element: Element) {
-  try {
-    return element.matches(":focus-visible");
-  } catch {
-    return true;
-  }
 }
 
 export function PageSlivers({
@@ -209,16 +202,7 @@ export function PageSlivers({
   }, [opened, strength, focus, chosen]);
 
   const choose = (event: MouseEvent<HTMLAnchorElement>, item: PageSliversItem, index: number) => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.shiftKey ||
-      (item.target && item.target !== "_self")
-    )
-      return;
+    if (event.defaultPrevented || !isPlainPress(event) || (item.target && item.target !== "_self")) return;
     // A click without a press behind it comes from the keyboard or a screen reader.
     if (reducedMotion || event.detail === 0) {
       pending.current = null;

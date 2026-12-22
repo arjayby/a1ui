@@ -12,6 +12,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { isPlainPress } from "./dom-helpers";
+import { usePressDrag } from "./use-press-drag";
 import { useSectionPosition } from "./use-section-position";
 
 export interface LetterWheelItem {
@@ -32,8 +34,6 @@ export interface LetterWheelProps extends Omit<ComponentPropsWithoutRef<"nav">, 
 
 /** Empty places between the last letter and the first, so the wheel has a visible start and end. */
 const GAP = 1.5;
-/** Pointer travel before a press becomes a drag, so a click still picks a letter. */
-const DRAG_SLOP = 4;
 /** How strongly the wheel catches on each letter as it is turned, from 0 to 1. */
 const DETENT = 0.5;
 
@@ -79,16 +79,8 @@ export function LetterWheel({
     items.map(({ id }) => id),
     reducedMotion,
   );
-  const press = useRef<{
-    id: number;
-    x: number;
-    y: number;
-    angle: number;
-    /** How far the pointer has turned the wheel, before notches and resistance. */
-    turned: number;
-    dragging: boolean;
-  } | null>(null);
-  const suppressClick = useRef(false);
+  /** The pointer's last angle, and how far it has turned the wheel, before notches and resistance. */
+  const held = useRef({ angle: 0, turned: 0 });
 
   const count = items.length;
   const order = items.map(({ id }) => id).join();
@@ -129,12 +121,27 @@ export function LetterWheel({
     return Math.hypot(x, y) < box.width * 0.1 ? null : (Math.atan2(y, x) * 180) / Math.PI;
   };
 
-  const endPress = (event: PointerEvent, flung: boolean) => {
-    const held = press.current;
-    if (!held || held.id !== event.pointerId) return;
-    press.current = null;
-    if (held.dragging) release(flung ? position.getVelocity() : 0);
-  };
+  const { handlers } = usePressDrag({
+    onPress(event) {
+      held.current.angle = angleOf(event) ?? 0;
+    },
+    onDragStart(event) {
+      held.current = { angle: angleOf(event) ?? held.current.angle, turned: position.get() };
+      grab(held.current.turned);
+    },
+    onDrag(event) {
+      const angle = angleOf(event);
+      if (angle === null) return;
+      // The short way round, so crossing from 180 to -180 degrees is one small step.
+      const delta = ((angle - held.current.angle + 540) % 360) - 180;
+      held.current.angle = angle;
+      held.current.turned -= delta / step;
+      drag(notch(resist(held.current.turned, last)));
+    },
+    onRelease(event, dragged) {
+      if (dragged) release(event.type === "pointerup" ? position.getVelocity() : 0);
+    },
+  });
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event);
@@ -176,56 +183,7 @@ export function LetterWheel({
       onKeyDown={handleKeyDown}
       {...props}
     >
-      <ol
-        ref={ringRef}
-        className="absolute inset-0 m-0 list-none p-0"
-        onPointerDown={(event) => {
-          suppressClick.current = false;
-          if (event.button !== 0 || press.current) return;
-          press.current = {
-            id: event.pointerId,
-            x: event.clientX,
-            y: event.clientY,
-            angle: angleOf(event) ?? 0,
-            turned: 0,
-            dragging: false,
-          };
-        }}
-        onPointerMove={(event) => {
-          const held = press.current;
-          if (!held || held.id !== event.pointerId) return;
-          const angle = angleOf(event);
-          if (!held.dragging) {
-            if (Math.hypot(event.clientX - held.x, event.clientY - held.y) < DRAG_SLOP) return;
-            // The button may have been let go outside the window.
-            if (event.buttons === 0) {
-              press.current = null;
-              return;
-            }
-            event.currentTarget.setPointerCapture?.(event.pointerId);
-            held.dragging = true;
-            held.turned = position.get();
-            held.angle = angle ?? held.angle;
-            suppressClick.current = true;
-            grab(held.turned);
-            return;
-          }
-          if (angle === null) return;
-          // The short way round, so crossing from 180 to -180 degrees is one small step.
-          const delta = ((angle - held.angle + 540) % 360) - 180;
-          held.angle = angle;
-          held.turned -= delta / step;
-          drag(notch(resist(held.turned, last)));
-        }}
-        onPointerUp={(event) => endPress(event, true)}
-        onPointerCancel={(event) => endPress(event, false)}
-        onClickCapture={(event) => {
-          if (!suppressClick.current) return;
-          suppressClick.current = false;
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-      >
+      <ol ref={ringRef} className="absolute inset-0 m-0 list-none p-0" {...handlers}>
         {items.map(({ id, label, name }, index) => {
           // Where each letter sits before the first paint. It never changes with the position, so
           // React never writes it again over what is painted above.
@@ -250,11 +208,7 @@ export function LetterWheel({
                 onClick={(event) => {
                   if (
                     event.defaultPrevented ||
-                    event.button !== 0 ||
-                    event.altKey ||
-                    event.ctrlKey ||
-                    event.metaKey ||
-                    event.shiftKey ||
+                    !isPlainPress(event) ||
                     !event.currentTarget.ownerDocument.getElementById(id)
                   )
                     return;
