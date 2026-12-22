@@ -310,6 +310,11 @@
           "path": "src/registry/blocks/command-palette.tsx",
           "type": "registry:component",
           "target": "components/blocks/command-palette.tsx"
+        },
+        {
+          "path": "src/registry/blocks/command-search.ts",
+          "type": "registry:component",
+          "target": "components/blocks/command-search.ts"
         }
       ],
       "categories": ["navigation", "command", "search", "animation"],
