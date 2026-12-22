@@ -1549,6 +1549,16 @@
           "path": "src/registry/components/lightbox.tsx",
           "type": "registry:component",
           "target": "components/animated/lightbox.tsx"
+        },
+        {
+          "path": "src/registry/components/lightbox-geometry.ts",
+          "type": "registry:component",
+          "target": "components/animated/lightbox-geometry.ts"
+        },
+        {
+          "path": "src/registry/components/lightbox-slide.tsx",
+          "type": "registry:component",
+          "target": "components/animated/lightbox-slide.tsx"
         }
       ],
       "categories": ["lightbox", "image", "gallery", "overlay", "modal", "animation", "interactive"],

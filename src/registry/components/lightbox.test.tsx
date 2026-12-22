@@ -18,6 +18,17 @@ const exit = { timeout: 4000 };
 const stage = () => document.querySelector<HTMLElement>('[data-slot="lightbox-stage"]')!;
 const shown = (dialog: HTMLElement) => within(dialog).getByRole("img");
 
+/** The scale the viewer currently draws an image at. */
+function scaleOf(src: string) {
+  const picture = document.querySelector(`[data-slot="lightbox-image"] img[src="${src}"]`)!;
+  const transform = picture.closest<HTMLElement>('[data-slot="lightbox-image"]')!.style.transform;
+  return Number(/scale\(([\d.e-]+)\)/.exec(transform)?.[1] ?? 1);
+}
+/** Lets Motion write the frame that follows a change. */
+const frame = async () => {
+  for (let count = 0; count < 2; count++) await new Promise(requestAnimationFrame);
+};
+
 function tap(target: Element, x: number, y: number) {
   fireEvent.pointerDown(target, { pointerId: 1, pointerType: "mouse", button: 0, clientX: x, clientY: y });
   fireEvent.pointerUp(target, { pointerId: 1, pointerType: "mouse", button: 0, clientX: x, clientY: y });
@@ -146,6 +157,71 @@ describe("Lightbox", { timeout: 15_000 }, () => {
     tap(stage(), 5, 5);
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), exit);
+  });
+
+  it("lets a zoomed image settle from where it is when paged away, and turns it around on the way back", async () => {
+    render(<Example defaultOpen />);
+    const dialog = await screen.findByRole("dialog");
+    const zoomIn = async () => {
+      for (let press = 0; press < 5; press++) fireEvent.keyDown(dialog, { key: "+" });
+      await waitFor(() => expect(scaleOf("/one.png")).toBeGreaterThan(1.4));
+    };
+    await waitFor(() => expect(scaleOf("/one.png")).toBe(1), exit);
+
+    // Paged away from, it shrinks back over several frames instead of snapping to the fitted size.
+    await zoomIn();
+    fireEvent.keyDown(dialog, { key: "ArrowRight" });
+    expect(stage()).not.toHaveAttribute("data-zoomed");
+    await frame();
+    expect(scaleOf("/one.png")).toBeGreaterThan(1.1);
+    expect(scaleOf("/two.png")).toBe(1);
+    await waitFor(() => expect(scaleOf("/one.png")).toBe(1), exit);
+
+    // Paged straight back to, it carries on from the size it had reached and still comes to rest.
+    fireEvent.keyDown(dialog, { key: "ArrowLeft" });
+    await zoomIn();
+    fireEvent.keyDown(dialog, { key: "ArrowRight" });
+    await frame();
+    fireEvent.keyDown(dialog, { key: "ArrowLeft" });
+    await frame();
+    expect(scaleOf("/one.png")).toBeGreaterThan(1.1);
+    await waitFor(() => expect(scaleOf("/one.png")).toBe(1), exit);
+    expect(stage()).not.toHaveAttribute("data-zoomed");
+  });
+
+  it("brings an image to rest even after a long jump took it off the page mid-zoom", async () => {
+    const many = Array.from({ length: 6 }, (_, slot) => ({ ...images[0], src: `/${slot}.png` }));
+    render(<Lightbox images={many} defaultOpen />);
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.keyDown(dialog, { key: "+" });
+    fireEvent.keyDown(dialog, { key: "+" });
+    await waitFor(() => expect(scaleOf("/0.png")).toBeGreaterThan(1.2));
+    fireEvent.keyDown(dialog, { key: "End" });
+    expect(document.querySelector('img[src="/0.png"]:not([data-slot="lightbox-thumbnail"] *)')).toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    // Back in range as a neighbour, and then as the image on screen.
+    fireEvent.keyDown(dialog, { key: "Home" });
+    fireEvent.keyDown(dialog, { key: "ArrowRight" });
+    await frame();
+    expect(scaleOf("/0.png")).toBe(1);
+    fireEvent.keyDown(dialog, { key: "ArrowLeft" });
+    await frame();
+    expect(scaleOf("/0.png")).toBe(1);
+  });
+
+  it("keeps the older of two quickly paged images rendered while it slides out", async () => {
+    const many = Array.from({ length: 6 }, (_, slot) => ({ ...images[0], src: `/${slot}.png` }));
+    render(<Lightbox images={many} defaultOpen defaultIndex={1} />);
+    const dialog = await screen.findByRole("dialog");
+    const rendered = () =>
+      [...dialog.querySelectorAll('[data-slot="lightbox-slide"] img')].map((node) =>
+        node.getAttribute("src"),
+      );
+    expect(rendered()).toEqual(["/0.png", "/1.png", "/2.png"]);
+    fireEvent.keyDown(dialog, { key: "ArrowRight" });
+    expect(rendered()).toEqual(["/1.png", "/2.png", "/3.png"]);
+    fireEvent.keyDown(dialog, { key: "ArrowRight" });
+    expect(rendered()).toEqual(["/1.png", "/2.png", "/3.png", "/4.png"]);
   });
 
   it("keeps zoom off at maxZoom 1 and hides paging controls for one image or showArrows false", async () => {
