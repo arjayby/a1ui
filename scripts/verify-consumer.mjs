@@ -138,6 +138,8 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
   };
 
   const examples = [];
+  // Pictures the examples show, which are the reader's own and ship with no item.
+  const pictures = new Set();
   for (const item of catalog.items) {
     const built = JSON.parse(await readFile(`public/r/${item.name}.json`, "utf8"));
     const declared = new Set(
@@ -173,6 +175,8 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
     assert(exportName, `${item.name} has no exported example`);
     await writeFile(path.join(directory, `src/examples/${item.name}.tsx`), example);
     examples.push({ name: item.name, exportName });
+    for (const [, picture] of example.matchAll(/["'](\/[\w/-]+\.(?:png|jpg|webp))["']/g))
+      pictures.add(picture);
   }
 
   const imports = examples
@@ -251,14 +255,16 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() === "error") errors.push(`${message.text()} ${message.location().url}`);
   });
-  // The examples show the reader's own pictures. Answer only those, so any other missing file still fails.
-  await page.route(/\/(avatars|photos|work)\/[a-z]+\.(png|jpg)$/, (route) =>
-    route.fulfill({
-      contentType: "image/svg+xml",
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#ccc"/></svg>',
-    }),
+  // Answer only the examples' pictures, so any other missing file still fails.
+  await page.route(
+    (url) => pictures.has(url.pathname),
+    (route) =>
+      route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="#ccc"/></svg>',
+      }),
   );
   await page.goto(appUrl, { waitUntil: "networkidle" });
   for (const { name } of examples) {
