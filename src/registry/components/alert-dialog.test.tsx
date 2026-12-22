@@ -60,6 +60,13 @@ describe("AlertDialog", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog", { hidden: true })).toBeNull());
   });
 
+  it("stays open when the caller cancels the change", async () => {
+    render(<Example defaultOpen onOpenChange={(_open, eventDetails) => eventDetails.cancel()} />);
+    const dialog = await screen.findByRole("alertdialog");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(dialog).toHaveAttribute("data-open");
+  });
+
   it("stays open on a backdrop click and shakes, but closes with Escape and Cancel", async () => {
     render(<Example defaultOpen />);
     const dialog = await screen.findByRole("alertdialog");

@@ -80,10 +80,11 @@ export function AlertDialog({
         open={current}
         actionsRef={actionsRef}
         onOpenChange={(next, eventDetails) => {
+          onOpenChange?.(next, eventDetails);
+          if (eventDetails.isCanceled) return;
           // Hold the popup in the DOM until Motion finishes the exit, then unmount it ourselves.
           if (!next && seconds > 0) eventDetails.preventUnmountOnClose();
           if (open === undefined) setInternalOpen(next);
-          onOpenChange?.(next, eventDetails);
         }}
       >
         {children}
