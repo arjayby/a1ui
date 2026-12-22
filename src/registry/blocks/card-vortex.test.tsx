@@ -44,6 +44,42 @@ const setReducedMotion = (reduced: boolean) => {
   preference.dispatchEvent(new Event("change"));
 };
 
+/** Gives a card the browser's own animations, which jsdom lacks, on the tests' clock. */
+function animatable(card: HTMLElement) {
+  const flights: { frames: Keyframe[]; timing: KeyframeAnimationOptions; started: number; live: boolean }[] =
+    [];
+  card.animate = ((frames: Keyframe[], timing: KeyframeAnimationOptions) => {
+    const flight = { frames, timing, started: performance.now(), live: true };
+    flights.push(flight);
+    const animation = {
+      onfinish: null as (() => void) | null,
+      get currentTime() {
+        return performance.now() - flight.started;
+      },
+      effect: { setKeyframes: (next: Keyframe[]) => (flight.frames = next) },
+      cancel() {
+        flight.live = false;
+        clearTimeout(timer);
+      },
+    };
+    const timer = setTimeout(() => animation.onfinish?.(), Number(timing.duration) + Number(timing.delay));
+    return animation;
+  }) as unknown as HTMLElement["animate"];
+  return {
+    flights,
+    /** The opacity on screen: the animation's while there is one, and the card's own otherwise. */
+    opacity() {
+      const flight = flights.findLast(({ live }) => live);
+      if (!flight) return Number(card.style.opacity);
+      const { frames, timing, started } = flight;
+      const elapsed = performance.now() - started - Number(timing.delay);
+      const place = Math.min(1, Math.max(0, elapsed / Number(timing.duration))) * (frames.length - 1);
+      const from = Number(frames[Math.floor(place)].opacity);
+      return from + (Number(frames[Math.ceil(place)].opacity) - from) * (place % 1);
+    },
+  };
+}
+
 describe("CardVortex", () => {
   beforeEach(() => {
     // Motion times frames with performance.now(), so fake it along with the timers.
@@ -183,24 +219,58 @@ describe("CardVortex", () => {
         <button type="button">Work</button>
       </CardVortex>
     );
-    const { rerender } = render(ring(true));
+    const { rerender } = render(ring(false));
     const card = document.querySelector<HTMLElement>("[data-card-vortex-card]")!;
-    const opacity = () => Number(card.style.opacity);
+    const { flights, opacity } = animatable(card);
+    const pass = (milliseconds: number) => act(() => vi.advanceTimersByTimeAsync(milliseconds));
+
+    rerender(ring(true));
     await settle();
     expect(opacity()).toBe(1);
+    expect(flights.at(-1)!.live).toBe(false);
 
+    // The first card is the last to leave, so it waits for the other three.
     rerender(ring(false));
-    await act(() => vi.advanceTimersByTimeAsync(80));
+    expect(flights.at(-1)!.timing.delay).toBe(30);
+    await pass(100);
+    const earlier = opacity();
+    await pass(4);
     const midway = opacity();
     expect(midway).toBeGreaterThan(0);
-    expect(midway).toBeLessThan(1);
+    expect(midway).toBeLessThan(earlier);
 
-    // One frame later the card is still beside where it was: no jump, and no wait for its turn.
+    // It carries on from the same place at the same speed: no jump, no stop, no wait for its turn.
     rerender(ring(true));
-    await act(() => vi.advanceTimersByTimeAsync(16));
-    expect(Math.abs(opacity() - midway)).toBeLessThan(0.15);
+    expect(flights.at(-1)!.timing.delay).toBe(0);
+    expect(opacity()).toBeCloseTo(midway, 2);
+    await pass(4);
+    expect(opacity()).toBeLessThan(midway);
+    expect(Math.abs(midway - opacity() - (earlier - midway))).toBeLessThan(0.03);
     await settle();
     expect(opacity()).toBe(1);
+    expect(Number(card.style.opacity)).toBe(1);
+  });
+
+  it("bends a flight to the ring's new place without restarting it", async () => {
+    const ring = (open: boolean, radius: number) => (
+      <CardVortex items={items} open={open} radius={radius}>
+        <button type="button">Work</button>
+      </CardVortex>
+    );
+    const { rerender } = render(ring(false, 165));
+    const card = document.querySelector<HTMLElement>("[data-card-vortex-card]")!;
+    const { flights } = animatable(card);
+    rerender(ring(true, 165));
+    await act(() => vi.advanceTimersByTimeAsync(60));
+    rerender(ring(true, 200));
+    expect(flights).toHaveLength(1);
+    expect(flights[0].live).toBe(true);
+    const planned = flights[0].frames.at(-1)!.transform;
+    // jsdom puts the trigger in the page's corner, so the ring makes room for its left side:
+    // a radius of 200 and the 8px kept from the edge.
+    expect(planned).toContain("translate3d(208.00px,");
+    await settle();
+    expect(card.style.transform).toBe(planned);
   });
 
   it("lifts a card under the pointer and dips it from pointer-down", async () => {
@@ -269,7 +339,7 @@ describe("CardVortex", () => {
     const button = screen.getByRole("button", { name: "Work" });
     fireEvent.pointerEnter(trigger(), mouse);
     await settle();
-    expect(card.style.opacity).toBe("1");
+    expect(Number(card.style.opacity)).toBe(1);
 
     // One frame later every card is already hidden.
     fireEvent.keyDown(button, { key: "Escape" });

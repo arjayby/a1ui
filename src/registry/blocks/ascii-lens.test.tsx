@@ -361,6 +361,33 @@ describe("AsciiLens", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("waits for the picture to be decoded before sampling it, and not after unmounting", async () => {
+    const finish: (() => void)[] = [];
+    const decode = vi.fn(() => new Promise<void>((resolve) => finish.push(resolve)));
+    Object.defineProperty(HTMLImageElement.prototype, "decode", { configurable: true, value: decode });
+    try {
+      const { container, unmount } = render(<AsciiLens src="/portrait.webp" alt="Studio portrait" />);
+      const root = container.querySelector('[data-slot="ascii-lens"]')!;
+      act(() => fireEvent.load(samplers[0]));
+      act(() => fireEvent.load(samplers[0]));
+      expect(decode).toHaveBeenCalledTimes(1);
+      expect(sampleDrawImage).not.toHaveBeenCalled();
+      expect(root).toHaveAttribute("data-state", "image");
+      await act(async () => finish[0]());
+      expect(root).toHaveAttribute("data-state", "ready");
+      unmount();
+
+      sampleDrawImage.mockClear();
+      const second = render(<AsciiLens src="/portrait.webp" alt="Studio portrait" />);
+      act(() => fireEvent.load(samplers[1]));
+      second.unmount();
+      await act(async () => finish[1]());
+      expect(sampleDrawImage).not.toHaveBeenCalled();
+    } finally {
+      delete (HTMLImageElement.prototype as Partial<HTMLImageElement>).decode;
+    }
+  });
+
   it("reports failed loads and omits focusable controls in static mode", () => {
     const { container } = render(<AsciiLens src="/missing.webp" alt="Missing picture" interactive={false} />);
     fireEvent.error(container.querySelector("img")!);

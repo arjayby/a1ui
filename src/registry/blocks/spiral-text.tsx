@@ -393,6 +393,9 @@ const CENTER = VIEWBOX_SIZE / 2;
 const OUTER_RADIUS = 448;
 const TAU = Math.PI * 2;
 const FONT_SIZE = 14;
+/** How long the rings may be drawn for in one frame, in milliseconds, and glyphs between checks. */
+const DRAW_BUDGET = 3;
+const DRAW_BATCH = 24;
 const LETTER_SPACING = 0.8;
 const GLYPH_ADVANCE = FONT_SIZE * 0.6 + LETTER_SPACING;
 // Characters drawn as a colour picture, including a plain symbol that asks for one with U+FE0F.
@@ -531,6 +534,89 @@ export function SpiralText({
     let fontsReady = false;
     let cacheKey = "";
     let cachedFill = "";
+    let cachedFont = "";
+    /** Rings whose glyphs are in their mask, counted from the center. */
+    let masked = 0;
+    let drawing: Generator<void> | null = null;
+
+    const drawGlyph = (target: CanvasRenderingContext2D, coil: (typeof coils)[number], glyph: Glyph) => {
+      const scale = target.canvas.width / coil.diameter;
+      const origin = CENTER - coil.diameter / 2;
+      const angle = (Number(glyph.rotation) * Math.PI) / 180;
+      const cos = Math.cos(angle) * scale;
+      const sin = Math.sin(angle) * scale;
+      target.setTransform(
+        cos,
+        sin,
+        -sin,
+        cos,
+        (Number(glyph.x) - origin) * scale,
+        (Number(glyph.y) - origin) * scale,
+      );
+      target.fillText(glyph.text, 0, 0);
+    };
+
+    // Recolor the cached glyph mask in two draws instead of rasterizing every letter.
+    // Start from the mask so translucent colors do not lose opacity on repeated changes.
+    const colorRing = (index: number) => {
+      const coil = coils[index];
+      const canvas = canvases[index];
+      const context = canvas?.getContext("2d");
+      const mask = masks[index];
+      if (!canvas || !context) return;
+      // A resized ring keeps its old bitmap, stretched, until the new one is ready to replace it.
+      if (canvas.width !== mask.width) canvas.width = canvas.height = mask.width;
+      context.globalCompositeOperation = "copy";
+      context.drawImage(mask, 0, 0);
+      context.globalCompositeOperation = "source-in";
+      context.fillStyle = cachedFill;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.globalCompositeOperation = "source-over";
+      // Emoji bring their own colours, so they go on top of the recolored text.
+      const emoji = coil.glyphs.filter((glyph) => glyph.emoji);
+      if (emoji.length > 0) {
+        context.font = cachedFont;
+        for (const glyph of emoji) drawGlyph(context, coil, glyph);
+        context.resetTransform();
+      }
+      canvas.dataset.ready = "true";
+      canvas.style.visibility = "visible";
+      // Not just unseen: SVG text is laid out again whenever its ring changes size, hidden or not.
+      const svg = layers[index]?.querySelector("svg");
+      if (svg) svg.style.display = "none";
+    };
+
+    // Cache glyphs once at display resolution with some headroom for the swell.
+    // Transforming these bitmaps avoids re-rasterizing SVG text on every re-grab.
+    // It stops for breath between batches, because all the rings at once are a long task.
+    function* drawRings(width: number, pixelRatio: number) {
+      for (const [index, coil] of coils.entries()) {
+        const mask = masks[index];
+        const glyphs = mask.getContext("2d");
+        if (glyphs) {
+          const maxScale = 1 + RIPPLE_HEIGHT / Math.max(40, coil.radius);
+          mask.width = mask.height = Math.ceil(
+            (coil.diameter / VIEWBOX_SIZE) * width * pixelRatio * maxScale,
+          );
+          glyphs.font = cachedFont;
+          for (const [position, glyph] of coil.glyphs.entries()) {
+            if (!glyph.emoji) drawGlyph(glyphs, coil, glyph);
+            if (position % DRAW_BATCH === DRAW_BATCH - 1) yield;
+          }
+          colorRing(index);
+        }
+        masked = index + 1;
+        yield;
+      }
+    }
+    const drawMore = () => {
+      const until = performance.now() + DRAW_BUDGET;
+      do {
+        if (drawing?.next().done) drawing = null;
+      } while (drawing && performance.now() < until);
+      if (drawing) frame.render(drawMore);
+    };
+
     const paint = () => {
       if (disposed || !fontsReady) return;
       const width = root.clientWidth;
@@ -539,64 +625,21 @@ export function SpiralText({
       if (!text) return;
       const style = getComputedStyle(text);
       const font = `${style.fontStyle} ${style.fontWeight} ${FONT_SIZE}px ${style.fontFamily}`;
-      const fill = style.fill;
       const pixelRatio = window.devicePixelRatio || 1;
       const key = `${width}|${pixelRatio}|${font}`;
-      const geometryChanged = key !== cacheKey;
-      if (!geometryChanged && fill === cachedFill) return;
-      cacheKey = key;
-      cachedFill = fill;
-      coils.forEach((coil, index) => {
-        const canvas = canvases[index];
-        const context = canvas?.getContext("2d");
-        const mask = masks[index];
-        const glyphs = mask.getContext("2d");
-        if (!canvas || !context || !glyphs) return;
-        const draw = (target: CanvasRenderingContext2D, glyph: Glyph) => {
-          const scale = target.canvas.width / coil.diameter;
-          const origin = CENTER - coil.diameter / 2;
-          const angle = (Number(glyph.rotation) * Math.PI) / 180;
-          const cos = Math.cos(angle) * scale;
-          const sin = Math.sin(angle) * scale;
-          target.setTransform(
-            cos,
-            sin,
-            -sin,
-            cos,
-            (Number(glyph.x) - origin) * scale,
-            (Number(glyph.y) - origin) * scale,
-          );
-          target.fillText(glyph.text, 0, 0);
-        };
-        // Cache glyphs once at display resolution with some headroom for the swell.
-        // Transforming these bitmaps avoids re-rasterizing SVG text on every re-grab.
-        if (geometryChanged) {
-          const maxScale = 1 + RIPPLE_HEIGHT / Math.max(40, coil.radius);
-          const size = Math.ceil((coil.diameter / VIEWBOX_SIZE) * width * pixelRatio * maxScale);
-          canvas.width = canvas.height = mask.width = mask.height = size;
-          glyphs.font = font;
-          for (const glyph of coil.glyphs) if (!glyph.emoji) draw(glyphs, glyph);
-        }
-        // Recolor the cached glyph mask in two draws instead of rasterizing every letter.
-        // Start from the mask so translucent colors do not lose opacity on repeated changes.
-        context.globalCompositeOperation = "copy";
-        context.drawImage(mask, 0, 0);
-        context.globalCompositeOperation = "source-in";
-        context.fillStyle = fill;
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.globalCompositeOperation = "source-over";
-        // Emoji bring their own colours, so they go on top of the recolored text.
-        const emoji = coil.glyphs.filter((glyph) => glyph.emoji);
-        if (emoji.length > 0) {
-          context.font = font;
-          for (const glyph of emoji) draw(context, glyph);
-          context.resetTransform();
-        }
-        canvas.dataset.ready = "true";
-        canvas.style.visibility = "visible";
-        const svg = layers[index]?.querySelector("svg");
-        if (svg) svg.style.visibility = "hidden";
-      });
+      const recolored = style.fill !== cachedFill;
+      cachedFill = style.fill;
+      if (key !== cacheKey) {
+        cacheKey = key;
+        cachedFont = font;
+        masked = 0;
+        drawing = drawRings(width, pixelRatio);
+        cancelFrame(drawMore);
+        frame.render(drawMore);
+      } else if (recolored) {
+        // Rings still being drawn pick the new color up as they finish.
+        for (let index = 0; index < masked; index += 1) colorRing(index);
+      }
     };
     const fontsChanged = () => {
       cacheKey = "";
@@ -618,6 +661,8 @@ export function SpiralText({
     });
     return () => {
       disposed = true;
+      drawing = null;
+      cancelFrame(drawMore);
       resize.disconnect();
       theme.disconnect();
       document.fonts.removeEventListener("loadingdone", fontsChanged);
@@ -631,7 +676,7 @@ export function SpiralText({
       }
       for (const coil of layers) {
         const svg = coil?.querySelector("svg");
-        if (svg) svg.style.visibility = "visible";
+        if (svg) svg.style.display = "";
       }
     };
   }, [coils]);

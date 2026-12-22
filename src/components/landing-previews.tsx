@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowFatUpIcon, ArrowUDownLeftIcon, CheckIcon, CommandIcon, XIcon } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { z } from "zod";
 
@@ -117,7 +117,8 @@ function RollingNumberPreview() {
   );
 }
 
-const combo = ["⌘", "⇧", "↩"];
+// Drawn, not typed: ⌘, ⇧ and ↩ come from a fallback font, and finding it froze the first opening.
+const combo = [CommandIcon, ArrowFatUpIcon, ArrowUDownLeftIcon];
 
 function KbdPreview() {
   // The keys go down one at a time; with all three held the group lights up, then they let go.
@@ -125,9 +126,9 @@ function KbdPreview() {
   const held = tick % (combo.length + 4);
   return (
     <KbdGroup>
-      {combo.map((key, index) => (
-        <Kbd key={key} pressed={index < held && held <= combo.length + 1}>
-          {key}
+      {combo.map((Icon, index) => (
+        <Kbd key={index} pressed={index < held && held <= combo.length + 1}>
+          <Icon size={12} />
         </Kbd>
       ))}
     </KbdGroup>
@@ -283,7 +284,7 @@ function AsciiLensPreview() {
   return (
     <AsciiLens
       ref={ref}
-      src="/images/landscapes/mount-starr-king.webp"
+      src="/images/landscapes/mount-starr-king-small.webp"
       alt=""
       cellSize={6}
       radius={32}

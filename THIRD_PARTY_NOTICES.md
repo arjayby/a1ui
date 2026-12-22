@@ -26,5 +26,6 @@ The pictures in `public/images/landscapes` are in the public domain. Their sourc
 | `haverstraw-bay.webp`         | [Haverstraw Bay](https://www.clevelandart.org/art/2011.43)                                          | Sanford Robinson Gifford, 1868    | The Cleveland Museum of Art    |
 | `view-near-newport.webp`      | [View near Newport](https://www.clevelandart.org/art/1946.255)                                      | John Frederick Kensett, 1860s     | The Cleveland Museum of Art    |
 | `mount-starr-king.webp`       | [Mount Starr King, Yosemite](https://www.clevelandart.org/art/1922.684)                             | Albert Bierstadt, 1866            | The Cleveland Museum of Art    |
+| `mount-starr-king-small.webp` | The same picture, smaller, for the landing page                                                     | Albert Bierstadt, 1866            | The Cleveland Museum of Art    |
 | `bonneville-sunrise.webp`     | [Sunrise at the Bonneville Salt Flats 3](https://commons.wikimedia.org/w/index.php?curid=113519570) | Photo by Mx. Granger              | Wikimedia Commons              |
 | `bonneville-peaks.webp`       | [Sunrise at the Bonneville Salt Flats 4](https://commons.wikimedia.org/w/index.php?curid=113519574) | Photo by Mx. Granger              | Wikimedia Commons              |

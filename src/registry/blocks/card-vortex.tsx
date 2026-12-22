@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motionValue } from "motion";
+import { spring as springCurve, type KeyframeGenerator } from "motion";
 import { motion, useReducedMotion, type Transition, type Variants } from "motion/react";
 import {
   useCallback,
@@ -77,6 +77,14 @@ const iconVariants: Variants = { hover: { scale: 1.1 } };
 // With reduced motion nothing changes size: a press dims the card instead.
 const stillSurfaceVariants: Variants = { press: { opacity: 0.8, transition: { duration: 0.1 } } };
 
+// Both ways a card flies are critically damped too.
+const FLY_OUT = { stiffness: 560, damping: 48 };
+const FLY_HOME = { stiffness: 760, damping: 56 };
+/** With reduced motion the cards fade in place over this long, in milliseconds. */
+const FADE = 150;
+/** The time between the points a flight is drawn through, in milliseconds. */
+const FLIGHT_STEP = 1000 / 60;
+
 interface Layout {
   fit: number;
   reach: number;
@@ -90,6 +98,73 @@ interface Geometry extends Omit<Layout, "reach"> {
   radius: number;
   fromAngle: number;
   reducedMotion: boolean;
+}
+
+/** A card on its way: the browser's animation, and the curve that says how far along it is. */
+interface Flight {
+  animation: Animation;
+  delay: number;
+  /** Progress at each step of the flight, from where it started to where it ends. */
+  points: number[];
+  /** Progress, and its speed, a number of milliseconds after setting off. */
+  at: (elapsed: number) => { value: number; velocity: number };
+}
+
+/**
+ * Where a card is `p` of the way from the trigger's center to its place on the ring. It leaves
+ * heading for a neighbouring position and curves round to its own, growing from a dot and fading
+ * in as it goes. The card itself is centered by its `translate`, so this holds only lengths.
+ */
+function pose(p: number, geometry: Geometry) {
+  const { angle, radius, fromAngle, fit, offsetX, offsetY, cardWidth, reducedMotion } = geometry;
+  const shown = Math.max(0, p);
+  const travel = reducedMotion ? 1 : p;
+  const theta = ((angle + fromAngle * (1 - travel)) * Math.PI) / 180;
+  const distance = radius * fit * travel;
+  // When the ring is moved away from an edge, its center slides there from the trigger.
+  const x = offsetX * travel + Math.cos(theta) * distance;
+  const y = offsetY * travel + Math.sin(theta) * distance;
+  // A card is a single pixel wide at the center and full size on the ring.
+  const dot = 1 / Math.max(1, cardWidth);
+  const scale = reducedMotion ? fit : Math.max(dot, fit * Math.min(1, shown));
+  return {
+    transform: `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`,
+    opacity: Math.min(1, shown).toFixed(3),
+  };
+}
+
+/** Plans a flight from `from`, at the speed the card already has, to `target`. */
+function plan(
+  from: number,
+  velocity: number,
+  target: number,
+  reducedMotion: boolean,
+): Pick<Flight, "points" | "at"> {
+  if (reducedMotion) {
+    const at = (elapsed: number) => ({
+      value: from + (target - from) * Math.min(1, elapsed / FADE),
+      velocity: 0,
+    });
+    return { points: Array.from({ length: 10 }, (_, step) => at((step * FADE) / 9).value), at };
+  }
+  const curve: KeyframeGenerator<number> = springCurve({
+    ...(target ? FLY_OUT : FLY_HOME),
+    keyframes: [from, target],
+    velocity,
+  });
+  const points = [from];
+  for (let step = 1; step < 120; step++) {
+    const { value, done } = curve.next(step * FLIGHT_STEP);
+    points.push(done ? target : value);
+    if (done) break;
+  }
+  return {
+    points,
+    at: (elapsed) => ({
+      value: curve.next(elapsed).value,
+      velocity: curve.velocity?.(elapsed) ?? 0,
+    }),
+  };
 }
 
 /** How far to move a ring centered at `center` so `extent` either side of it stays between `start` and `end`. */
@@ -115,31 +190,55 @@ function VortexCard({
   geometry: Geometry;
 }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const [progress] = useState(() => motionValue(0));
   const geometryRef = useRef(geometry);
+  /** Where the card is while it rests, and the speed it had if its flight was cut short. */
+  const restRef = useRef({ value: 0, velocity: 0 });
+  const flightRef = useRef<Flight | null>(null);
   const { angle, radius, fromAngle, fit, offsetX, offsetY, cardWidth, reducedMotion } = geometry;
 
-  // Each card leaves the trigger's center heading for a neighbouring position and curves
-  // round to its own, growing from a dot and fading in as it goes. The spring writes straight to the element.
-  const paint = useCallback(() => {
+  /** Puts the card somewhere at once and leaves it there. */
+  const place = useCallback((value: number, velocity = 0) => {
     const element = ref.current;
-    if (!element) return;
-    const { angle, radius, fromAngle, fit, offsetX, offsetY, cardWidth, reducedMotion } = geometryRef.current;
-    const p = progress.get();
-    const shown = Math.max(0, p);
-    const travel = reducedMotion ? 1 : p;
-    const theta = ((angle + fromAngle * (1 - travel)) * Math.PI) / 180;
-    const distance = radius * fit * travel;
-    // When the ring is moved away from an edge, its center slides there from the trigger.
-    const x = offsetX * travel + Math.cos(theta) * distance;
-    const y = offsetY * travel + Math.sin(theta) * distance;
-    // A card is a single pixel wide at the center and full size on the ring.
-    const dot = 1 / Math.max(1, cardWidth);
-    const scale = reducedMotion ? fit : Math.max(dot, fit * Math.min(1, shown));
-    element.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${scale.toFixed(4)})`;
-    element.style.opacity = Math.min(1, shown).toFixed(3);
-    element.style.visibility = shown > 0.005 ? "visible" : "hidden";
-  }, [progress]);
+    restRef.current = { value, velocity };
+    if (element) {
+      Object.assign(element.style, pose(value, geometryRef.current));
+      element.style.visibility = value > 0.005 ? "visible" : "hidden";
+    }
+    // Only now, so the card is never seen without a place.
+    flightRef.current?.animation.cancel();
+    flightRef.current = null;
+  }, []);
+
+  /** Stops the card where it is on screen, keeping its speed for whatever moves it next. */
+  const hold = useCallback(() => {
+    const flight = flightRef.current;
+    if (!flight) return;
+    const elapsed = Number(flight.animation.currentTime ?? 0) - flight.delay;
+    const { value, velocity } = elapsed > 0 ? flight.at(elapsed) : { value: flight.points[0], velocity: 0 };
+    place(value, velocity);
+  }, [place]);
+
+  // The whole flight is handed to the browser as keyframes, which can play them away from the main
+  // thread. So the cards keep moving while the page is busy, such as drawing what the cards show.
+  const fly = useCallback(
+    (target: number, delay: number) => {
+      const element = ref.current;
+      const { value, velocity } = restRef.current;
+      if (!element?.animate || (value === target && velocity === 0)) return place(target);
+      const { points, at } = plan(value, velocity, target, geometryRef.current.reducedMotion);
+      const duration = geometryRef.current.reducedMotion ? FADE : (points.length - 1) * FLIGHT_STEP;
+      element.style.visibility = "visible";
+      const animation = element.animate(
+        points.map((point) => pose(point, geometryRef.current)),
+        { duration, delay, easing: "linear", fill: "both" },
+      );
+      flightRef.current = { animation, delay, points, at };
+      animation.onfinish = () => {
+        if (flightRef.current?.animation === animation) place(target);
+      };
+    },
+    [place],
+  );
 
   useLayoutEffect(() => {
     geometryRef.current = {
@@ -156,41 +255,31 @@ function VortexCard({
     if (ref.current) {
       ref.current.style.zIndex = String(Math.round((Math.sin((angle * Math.PI) / 180) + 1) * 10) + 1);
     }
-    paint();
-  }, [angle, radius, fromAngle, fit, offsetX, offsetY, cardWidth, reducedMotion, paint]);
-
-  useEffect(() => progress.on("change", paint), [progress, paint]);
+    const flight = flightRef.current;
+    if (!flight) return place(restRef.current.value, restRef.current.velocity);
+    // The ring moved or resized under a card in flight: same moment, new path.
+    (flight.animation.effect as KeyframeEffect).setKeyframes(
+      flight.points.map((point) => pose(point, geometryRef.current)),
+    );
+  }, [angle, radius, fromAngle, fit, offsetX, offsetY, cardWidth, reducedMotion, place]);
 
   useEffect(() => {
-    // Cards enter one after another and leave in reverse order. Both springs are
-    // critically damped and start from the current value. Only a card at rest waits
+    // Cards enter one after another and leave in reverse order. Only a card at rest waits
     // its turn: one that is already moving turns round at once, so it never stalls.
+    const target = open ? 1 : 0;
     if (instant) {
-      progress.jump(open ? 1 : 0);
+      place(target);
       return;
     }
-    const p = progress.get();
-    const fromRest = open ? p <= 0.001 : p >= 0.999;
-    const controls = reducedMotion
-      ? animate(progress, open ? 1 : 0, { duration: 0.15, ease: "linear" })
-      : open
-        ? animate(progress, 1, {
-            type: "spring",
-            stiffness: 560,
-            damping: 48,
-            delay: fromRest ? index * 0.02 : 0,
-          })
-        : animate(progress, 0, {
-            type: "spring",
-            stiffness: 760,
-            damping: 56,
-            delay: fromRest ? (count - 1 - index) * 0.01 : 0,
-          });
-    return () => controls.stop();
-  }, [open, instant, index, count, reducedMotion, progress]);
+    const { value } = restRef.current;
+    const fromRest = open ? value <= 0.001 : value >= 0.999;
+    fly(target, fromRest && !reducedMotion ? (open ? index * 20 : (count - 1 - index) * 10) : 0);
+    // Whatever comes next starts from where the card is now.
+    return hold;
+  }, [open, instant, index, count, reducedMotion, place, fly, hold]);
 
   // The link names the gestures; the surface and the icon inside it answer them. Motion
-  // has nothing to animate on the link itself, so its transform stays with paint above.
+  // has nothing to animate on the link itself, so its transform stays with the flight above.
   return (
     <motion.a
       ref={ref}
@@ -202,7 +291,7 @@ function VortexCard({
       whileFocus="focus"
       whileTap="press"
       className={[
-        "group/card invisible absolute top-1/2 left-1/2 block w-[var(--card-vortex-card-width,9.5rem)] opacity-0 will-change-transform outline-none hover:z-30! focus-visible:z-30!",
+        "group/card invisible absolute top-1/2 left-1/2 block w-[var(--card-vortex-card-width,9.5rem)] -translate-x-1/2 -translate-y-1/2 opacity-0 will-change-transform outline-none hover:z-30! focus-visible:z-30!",
         open ? "" : "pointer-events-none",
       ].join(" ")}
       draggable={false}

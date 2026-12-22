@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AsciiMorph } from "./ascii-morph";
@@ -44,19 +45,22 @@ async function play(milliseconds: number, step = 17) {
   }
 }
 
-function positions() {
-  return [...document.querySelectorAll("svg text")].map((element) => [
-    Number(element.getAttribute("x")),
-    Number(element.getAttribute("y")),
-  ]);
-}
+/** Every glyph in the last picture drawn, in order. */
+let drawn: { text: string; x: number; y: number }[];
+let drawings: number;
+/** The color of each drawing, oldest first. */
+let colors: string[];
+let removeResizeListener: ReturnType<typeof vi.fn>;
+
+const positions = () => drawn.map(({ x, y }) => [x, y]);
+const characters = () => drawn.map(({ text }) => text);
 
 /** The farthest any glyph moved between two samples. */
 function travel(from: number[][], to: number[][]) {
   return Math.max(...to.map((point, i) => Math.hypot(point[0] - from[i][0], point[1] - from[i][1])));
 }
 
-const stage = () => document.querySelector<SVGSVGElement>("svg")!;
+const stage = () => document.querySelector<HTMLElement>('[data-slot="ascii-morph-art"]')!;
 
 /** The scale Motion has written to the stage, or 1 when it has written none. */
 function scale() {
@@ -87,6 +91,35 @@ beforeEach(() => {
     act(() => motionEvents.dispatchEvent(new Event("change")));
   };
   vi.stubGlobal("matchMedia", () => motion);
+  drawn = [];
+  drawings = 0;
+  colors = [];
+  removeResizeListener = vi.fn();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      disconnect = removeResizeListener;
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(480);
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(400);
+  const context = {
+    fillStyle: "",
+    setTransform() {},
+    measureText: () => ({ fontBoundingBoxAscent: 7, fontBoundingBoxDescent: 2 }),
+    clearRect() {
+      drawn = [];
+      drawings++;
+    },
+    fillText(text: string, x: number, y: number) {
+      if (!drawn.length) colors.push(this.fillStyle);
+      drawn.push({ text, x, y });
+    },
+  };
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(
+    context as unknown as ReturnType<HTMLCanvasElement["getContext"]>,
+  );
   vi.stubGlobal(
     "IntersectionObserver",
     class {
@@ -111,8 +144,8 @@ describe("AsciiMorph", () => {
   it("preserves position, velocity, and glyph identity through repeated interruptions", () => {
     render(<AsciiMorph />);
     const control = screen.getByRole("button");
-    const nodes = [...document.querySelectorAll("svg text")];
-    const glyphs = nodes.map((node) => node.textContent);
+    const glyphs = characters();
+    expect(glyphs).toHaveLength(512);
     expect(pending.size).toBe(0);
     const resting = positions();
     fireEvent.click(control);
@@ -139,8 +172,7 @@ describe("AsciiMorph", () => {
       expect(change).toBeLessThan(0.06);
       expect(pending.size).toBe(1);
     }
-    expect([...document.querySelectorAll("svg text")]).toEqual(nodes);
-    expect(nodes.map((node) => node.textContent)).toEqual(glyphs);
+    expect(characters()).toEqual(glyphs);
     advance(4000);
     expect(pending.size).toBe(0);
     expect(document.querySelector('[data-slot="ascii-morph"]')).toHaveAttribute("data-state", "idle");
@@ -195,7 +227,7 @@ describe("AsciiMorph", () => {
   it("cross-fades in place under reduced motion, including a live preference change", async () => {
     render(<AsciiMorph />);
     const control = screen.getByRole("button");
-    const art = document.querySelector<SVGGElement>("svg g")!;
+    const art = document.querySelector("canvas")!;
     fireEvent.click(control);
     advance(100);
     const travelling = positions();
@@ -377,6 +409,7 @@ describe("AsciiMorph", () => {
     frame();
     expect(pending.size).toBe(0);
     expect(disconnect).toHaveBeenCalledTimes(2);
+    expect(removeResizeListener).toHaveBeenCalledTimes(2);
     expect(removeMotionListener).toHaveBeenCalledTimes(2);
     expect(removeDocumentListener.mock.calls.filter(([name]) => name === "visibilitychange")).toHaveLength(2);
     expect(removeWindowListener.mock.calls.filter(([name]) => name === "pointerup")).toHaveLength(2);
@@ -385,6 +418,43 @@ describe("AsciiMorph", () => {
     setReduced(true);
     setReduced(false);
     fireEvent.pointerUp(document.body);
+    expect(pending.size).toBe(0);
+  });
+
+  it("shows the server's drawing until the canvas has one, and only then drops it", () => {
+    const html = renderToString(<AsciiMorph defaultShape="flower" />);
+    const server = document.createElement("div");
+    server.innerHTML = html;
+    const letters = [...server.querySelectorAll("svg text")].map((text) => text.textContent).join("");
+    expect(letters).toHaveLength(512);
+    expect(server.querySelector("canvas")).toHaveClass("invisible");
+
+    // Without a canvas to draw on, that drawing stays and follows the shape.
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValueOnce(null);
+    const { rerender, unmount } = render(<AsciiMorph shape="globe" />);
+    const globe = document.querySelector("svg text")!.getAttribute("x");
+    rerender(<AsciiMorph shape="flower" />);
+    expect(document.querySelector("svg text")!.getAttribute("x")).not.toBe(globe);
+    unmount();
+
+    render(<AsciiMorph defaultShape="flower" />);
+    expect(document.querySelector("svg")).toBeNull();
+    expect(document.querySelector("canvas")).not.toHaveClass("invisible");
+    expect(characters().toSorted()).toEqual([...letters].toSorted());
+  });
+
+  it("repaints for a new color and not for other changes above it", async () => {
+    const { container } = render(<AsciiMorph />);
+    const before = drawings;
+    container.style.opacity = "0.5";
+    await act(async () => {});
+    expect(drawings).toBe(before);
+    container.style.color = "rgb(255, 0, 0)";
+    // jsdom doesn't pass a color down to the block, so this sets it there as well.
+    document.querySelector<HTMLElement>('[data-slot="ascii-morph"]')!.style.color = "rgb(255, 0, 0)";
+    await act(async () => {});
+    expect(drawings).toBe(before + 1);
+    expect(colors.at(-1)).toBe("rgb(255, 0, 0)");
     expect(pending.size).toBe(0);
   });
 

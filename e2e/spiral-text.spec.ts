@@ -104,7 +104,9 @@ test("cached text refreshes after color and size changes", async ({ page }) => {
 test("theme changes recolor cached text without rasterizing the glyphs again", async ({ page }) => {
   const spiral = page.getByRole("img", { name: "THE CONTENT ARCHITECTURE ·" });
   const canvas = spiral.locator("canvas").nth(5);
-  await expect(canvas).toHaveAttribute("data-ready", "true");
+  // The rings are drawn a few at a time, so wait for the last of them.
+  const count = await spiral.locator("[data-spiral-coil]").count();
+  await expect(spiral.locator("canvas[data-ready=true]")).toHaveCount(count);
   await watchForTextRedraws(page);
   for (const theme of ["dark", "light", "dark"]) {
     await page.getByRole("switch", { name: "Dark theme", exact: true }).click();
@@ -241,23 +243,19 @@ test("the shockwave stays circular and centered throughout release", async ({ pa
   await page.mouse.up();
 
   const expectCircular = async () => {
-    const radiusSpreads = await spiral.evaluate((element) => {
+    // Each ring is drawn once as a bitmap, so the ring is a circle while its bitmap is a square
+    // about the center. The unit tests check that the glyphs in it share a radius.
+    const errors = await spiral.evaluate((element) => {
       const bounds = element.getBoundingClientRect();
       const center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
-      return Array.from(element.querySelectorAll("text"), (text) => {
-        const matrix = text.getScreenCTM();
-        if (!matrix) throw new Error("Text has no screen transform");
-        const x = text.getAttribute("x")!.split(" ").map(Number);
-        const y = text.getAttribute("y")!.split(" ").map(Number);
-        const radii = x.map((value, index) => {
-          const point = new DOMPoint(value, y[index]).matrixTransform(matrix);
-          return Math.hypot(point.x - center.x, point.y - center.y);
-        });
-        return Math.max(...radii) - Math.min(...radii);
+      return Array.from(element.querySelectorAll("canvas[data-ready=true]"), (canvas) => {
+        const ring = canvas.getBoundingClientRect();
+        const offset = Math.hypot(ring.x + ring.width / 2 - center.x, ring.y + ring.height / 2 - center.y);
+        return Math.max(offset, Math.abs(ring.width - ring.height));
       });
     });
-    expect(radiusSpreads.length).toBeGreaterThan(1);
-    expect(Math.max(...radiusSpreads)).toBeLessThan(0.1);
+    expect(errors.length).toBeGreaterThan(1);
+    expect(Math.max(...errors)).toBeLessThan(0.1);
   };
 
   // Each state lasts about half a second, so poll faster than the default backoff.

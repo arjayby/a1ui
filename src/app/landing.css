@@ -401,31 +401,51 @@
 }
 /* Page Slivers in miniature: strips of plain, dotted and striped ink, one of them wide. */
 .landing-preview-slivers {
-  display: flex;
+  position: relative;
   width: 4rem;
   height: 2.75rem;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 3px;
 }
+/* Every strip is as wide as the wide one and the next strip covers the rest of it, so only a
+   transform moves. A strip is five parts wide, which makes a part 20% of it. */
 .landing-preview-slivers i {
-  flex: 1 1 0;
-  transition: flex-grow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  --at: 0;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% * 5 / 9);
+  background: var(--background);
+  transform: translateX(calc(var(--at) * 20%));
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.landing-preview-slivers i[data-active] {
-  flex-grow: 5;
+.landing-preview-slivers i[data-active] ~ i {
+  transform: translateX(calc((var(--at) + 4) * 20%));
+}
+.landing-preview-slivers i:nth-child(2) {
+  --at: 1;
+}
+.landing-preview-slivers i:nth-child(3) {
+  --at: 2;
+}
+.landing-preview-slivers i:nth-child(4) {
+  --at: 3;
+}
+.landing-preview-slivers i:nth-child(5) {
+  --at: 4;
 }
 .landing-preview-slivers i:nth-child(1) {
   background: var(--foreground);
 }
 .landing-preview-slivers i:nth-child(2) {
-  background: radial-gradient(circle, var(--foreground) 1px, transparent 1.4px) center / 5px 5px;
+  background: radial-gradient(circle, var(--foreground) 1px, transparent 1.4px) center / 5px 5px
+    var(--background);
 }
 .landing-preview-slivers i:nth-child(3) {
-  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  background: color-mix(in oklab, var(--foreground) 22%, var(--background));
 }
 .landing-preview-slivers i:nth-child(4) {
-  background: repeating-linear-gradient(90deg, var(--foreground) 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(90deg, var(--foreground) 0 2px, var(--background) 2px 4px);
 }
 /* Letter Wheel in miniature: the ring turns a letter at a time and the one at the top is dark. */
 .landing-preview-wheel {
@@ -450,24 +470,44 @@
 }
 /* Stretch Rail in miniature: the column keeps its height and the current mark takes most of it. */
 .landing-preview-stretch {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  position: relative;
   width: 1.125rem;
   height: 3.5rem;
 }
+/* Every mark is as tall as the current one and the others are scaled down to a fifth of it, so only
+   a transform moves. A part is 20% of a mark, and 3px separate one mark from the next. */
 .landing-preview-stretch i {
-  flex: 1 1 0;
+  --at: 0;
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc((100% - 12px) * 5 / 9);
   border-radius: 50%;
   background: var(--foreground);
   opacity: 0.35;
+  transform: translateY(calc(var(--at) * (20% + 3px))) scaleY(0.2);
+  transform-origin: top;
   transition:
-    flex-grow 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 240ms ease-out;
 }
 .landing-preview-stretch i[data-active] {
-  flex-grow: 5;
   opacity: 1;
+  transform: translateY(calc(var(--at) * (20% + 3px))) scaleY(1);
+}
+.landing-preview-stretch i[data-active] ~ i {
+  transform: translateY(calc(var(--at) * (20% + 3px) + 80%)) scaleY(0.2);
+}
+.landing-preview-stretch i:nth-child(2) {
+  --at: 1;
+}
+.landing-preview-stretch i:nth-child(3) {
+  --at: 2;
+}
+.landing-preview-stretch i:nth-child(4) {
+  --at: 3;
+}
+.landing-preview-stretch i:nth-child(5) {
+  --at: 4;
 }
 /* Tidy Pile in miniature: four cards heap up, then line up in two rows. */
 .landing-preview-pile {

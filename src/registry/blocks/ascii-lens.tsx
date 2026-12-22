@@ -154,6 +154,8 @@ export function AsciiLens({
     let visible = true;
     let loaded = false;
     let sampleLoaded = false;
+    let decoding = false;
+    let disposed = false;
     let imageFailed = false;
     // Where the lens rests, and whether the pointer is carrying it. The followers hold how far
     // the drawn lens still is from that point, and how far open it is from 0 to 1.
@@ -360,9 +362,19 @@ export function AsciiLens({
     }
 
     function onSampleLoad() {
-      if (sampleLoaded) return;
-      sampleLoaded = true;
-      resize();
+      if (sampleLoaded || decoding) return;
+      const start = () => {
+        decoding = false;
+        if (disposed) return;
+        sampleLoaded = true;
+        resize();
+      };
+      if (!samplingImage.decode) return start();
+      // Drawing a picture that isn't decoded yet decodes it on the spot, and a large one holds up
+      // every animation on the page. Asked for first, that happens off the main thread. A failure
+      // here shows up again, and is handled, when the picture is sampled.
+      decoding = true;
+      samplingImage.decode().then(start, start);
     }
     function onSampleError() {
       sampleLoaded = false;
@@ -454,6 +466,7 @@ export function AsciiLens({
     if (image.complete && !image.naturalWidth) onImageError();
 
     return () => {
+      disposed = true;
       stop();
       controlsRef.current = null;
       image.removeEventListener("error", onImageError);

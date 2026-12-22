@@ -27,6 +27,17 @@ const defaultOrder: readonly AsciiMorphShape[] = ["globe", "flower", "a1"];
 const names = { globe: "Globe", flower: "Flower", a1: "a1 monogram", logo: "a1ui logo" };
 const glyphs = "01.:+*#@";
 const count = 512;
+/** The drawing's own units. The canvas scales them to whatever size it is shown at. */
+const stageWidth = 480;
+const stageHeight = 400;
+const fontFamily = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+const fontSize = 8;
+/** The largest side of the canvas's bitmap, in pixels, however large the block is. */
+const maxBitmap = 2400;
+/** Glyphs take turns through this many shades. */
+const shades = 11;
+const glyphOf = (i: number) => glyphs[(i * 7 + Math.floor(i / 9)) % glyphs.length];
+const opacityOf = (i: number) => 0.48 + ((i * 13) % shades) * 0.052;
 const tau = Math.PI * 2;
 
 function makeShapes(): Record<AsciiMorphShape, Point[]> {
@@ -130,6 +141,23 @@ function makeShapes(): Record<AsciiMorphShape, Point[]> {
 
 const shapes = makeShapes();
 
+/** One text element per shade, each placing its glyphs with lists of coordinates. */
+function StillGlyphs({ points }: { points: Point[] }) {
+  return Array.from({ length: shades }, (_, shade) => {
+    const members = points.flatMap((point, i) => (i % shades === shade ? [{ ...point, i }] : []));
+    return (
+      <text
+        key={shade}
+        x={members.map(({ x }) => x.toFixed(2)).join(" ")}
+        y={members.map(({ y }) => y.toFixed(2)).join(" ")}
+        opacity={opacityOf(shade)}
+      >
+        {members.map(({ i }) => glyphOf(i)).join("")}
+      </text>
+    );
+  });
+}
+
 // Each axis of each glyph is a critically damped spring. Their rates come from 31 steps, so the
 // glyphs arrive slightly staggered. Springs are linear, so a glyph released from an offset with
 // some velocity follows offset × settle(t) + velocity × kick(t). Every glyph retargets at the same
@@ -183,13 +211,13 @@ export function AsciiMorph({
 }: AsciiMorphProps) {
   const [internalShape, setInternalShape] = useState(defaultShape);
   const current = shape ?? internalShape;
-  // Initial SVG coordinates stay constant in React. The animation owns the
-  // live coordinates, so an unrelated render cannot reset a travelling glyph.
+  // The animation owns the live coordinates, so an unrelated render cannot reset a travelling glyph.
   const [initialPoints] = useState(() => shapes[current]);
+  /** Whether the canvas has taken over from the server's drawing. */
+  const [drawn, setDrawn] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<SVGSVGElement>(null);
-  const artRef = useRef<SVGGElement>(null);
-  const textRefs = useRef<(SVGTextElement | null)[]>([]);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const artRef = useRef<HTMLCanvasElement>(null);
   const selectionRef = useRef(current);
   const engineRef = useRef<{
     configure: (next: AsciiMorphShape, duration: number, interactive: boolean) => void;
@@ -207,7 +235,8 @@ export function AsciiMorph({
     const root = rootRef.current;
     const stage = stageRef.current;
     const art = artRef.current;
-    if (!root || !stage || !art) return;
+    const context = art?.getContext("2d");
+    if (!root || !stage || !art || !context) return;
     const particles: Particle[] = initialPoints.map((point) => ({ ...point, ox: 0, oy: 0, vx: 0, vy: 0 }));
     let target = initialPoints;
     let running = false;
@@ -218,6 +247,7 @@ export function AsciiMorph({
     let curves = springsFor(settlingTime);
     // Milliseconds since every glyph was last retargeted.
     let elapsed = 0;
+    let color = "";
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     // Sample each spring once for the current time: settle and kick positions, then velocities.
@@ -248,12 +278,46 @@ export function AsciiMorph({
       elapsed = 0;
     }
 
+    // One bitmap redrawn whole. As 512 SVG elements, every frame laid out and repainted each of them.
     function paint() {
+      if (!context || !art || !art.width || !color) return;
+      const scale = art.width / stageWidth;
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      context.clearRect(0, 0, stageWidth, stageHeight);
+      context.font = `${fontSize}px ${fontFamily}`;
+      context.textAlign = "center";
+      // Centers a glyph as SVG's central baseline does, so nothing shifts when the canvas takes over.
+      const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = context.measureText("0");
+      const center = (ascent - descent) / 2;
+      context.fillStyle = color;
       particles.forEach((particle, i) => {
-        const element = textRefs.current[i];
-        element?.setAttribute("x", particle.x.toFixed(3));
-        element?.setAttribute("y", particle.y.toFixed(3));
+        context.globalAlpha = opacityOf(i);
+        context.fillText(glyphOf(i), particle.x, particle.y + center);
       });
+    }
+
+    function resize() {
+      const width = stage!.clientWidth;
+      const height = stage!.clientHeight;
+      if (!width || !height) return;
+      // The stage's units fit inside the block whole, as the canvas's object-fit shows them.
+      const fit = Math.min(width / stageWidth, height / stageHeight);
+      const scale = Math.min(fit * (window.devicePixelRatio || 1), maxBitmap / stageWidth);
+      const bitmapWidth = Math.round(stageWidth * scale);
+      if (art!.width === bitmapWidth) return;
+      art!.width = bitmapWidth;
+      art!.height = Math.round(stageHeight * scale);
+      paint();
+      setDrawn(true);
+    }
+
+    // An ancestor's class or style changes for many reasons besides a new theme. Only a new color
+    // repaints the glyphs.
+    function themed() {
+      const next = getComputedStyle(root!).color;
+      if (next === color) return;
+      color = next;
+      paint();
     }
 
     function stop() {
@@ -400,6 +464,16 @@ export function AsciiMorph({
       sync();
     });
     observer.observe(root);
+    const resizeObserver = new ResizeObserver(resize);
+    const themeObserver = new MutationObserver(themed);
+    for (let ancestor: HTMLElement | null = root; ancestor; ancestor = ancestor.parentElement) {
+      themeObserver.observe(ancestor, { attributes: true, attributeFilter: ["class", "style"] });
+    }
+    themed();
+    resize();
+    resizeObserver.observe(stage);
+    // Moving to a screen with another pixel density changes the bitmap but not the layout.
+    window.addEventListener("resize", resize);
     media.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     // A pointer that slid off the stage comes up somewhere else.
@@ -415,6 +489,9 @@ export function AsciiMorph({
       stage.style.opacity = "";
       stage.style.transform = "";
       observer.disconnect();
+      resizeObserver.disconnect();
+      themeObserver.disconnect();
+      window.removeEventListener("resize", resize);
       media.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("pointerup", lift);
@@ -448,37 +525,32 @@ export function AsciiMorph({
       className={clsx("text-foreground relative isolate w-full", className)}
       style={style}
     >
-      <svg
+      <div
         ref={stageRef}
         data-slot="ascii-morph-art"
-        viewBox="0 0 480 400"
         aria-hidden="true"
-        className="pointer-events-none block size-full select-none"
-        style={{ aspectRatio: "6 / 5" }}
+        className="pointer-events-none relative size-full select-none"
+        style={{ aspectRatio: `${stageWidth} / ${stageHeight}` }}
       >
-        <g
+        <canvas
           ref={artRef}
-          fill="currentColor"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-          fontSize="8"
-          textAnchor="middle"
-          dominantBaseline="central"
-        >
-          {initialPoints.map((point, i) => (
-            <text
-              key={i}
-              ref={(element) => {
-                textRefs.current[i] = element;
-              }}
-              x={point.x.toFixed(3)}
-              y={point.y.toFixed(3)}
-              opacity={0.48 + ((i * 13) % 11) * 0.052}
-            >
-              {glyphs[(i * 7 + Math.floor(i / 9)) % glyphs.length]}
-            </text>
-          ))}
-        </g>
-      </svg>
+          className={clsx("absolute inset-0 size-full object-contain", !drawn && "invisible")}
+        />
+        {/* The server draws the resting shape, which shows until the canvas has its first frame. */}
+        {drawn ? null : (
+          <svg
+            viewBox={`0 0 ${stageWidth} ${stageHeight}`}
+            className="absolute inset-0 size-full"
+            fill="currentColor"
+            fontFamily={fontFamily}
+            fontSize={fontSize}
+            textAnchor="middle"
+            dominantBaseline="central"
+          >
+            <StillGlyphs points={shapes[current]} />
+          </svg>
+        )}
+      </div>
       {interactive ? (
         <>
           <button

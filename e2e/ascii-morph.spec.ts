@@ -1,14 +1,38 @@
 import { type Locator } from "@playwright/test";
 import { expect, revealed, test } from "./fixtures";
 
+/** The canvas keeps the glyphs of its last drawing here, for the tests to read. */
+type Drawn = HTMLCanvasElement & { glyphs?: { text: string; x: number; y: number }[] };
+
 const coordinates = (art: Locator) =>
-  art
-    .locator("text")
-    .evaluateAll((nodes) =>
-      nodes.map((node) => [Number(node.getAttribute("x")), Number(node.getAttribute("y"))]),
-    );
+  art.locator("canvas").evaluate((canvas: Drawn) => canvas.glyphs!.map(({ x, y }) => [x, y]));
+
+/** How much of the canvas is inked, and in what color. */
+const ink = (art: Locator) =>
+  art.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+    let count = 0;
+    let red = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 100) continue;
+      count++;
+      red += data[i];
+    }
+    return { count, red: count ? red / count : 0 };
+  });
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const { clearRect, fillText } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.clearRect = function (...area) {
+      (this.canvas as Drawn).glyphs = [];
+      return clearRect.apply(this, area);
+    };
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y) {
+      (this.canvas as Drawn).glyphs?.push({ text, x, y });
+      return fillText.call(this, text, x, y);
+    };
+  });
   await page.goto("/blocks/ascii-morph");
   await expect(page.locator('[data-slot="ascii-morph"]')).toHaveAttribute("data-motion", "enabled");
 });
@@ -21,10 +45,13 @@ test("renders without hydration errors and cycles with click, Enter, Space, and 
   });
   await page.reload();
   const root = page.locator('[data-slot="ascii-morph"]');
-  const art = root.locator("svg");
+  const art = root.locator('[data-slot="ascii-morph-art"]');
   const control = page.getByRole("button", { name: "Change ASCII shape" });
   await expect(root).toHaveAttribute("data-motion", "enabled");
-  await expect(art.locator("text")).toHaveCount(512);
+  // The canvas has taken over from the server's drawing.
+  await expect(art.locator("svg")).toHaveCount(0);
+  expect((await coordinates(art)).length).toBe(512);
+  expect((await ink(art)).count).toBeGreaterThan(500);
   const globe = await coordinates(art);
   await control.click();
   await expect(root).toHaveAttribute("data-shape", "flower");
@@ -49,11 +76,11 @@ test("renders without hydration errors and cycles with click, Enter, Space, and 
 test("paints continuous travel on display frames through rapid clicks", async ({ page }, testInfo) => {
   const root = page.locator('[data-slot="ascii-morph"]');
   const result = await root.evaluate(async (element) => {
-    const nodes = [...element.querySelectorAll("svg text")];
+    const canvas = element.querySelector<Drawn>("canvas")!;
     const button = element.querySelector("button")!;
-    const sample = () =>
-      nodes.map((node) => [Number(node.getAttribute("x")), Number(node.getAttribute("y"))]);
-    const glyphs = nodes.map((node) => node.textContent);
+    const sample = () => canvas.glyphs!.map(({ x, y }) => [x, y]);
+    const characters = () => canvas.glyphs!.map(({ text }) => text).join("");
+    const glyphs = characters();
     const intervals: number[] = [];
     let before = sample();
     let changed = 0;
@@ -87,9 +114,7 @@ test("paints continuous travel on display frames through rapid clicks", async ({
       maximumStep,
       medianMs: sorted[Math.floor(sorted.length / 2)],
       p95Ms: sorted[Math.floor(sorted.length * 0.95)],
-      sameGlyphs: nodes.every(
-        (node, i) => node === element.querySelectorAll("svg text")[i] && node.textContent === glyphs[i],
-      ),
+      sameGlyphs: characters() === glyphs,
     };
   });
   await testInfo.attach("ascii-morph-frame-pacing", {
@@ -106,7 +131,7 @@ test("paints continuous travel on display frames through rapid clicks", async ({
 test("gives under the pointer from the press and morphs on release", async ({ page }) => {
   await revealed(page);
   const root = page.locator('[data-slot="ascii-morph"]');
-  const art = root.locator("svg");
+  const art = root.locator('[data-slot="ascii-morph-art"]');
   const scale = () => art.evaluate((node) => new DOMMatrix(getComputedStyle(node).transform).a);
   const opacity = () => art.evaluate((node) => Number(getComputedStyle(node).opacity));
   await root.scrollIntoViewIfNeeded();
@@ -147,7 +172,7 @@ test("gives under the pointer from the press and morphs on release", async ({ pa
 
 test("honors live reduced motion and keeps both theme and responsive geometry", async ({ page }) => {
   const root = page.locator('[data-slot="ascii-morph"]');
-  const art = root.locator("svg");
+  const art = root.locator('[data-slot="ascii-morph-art"]');
   await page.getByRole("button", { name: "Change ASCII shape" }).click();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(root).toHaveAttribute("data-motion", "reduced");
@@ -165,11 +190,9 @@ test("honors live reduced motion and keeps both theme and responsive geometry", 
     expect(box.x + box.width).toBeLessThanOrEqual(width);
     expect(await coordinates(art)).toEqual(monogram);
   }
-  const beforeColor = await art.locator("g").evaluate((node) => getComputedStyle(node).fill);
+  const { red } = await ink(art);
   await page.getByRole("switch", { name: "Dark theme" }).click();
-  await expect
-    .poll(() => art.locator("g").evaluate((node) => getComputedStyle(node).fill))
-    .not.toBe(beforeColor);
+  await expect.poll(async () => Math.abs((await ink(art)).red - red)).toBeGreaterThan(60);
   expect(await coordinates(art)).toEqual(monogram);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.getByRole("button", { name: "Change ASCII shape" }).click();
