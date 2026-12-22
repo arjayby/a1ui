@@ -40,6 +40,7 @@ describe("Dialog", () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    Reflect.deleteProperty(HTMLElement.prototype, "getAnimations");
   });
 
   it("opens from its trigger with a labelled popup and closes from the corner button", async () => {
@@ -52,12 +53,12 @@ describe("Dialog", () => {
     expect(dialog).toHaveAccessibleDescription("Update how others see you.");
     expect(dialog).toHaveAttribute("data-state", "open");
     expect(document.querySelector('[data-slot="dialog-backdrop"]')).not.toBeNull();
-    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.objectContaining({ reason: "trigger-press" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.querySelector('[data-slot="dialog-backdrop"]')).toBeNull();
-    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: "close-press" }));
   });
 
   it("closes with Escape and from a DialogClose in the footer", async () => {
@@ -75,7 +76,7 @@ describe("Dialog", () => {
     const onOpenChange = vi.fn();
     const { rerender } = render(<Example open={false} onOpenChange={onOpenChange} />);
     fireEvent.click(screen.getByRole("button", { name: "Edit profile" }));
-    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+    expect(onOpenChange).toHaveBeenLastCalledWith(true, expect.anything());
     expect(screen.queryByRole("dialog")).toBeNull();
 
     rerender(<Example open onOpenChange={onOpenChange} />);
@@ -85,6 +86,10 @@ describe("Dialog", () => {
   });
 
   it("keeps the popup through its exit animation, then unmounts it", async () => {
+    // Nothing asks Base UI to hold the popup when the caller closes it, so Base UI waits for the
+    // popup's running animations. jsdom reports none, so this stands in for the exit a browser runs.
+    const finished = new Promise((resolve) => setTimeout(resolve, 200));
+    Object.assign(HTMLElement.prototype, { getAnimations: () => [{ finished, playState: "running" }] });
     function Controlled() {
       const [open, setOpen] = useState(true);
       return (
@@ -108,6 +113,32 @@ describe("Dialog", () => {
     expect(closing).toHaveAttribute("inert");
     await waitFor(() => expect(document.querySelector('[data-slot="dialog-content"]')).toBeNull());
     expect(document.querySelectorAll('[data-slot="dialog-viewport"]')).toHaveLength(0);
+  });
+
+  it("reopens the same popup while its exit is still playing", async () => {
+    // Without this Base UI skips the frame it waits in a browser, and unmounts as the reopen commits.
+    Object.assign(HTMLElement.prototype, { getAnimations: () => [] });
+    render(<Example defaultOpen duration={0.2} />);
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(dialog).toHaveAttribute("data-state", "closed");
+    expect(dialog).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit profile", hidden: true }));
+    expect(dialog).toHaveAttribute("data-state", "open");
+    // Longer than the interrupted exit would have taken.
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(screen.getByRole("dialog")).toBe(dialog);
+
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  });
+
+  it("stays open when the caller cancels the change", async () => {
+    render(<Example defaultOpen onOpenChange={(_open, eventDetails) => eventDetails.cancel()} />);
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    expect(dialog).toHaveAttribute("data-state", "open");
   });
 
   it("gives DialogHeader's ref to the caller and keeps the corner button last in the tab order", async () => {

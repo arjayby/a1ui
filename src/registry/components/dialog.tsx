@@ -6,10 +6,12 @@ import { motion, useReducedMotion, type Transition } from "motion/react";
 import {
   createContext,
   useContext,
+  useRef,
   useState,
   type ComponentProps,
   type FocusEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -32,11 +34,9 @@ function keepInView({ target, currentTarget }: FocusEvent<HTMLElement>) {
 
 type DialogContextValue = {
   open: boolean;
-  /** Stays true while the exit animation plays, then the popup unmounts. */
-  present: boolean;
-  finishExit: () => void;
   seconds: number;
   reducedMotion: boolean;
+  actionsRef: RefObject<DialogPrimitive.Root.Actions | null>;
 };
 
 const DialogContext = createContext<DialogContextValue | null>(null);
@@ -54,7 +54,7 @@ export interface DialogProps {
   open?: boolean;
   /** Whether the dialog starts open when uncontrolled. */
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: (open: boolean, eventDetails: DialogPrimitive.Root.ChangeEventDetails) => void;
   /** Open and close time in seconds. */
   duration?: number;
   /** Close when the backdrop is clicked. Escape still closes. */
@@ -71,31 +71,25 @@ export function Dialog({
   children,
 }: DialogProps) {
   const reducedMotion = useReducedMotion() ?? false;
+  const actionsRef = useRef<DialogPrimitive.Root.Actions>(null);
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const current = open ?? internalOpen;
   const seconds = Number.isFinite(duration) ? Math.max(0, duration) : 0.3;
 
-  // Keep the popup rendered after closing until its exit animation reports that it finished.
-  const [present, setPresent] = useState(current);
-  if (current && !present) setPresent(true);
-  if (!current && present && seconds === 0) setPresent(false);
-
   return (
-    <DialogContext.Provider
-      value={{
-        open: current,
-        present: present || current,
-        finishExit: () => setPresent(false),
-        seconds,
-        reducedMotion,
-      }}
-    >
+    <DialogContext.Provider value={{ open: current, seconds, reducedMotion, actionsRef }}>
       <DialogPrimitive.Root
         open={current}
+        actionsRef={actionsRef}
         disablePointerDismissal={!dismissible}
-        onOpenChange={(next) => {
+        onOpenChange={(next, eventDetails) => {
+          onOpenChange?.(next, eventDetails);
+          if (eventDetails.isCanceled) return;
+          // Hold the popup in the DOM until Motion finishes the exit, then unmount it ourselves. A
+          // caller that sets `open` to false skips this handler; there Base UI waits for the popup's
+          // running animations, which Motion's exit is among.
+          if (!next && seconds > 0) eventDetails.preventUnmountOnClose();
           if (open === undefined) setInternalOpen(next);
-          onOpenChange?.(next);
         }}
       >
         {children}
@@ -147,11 +141,14 @@ export interface DialogContentProps {
 
 export function DialogContent(props: DialogContentProps) {
   const dialog = useDialog("DialogContent");
-  if (!dialog.present) return null;
-  return <DialogLayer {...props} dialog={dialog} />;
+  return (
+    <DialogPrimitive.Portal>
+      <DialogLayer {...props} dialog={dialog} />
+    </DialogPrimitive.Portal>
+  );
 }
 
-// Mounted fresh for every opening, so the media query below runs once per open.
+// The portal mounts this fresh for every opening, so the media query below runs once per open.
 function DialogLayer({
   dialog,
   showCloseButton = true,
@@ -159,11 +156,9 @@ function DialogLayer({
   className,
   children,
 }: DialogContentProps & { dialog: DialogContextValue }) {
-  const { open, seconds, reducedMotion, finishExit } = dialog;
+  const { open, seconds, reducedMotion, actionsRef } = dialog;
   // Below the sm breakpoint the popup rises from the bottom edge like a sheet.
-  const [sheet] = useState(
-    () => typeof window !== "undefined" && (window.matchMedia?.("(max-width: 639px)").matches ?? false),
-  );
+  const [sheet] = useState(() => window.matchMedia?.("(max-width: 639px)").matches ?? false);
   // Reduced motion keeps a short fade and drops the scale and slide.
   const time = reducedMotion ? Math.min(seconds, 0.15) : seconds;
 
@@ -176,10 +171,9 @@ function DialogLayer({
   const exit: Transition = { duration: time * 0.6, ease: [0.23, 1, 0.32, 1] };
 
   return (
-    <DialogPrimitive.Portal keepMounted>
+    <>
       <DialogPrimitive.Backdrop
         data-slot="dialog-backdrop"
-        hidden={false}
         // A fading backdrop lets clicks through, so the trigger can reopen the dialog mid-exit.
         style={{ pointerEvents: open ? undefined : "none" }}
         className="bg-background/60 fixed inset-0 z-50 backdrop-blur-[3px]"
@@ -193,14 +187,12 @@ function DialogLayer({
       />
       <DialogPrimitive.Viewport
         data-slot="dialog-viewport"
-        hidden={false}
         className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
       >
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           data-sheet={sheet || undefined}
           data-state={open ? "open" : "closed"}
-          hidden={false}
           // While closing, the popup only plays its exit and can no longer be focused or clicked.
           inert={!open}
           onFocus={keepInView}
@@ -215,7 +207,7 @@ function DialogLayer({
               animate={open ? { opacity: 1, y: 0, scale: 1 } : closed}
               transition={open ? enter : exit}
               onAnimationComplete={() => {
-                if (!open) finishExit();
+                if (!open) actionsRef.current?.unmount();
               }}
             />
           }
@@ -246,7 +238,7 @@ function DialogLayer({
           )}
         </DialogPrimitive.Popup>
       </DialogPrimitive.Viewport>
-    </DialogPrimitive.Portal>
+    </>
   );
 }
 
