@@ -1,6 +1,6 @@
 # ASCII Terrain
 
-A landscape made of characters, with rolling hills, pointer sculpting, and click ripples.
+Animated ASCII background for React. A landscape made of characters, with rolling hills, pointer sculpting, and click ripples.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

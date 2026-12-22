@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated progress steps",
       "useCases": [
         "Builds, deployments, imports, and agent runs where several named steps start, finish, fail, or are skipped over time."
       ],

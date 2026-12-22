@@ -4,9 +4,21 @@ import { getCollectionOf, type Collection } from "@/lib/collections";
 import { getSiteUrl } from "@/lib/site-url.mjs";
 
 export const siteName = "a1ui";
-export const siteTitle = "a1ui — Playful navigation for React";
+export const siteTagline = "A collection of animated menus for React";
+export const siteTitle = `${siteTagline} | ${siteName}`;
 export const siteDescription =
-  "Playful, open-source navigation for React. Real links, keyboard and touch support, and source you own.";
+  "An open-source collection of animated menus for React, each built around a single idea. Real links, keyboard and touch support, and source you own.";
+export const siteKeywords = [
+  "animated menu",
+  "React menu component",
+  "animated navigation",
+  "radial menu",
+  "circular menu",
+  "portfolio navigation",
+  "Motion for React",
+  "Tailwind CSS",
+  "shadcn registry",
+];
 export const siteUrl = getSiteUrl();
 export const repositoryUrl = "https://github.com/arjayby/a1ui";
 export const author = { name: "Arjay Bayona", url: "https://github.com/arjayby" };
@@ -27,17 +39,20 @@ export function pageMetadata({
   description,
   path,
   image,
+  markdown,
 }: {
   title: Metadata["title"];
   description: string;
   path: string;
   image?: { url: string; alt: string };
+  /** The page's plain Markdown version, linked from its head so agents can find it. */
+  markdown?: string;
 }): Metadata {
   const { url, alt } = image ?? defaultImage;
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, ...(markdown && { types: { "text/markdown": markdown } }) },
     openGraph: {
       ...sharedOpenGraph,
       url: path,
@@ -59,7 +74,38 @@ function breadcrumbs(trail: { name: string; path: string }[]) {
   };
 }
 
-const website = { "@type": "WebSite", name: siteName, url: absoluteUrl("/") };
+// One @id ties the pages' data to the same site, so crawlers read them as one entity.
+const website = {
+  "@type": "WebSite",
+  "@id": absoluteUrl("/#website"),
+  name: siteName,
+  url: absoluteUrl("/"),
+};
+
+export const siteStructuredData = [
+  {
+    "@context": "https://schema.org",
+    ...website,
+    description: siteDescription,
+    inLanguage: "en",
+    publisher: { "@type": "Person", ...author },
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    name: siteName,
+    description: siteDescription,
+    url: absoluteUrl("/"),
+    codeRepository: repositoryUrl,
+    sameAs: repositoryUrl,
+    programmingLanguage: ["TypeScript", "React"],
+    runtimePlatform: "React 19",
+    keywords: siteKeywords,
+    license: "https://opensource.org/licenses/MIT",
+    author: { "@type": "Person", ...author },
+    isPartOf: website,
+  },
+];
 
 // Describes a component or block page as a breadcrumb trail and a piece of source code.
 export function docStructuredData({
@@ -111,6 +157,7 @@ export function collectionStructuredData({ title, description, path, entries }: 
           "@type": "ListItem",
           position: index + 1,
           name: entry.title,
+          description: entry.description,
           url: absoluteUrl(entry.href),
         })),
       },

@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated radial menu",
       "useCases": [
         "Revealing a handful of projects, case studies, or destinations around a logo, nav label, or button."
       ],

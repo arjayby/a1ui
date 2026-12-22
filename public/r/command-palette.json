@@ -20,6 +20,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated ⌘K menu",
       "useCases": [
         "A keyboard-first launcher for navigation and actions, opened from a button or with ⌘K or Ctrl+K."
       ],

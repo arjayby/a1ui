@@ -6,9 +6,9 @@ import { pageMetadata } from "@/lib/seo";
 import { source } from "@/lib/source";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Install with an agent",
+  title: "Install animated menus with an AI agent",
   description:
-    "Let your coding agent choose, install, and integrate a1ui components and blocks through the shadcn registry, llms.txt, and Markdown guides.",
+    "Let your coding agent choose, install, and integrate animated React menus and components through the shadcn registry, llms.txt, and Markdown guides.",
   path: "/agents",
 });
 

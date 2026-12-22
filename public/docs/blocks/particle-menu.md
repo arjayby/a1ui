@@ -1,6 +1,6 @@
 # Particle Menu
 
-Grainy symbols that scatter around your pointer and spring back into place.
+Animated particle menu for React. Grainy symbols that scatter around your pointer and spring back into place.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

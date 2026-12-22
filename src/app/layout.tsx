@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter } from "next/font/google";
 
 import { SiteProvider } from "@/components/site-provider";
-import { author, sharedOpenGraph, siteDescription, siteName, siteUrl } from "@/lib/seo";
+import { author, sharedOpenGraph, siteDescription, siteKeywords, siteName, siteUrl } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -35,16 +35,7 @@ export const metadata: Metadata = {
   applicationName: siteName,
   authors: [author],
   creator: author.name,
-  keywords: [
-    "React components",
-    "animated components",
-    "Motion",
-    "Tailwind CSS",
-    "shadcn registry",
-    "UI blocks",
-    "React animation",
-    "copy and paste components",
-  ],
+  keywords: siteKeywords,
   openGraph: sharedOpenGraph,
   twitter: {
     card: "summary_large_image",

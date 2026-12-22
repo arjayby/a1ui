@@ -2,8 +2,10 @@ import { expect, test } from "./fixtures";
 
 test("home introduces the library and its menu opens each section", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("a1ui — Playful navigation for React");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Menus worth playing with");
+  await expect(page).toHaveTitle("A collection of animated menus for React | a1ui");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "A collection of animated menus for React",
+  );
   await expect(page.locator('[data-sidebar="sidebar"]')).toHaveCount(0);
   const menu = page.getByRole("navigation", { name: "Main navigation" });
   await expect(menu.getByRole("link")).toHaveText(["Showcase", "Basics", "Extras", "GitHub"], {
@@ -22,7 +24,9 @@ test("home introduces the library and its menu opens each section", async ({ pag
   await expect(page).toHaveURL(/\/basics$/);
   await expect(page.getByRole("heading", { name: "Basics", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "a1ui", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Menus worth playing with");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "A collection of animated menus for React",
+  );
   await page
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Extras", exact: true })

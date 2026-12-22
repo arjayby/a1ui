@@ -17,6 +17,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated ASCII background",
       "useCases": [
         "Interactive ASCII landscapes and decorative hero backgrounds."
       ],

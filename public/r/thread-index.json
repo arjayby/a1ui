@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated link index",
       "useCases": [
         "An index of things that belong to each other, such as projects and clients, posts and topics, or people and teams."
       ],

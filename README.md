@@ -1,6 +1,6 @@
 # a1ui
 
-**Menus worth playing with.** Open-source navigation for React, with real links, keyboard and touch support, and source you own.
+**A collection of animated menus for React.** Open source, with real links, keyboard and touch support, and source you own.
 
 [Website](https://ui.arjayby1.xyz) · [Showcase](https://ui.arjayby1.xyz/showcase) · [Basics](https://ui.arjayby1.xyz/basics) · [Extras](https://ui.arjayby1.xyz/extras) · [For agents](https://ui.arjayby1.xyz/agents)
 
@@ -8,7 +8,7 @@
 
 ## What's inside
 
-**[Showcase](https://ui.arjayby1.xyz/showcase)**: navigation worth playing with. The homepage menu above is Particle Menu and Card Vortex together.
+**[Showcase](https://ui.arjayby1.xyz/showcase)**: animated menus for React. The homepage menu above is Particle Menu and Card Vortex together.
 
 - [Particle Menu](https://ui.arjayby1.xyz/blocks/particle-menu): grainy symbols that scatter around the pointer and spring back into place.
 - [Letter Wheel](https://ui.arjayby1.xyz/blocks/letter-wheel): a ring of letters that turns with a long list, and scrolls it when you spin it.

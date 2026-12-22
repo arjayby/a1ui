@@ -1,6 +1,6 @@
 # Thread Index
 
-Two lists tied together by strings that ring when the pointer runs across them and show what belongs to what.
+Animated link index for React. Two lists tied together by strings that ring when the pointer runs across them and show what belongs to what.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

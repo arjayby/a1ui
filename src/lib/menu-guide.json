@@ -1,0 +1,11 @@
+[
+  { "need": "A main menu", "slugs": ["particle-menu", "dust-menu"] },
+  { "need": "Links around a logo or button", "slugs": ["card-vortex"] },
+  {
+    "need": "A portfolio or project index",
+    "slugs": ["film-reel", "page-slivers", "tick-dial", "flip-ring", "tidy-pile"]
+  },
+  { "need": "Sections of a long page", "slugs": ["section-rail", "stretch-rail"] },
+  { "need": "A long A to Z list", "slugs": ["letter-wheel"] },
+  { "need": "Two lists that belong together", "slugs": ["thread-index"] }
+]

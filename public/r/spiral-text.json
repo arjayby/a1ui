@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated spiral text",
       "useCases": [
         "Decorative spiral typography with pointer interaction."
       ],

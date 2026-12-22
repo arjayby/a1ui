@@ -1,6 +1,6 @@
 # Card Vortex
 
-A ring of link cards that fans out from the center of any element on hover, focus, or tap, each card curving into its place on the ring.
+Animated radial menu for React. A ring of link cards that fans out from the center of any element on hover, focus, or tap, each card curving into its place on the ring.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

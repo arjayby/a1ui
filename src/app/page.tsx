@@ -6,13 +6,12 @@ import { LandingMenu } from "@/components/landing-menu";
 import { ThemeSwitch } from "@/components/site-navigation";
 import { collections } from "@/lib/collections";
 import {
-  absoluteUrl,
-  author,
   JsonLd,
   pageMetadata,
   repositoryUrl,
   siteDescription,
-  siteName,
+  siteStructuredData,
+  siteTagline,
   siteTitle,
 } from "@/lib/seo";
 import { AsciiMorph } from "@/registry/blocks/ascii-morph";
@@ -25,31 +24,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/",
 });
 
-const structuredData = [
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: siteName,
-    url: absoluteUrl("/"),
-    description: siteDescription,
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
-    name: siteName,
-    description: siteDescription,
-    url: absoluteUrl("/"),
-    codeRepository: repositoryUrl,
-    programmingLanguage: ["TypeScript", "React"],
-    license: "https://opensource.org/licenses/MIT",
-    author: { "@type": "Person", ...author },
-  },
-];
-
 export default function HomePage() {
   return (
     <main className="landing">
-      <JsonLd data={structuredData} />
+      <JsonLd data={siteStructuredData} />
       <HydrationMarker />
 
       <article className="landing-card">
@@ -61,9 +39,10 @@ export default function HomePage() {
         <div className="landing-card-art">
           <AsciiMorph defaultShape="a1" shapes={["a1", "logo"]} ariaLabel="Morph the a1ui monogram" />
         </div>
-        <h1>Menus worth playing with</h1>
+        <h1>{siteTagline}</h1>
         <p>
-          Open-source navigation for React, with real links, keyboard and touch support. Copy the source, or{" "}
+          Open source, with real links, keyboard and touch support.{" "}
+          <Link href="/showcase">See them live</Link>, copy the source, or{" "}
           <Link href="/agents">install it with your agent</Link>.
         </p>
         <footer className="landing-card-footer">

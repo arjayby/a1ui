@@ -17,6 +17,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated carousel menu",
       "useCases": [
         "The front page of a portfolio, studio, or photo series, where each picture leads to its project."
       ],

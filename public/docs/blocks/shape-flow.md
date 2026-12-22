@@ -1,6 +1,6 @@
 # Shape Flow
 
-Text that reflows around a floating ASCII duck, powered by Pretext.
+Text wrap effect for React. Text that reflows around a floating ASCII duck, powered by Pretext.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

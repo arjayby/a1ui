@@ -17,6 +17,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "ASCII image effect",
       "useCases": [
         "Portfolio and product cards that reveal source artwork through an interactive lens."
       ],

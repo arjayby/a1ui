@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Draggable card menu",
       "useCases": [
         "A playful index of projects, posts, or photos on a portfolio or personal site, with an orderly view one press away."
       ],

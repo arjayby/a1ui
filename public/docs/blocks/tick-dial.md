@@ -1,6 +1,6 @@
 # Tick Dial
 
-Links on the rim of a large dial that clicks round one item at a time, with the current item's picture beside it.
+Animated dial menu for React. Links on the rim of a large dial that clicks round one item at a time, with the current item's picture beside it.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

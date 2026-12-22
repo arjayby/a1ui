@@ -1,4 +1,5 @@
 import collections from "../../src/lib/collections.json" with { type: "json" };
+import menuGuide from "../../src/lib/menu-guide.json" with { type: "json" };
 
 export function installCommands(url) {
   return [
@@ -61,7 +62,7 @@ export function renderBlockGuide(item, mdx, siteUrl) {
   return (
     [
       `# ${item.title}`,
-      item.description,
+      item.meta.a1ui.kind ? `${item.meta.a1ui.kind} for React. ${item.description}` : item.description,
       `See [agent setup instructions](${siteUrl}/llms.txt) before installation. Import paths in examples assume the @/components/${group === "blocks" ? "blocks" : "animated"} path; adapt them to the target project's components.json.`,
       lines.join("\n").trim(),
     ].join("\n\n") + "\n"
@@ -69,9 +70,33 @@ export function renderBlockGuide(item, mdx, siteUrl) {
 }
 
 export function renderAgentIndex(registry, siteUrl) {
+  const itemOf = (slug) => registry.items.find(({ name }) => name === slug);
+  const menus = collections.find(({ id }) => id === "showcase").categories.flatMap(({ slugs }) => slugs);
   return `# a1ui
 
-> Playful navigation for React, such as Card Vortex and Particle Menu, plus everyday components for production apps and a few decorative extras. Installed as editable source through the shadcn CLI.
+> An open-source collection of animated menus for React, each built around a single idea. Also includes everyday components for production apps and a few decorative extras. Installed as editable source through the shadcn CLI.
+
+## About a1ui
+
+- What it is: ${menus.length} animated menus and navigation pieces for React, such as Card Vortex (a radial menu) and Particle Menu, with ${registry.items.length - menus.length} supporting components and effects.
+- Who it is for: designers and developers building portfolios, studio sites, and landing pages whose navigation should be part of the design.
+- How the menus behave: they are made of real links, support keyboard and touch, and have a reduced-motion version.
+- Built with: React 19, TypeScript, Tailwind CSS 4, and Motion.
+- Price and license: free, MIT licensed. The source is copied into the project; there is no a1ui package to install.
+- Links: [website](${siteUrl}), [live menu demos](${siteUrl}/showcase), [source](https://github.com/arjayby/a1ui).
+- Not to be confused with A2UI, the agent-to-UI protocol. The two are unrelated.
+
+## Which menu to use
+
+${menuGuide
+  .map(({ need, slugs }) => {
+    const names = slugs.map((slug) => {
+      const { title, meta } = itemOf(slug);
+      return `[${title}](${siteUrl}/blocks/${slug}) (${meta.a1ui.kind.toLowerCase()})`;
+    });
+    return `- ${need}: ${names.join(", ")}`;
+  })
+  .join("\n")}
 
 ## Supported projects
 
@@ -102,7 +127,7 @@ ${collections
       description,
       categories
         .flatMap(({ slugs }) => slugs)
-        .map((slug) => registry.items.find(({ name }) => name === slug))
+        .map(itemOf)
         .map(
           (item) =>
             `- [${item.title}](${siteUrl}/docs/${item.type === "registry:block" ? "blocks" : "components"}/${item.name}.md): ${item.description} ${item.meta.a1ui.useCases.join(" ")}`,

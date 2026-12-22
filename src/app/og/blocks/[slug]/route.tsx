@@ -11,5 +11,9 @@ export function generateStaticParams() {
 export async function GET(_request: Request, { params }: RouteContext<"/og/blocks/[slug]">) {
   const block = getBlock((await params).slug);
   if (!block) return new Response(null, { status: 404 });
-  return renderOgImage({ eyebrow: "React block", title: block.title, description: block.description });
+  return renderOgImage({
+    eyebrow: `${block.kind} for React`,
+    title: block.title,
+    description: block.description,
+  });
 }

@@ -18,6 +18,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Text wrap effect",
       "useCases": [
         "Editorial text wrapping around a floating ASCII duck."
       ],

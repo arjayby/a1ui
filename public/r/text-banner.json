@@ -17,6 +17,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated text marquee",
       "useCases": [
         "Continuously scrolling words or phrases with separators for page banners."
       ],

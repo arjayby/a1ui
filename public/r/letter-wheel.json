@@ -22,6 +22,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated alphabet index",
       "useCases": [
         "An A to Z index, directory, glossary, or archive by year, where readers jump around a long list."
       ],

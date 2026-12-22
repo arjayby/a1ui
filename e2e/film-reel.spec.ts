@@ -25,7 +25,7 @@ async function opacities(stage: Locator) {
 test.beforeEach(async ({ page }) => {
   await page.goto("/blocks/film-reel");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
-  await expect(page).toHaveTitle("Film Reel — Animated React block | a1ui");
+  await expect(page).toHaveTitle("Film Reel — Animated carousel menu for React | a1ui");
   await strip(page).scrollIntoViewIfNeeded();
   await expect(status(page)).toHaveText("Hudson River, 4 of 9");
 });

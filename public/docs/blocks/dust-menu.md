@@ -1,6 +1,6 @@
 # Dust Menu
 
-A menu of words made of dust that clear into letters around the pointer and drift apart when it leaves.
+Animated text menu for React. A menu of words made of dust that clear into letters around the pointer and drift apart when it leaves.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

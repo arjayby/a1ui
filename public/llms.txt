@@ -1,6 +1,25 @@
 # a1ui
 
-> Playful navigation for React, such as Card Vortex and Particle Menu, plus everyday components for production apps and a few decorative extras. Installed as editable source through the shadcn CLI.
+> An open-source collection of animated menus for React, each built around a single idea. Also includes everyday components for production apps and a few decorative extras. Installed as editable source through the shadcn CLI.
+
+## About a1ui
+
+- What it is: 12 animated menus and navigation pieces for React, such as Card Vortex (a radial menu) and Particle Menu, with 49 supporting components and effects.
+- Who it is for: designers and developers building portfolios, studio sites, and landing pages whose navigation should be part of the design.
+- How the menus behave: they are made of real links, support keyboard and touch, and have a reduced-motion version.
+- Built with: React 19, TypeScript, Tailwind CSS 4, and Motion.
+- Price and license: free, MIT licensed. The source is copied into the project; there is no a1ui package to install.
+- Links: [website](http://localhost:3000), [live menu demos](http://localhost:3000/showcase), [source](https://github.com/arjayby/a1ui).
+- Not to be confused with A2UI, the agent-to-UI protocol. The two are unrelated.
+
+## Which menu to use
+
+- A main menu: [Particle Menu](http://localhost:3000/blocks/particle-menu) (animated particle menu), [Dust Menu](http://localhost:3000/blocks/dust-menu) (animated text menu)
+- Links around a logo or button: [Card Vortex](http://localhost:3000/blocks/card-vortex) (animated radial menu)
+- A portfolio or project index: [Film Reel](http://localhost:3000/blocks/film-reel) (animated carousel menu), [Page Slivers](http://localhost:3000/blocks/page-slivers) (expanding image menu), [Tick Dial](http://localhost:3000/blocks/tick-dial) (animated dial menu), [Flip Ring](http://localhost:3000/blocks/flip-ring) (animated circular menu), [Tidy Pile](http://localhost:3000/blocks/tidy-pile) (draggable card menu)
+- Sections of a long page: [Section Rail](http://localhost:3000/blocks/section-rail) (animated table of contents), [Stretch Rail](http://localhost:3000/blocks/stretch-rail) (animated scroll navigation)
+- A long A to Z list: [Letter Wheel](http://localhost:3000/blocks/letter-wheel) (animated alphabet index)
+- Two lists that belong together: [Thread Index](http://localhost:3000/blocks/thread-index) (animated link index)
 
 ## Supported projects
 
@@ -29,7 +48,7 @@ bun: bunx --bun shadcn@latest add http://localhost:3000/r/NAME.json --yes
 
 ### Showcase
 
-Navigation worth playing with. Every piece still works as plain links and buttons.
+Each one is built around a single idea, and still works as plain links and buttons.
 
 - [Particle Menu](http://localhost:3000/docs/blocks/particle-menu.md): Grainy symbols that scatter around your pointer and spring back into place. Artistic navigation with interactive particle symbols.
 - [Letter Wheel](http://localhost:3000/docs/blocks/letter-wheel.md): A ring of letters that turns as you scroll a long list, and scrolls the list when you spin it. An A to Z index, directory, glossary, or archive by year, where readers jump around a long list.

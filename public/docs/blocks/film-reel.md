@@ -1,6 +1,6 @@
 # Film Reel
 
-The item in the gate fills the stage, and a strip of frames curls around a drum below it.
+Animated carousel menu for React. The item in the gate fills the stage, and a strip of frames curls around a drum below it.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated text menu",
       "useCases": [
         "The main menu of a portfolio, studio, or event site, set large with a few short words."
       ],

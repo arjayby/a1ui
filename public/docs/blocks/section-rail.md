@@ -1,6 +1,6 @@
 # Section Rail
 
-A compact reading rail that tracks progress through page sections.
+Animated table of contents for React. A compact reading rail that tracks progress through page sections.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

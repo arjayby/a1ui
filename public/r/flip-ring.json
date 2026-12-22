@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated circular menu",
       "useCases": [
         "A whole collection of projects, posts, or photos at a glance on a portfolio or personal site, one of them picked out at a time."
       ],

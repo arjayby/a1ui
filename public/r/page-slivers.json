@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Expanding image menu",
       "useCases": [
         "A home page or section index that shows a slice of every destination, such as projects, case studies, or chapters."
       ],

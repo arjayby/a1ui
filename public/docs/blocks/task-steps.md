@@ -1,6 +1,6 @@
 # Task Steps
 
-An ordered list that narrates a long-running job, with status icons that morph in place, a live timer on each step, and logs that open while a step runs.
+Animated progress steps for React. An ordered list that narrates a long-running job, with status icons that morph in place, a live timer on each step, and logs that open while a step runs.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

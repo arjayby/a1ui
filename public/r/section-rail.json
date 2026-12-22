@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated table of contents",
       "useCases": [
         "Table of contents and reading progress for long pages with sections."
       ],

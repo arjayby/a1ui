@@ -26,6 +26,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated status pill",
           "useCases": [
             "Showing one long-running job, such as a deploy, an upload, or an export, from start to success or failure."
           ],
@@ -65,6 +66,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated ASCII art",
           "useCases": [
             "Interactive ASCII illustrations for landing pages, portfolios, and identity studies."
           ],
@@ -104,6 +106,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "ASCII image effect",
           "useCases": [
             "Portfolio and product cards that reveal source artwork through an interactive lens."
           ],
@@ -143,6 +146,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated ASCII background",
           "useCases": [
             "Interactive ASCII landscapes and decorative hero backgrounds."
           ],
@@ -182,6 +186,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated text marquee",
           "useCases": [
             "Continuously scrolling words or phrases with separators for page banners."
           ],
@@ -220,6 +225,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Text wrap effect",
           "useCases": [
             "Editorial text wrapping around a floating ASCII duck."
           ],
@@ -257,6 +263,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Text scramble animation",
           "useCases": [
             "Animating changing headings, labels, or status text through scrambled characters."
           ],
@@ -293,6 +300,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated table of contents",
           "useCases": [
             "Table of contents and reading progress for long pages with sections."
           ],
@@ -331,6 +339,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Interactive text effect",
           "useCases": [
             "A headline or a few large words on a landing page, poster, or portfolio."
           ],
@@ -367,6 +376,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated spiral text",
           "useCases": [
             "Decorative spiral typography with pointer interaction."
           ],
@@ -404,6 +414,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated particle menu",
           "useCases": [
             "Artistic navigation with interactive particle symbols."
           ],
@@ -446,6 +457,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated ⌘K menu",
           "useCases": [
             "A keyboard-first launcher for navigation and actions, opened from a button or with ⌘K or Ctrl+K."
           ],
@@ -484,6 +496,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated carousel menu",
           "useCases": [
             "The front page of a portfolio, studio, or photo series, where each picture leads to its project."
           ],
@@ -521,6 +534,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated radial menu",
           "useCases": [
             "Revealing a handful of projects, case studies, or destinations around a logo, nav label, or button."
           ],
@@ -558,6 +572,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Expanding image menu",
           "useCases": [
             "A home page or section index that shows a slice of every destination, such as projects, case studies, or chapters."
           ],
@@ -599,6 +614,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated alphabet index",
           "useCases": [
             "An A to Z index, directory, glossary, or archive by year, where readers jump around a long list."
           ],
@@ -640,6 +656,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated scroll navigation",
           "useCases": [
             "A table of contents and scrollbar in one for a long page, such as a case study or an essay."
           ],
@@ -677,6 +694,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated text menu",
           "useCases": [
             "The main menu of a portfolio, studio, or event site, set large with a few short words."
           ],
@@ -714,6 +732,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated link index",
           "useCases": [
             "An index of things that belong to each other, such as projects and clients, posts and topics, or people and teams."
           ],
@@ -751,6 +770,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated circular menu",
           "useCases": [
             "A whole collection of projects, posts, or photos at a glance on a portfolio or personal site, one of them picked out at a time."
           ],
@@ -788,6 +808,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Draggable card menu",
           "useCases": [
             "A playful index of projects, posts, or photos on a portfolio or personal site, with an orderly view one press away."
           ],
@@ -825,6 +846,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated dial menu",
           "useCases": [
             "A project index on a portfolio or studio site, where each project's picture shows as it comes round."
           ],
@@ -863,6 +885,7 @@
       ],
       "meta": {
         "a1ui": {
+          "kind": "Animated progress steps",
           "useCases": [
             "Builds, deployments, imports, and agent runs where several named steps start, finish, fail, or are skipped over time."
           ],

@@ -1,6 +1,6 @@
 # Spiral Text
 
-Text set on a responsive spiral that tightens under pressure and ripples on release.
+Animated spiral text for React. Text set on a responsive spiral that tightens under pressure and ripples on release.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

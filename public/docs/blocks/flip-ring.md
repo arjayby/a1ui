@@ -1,6 +1,6 @@
 # Flip Ring
 
-A ring of link cards to spin by scrolling, dragging or the arrow keys. Each card flips over as it travels, and the one at 12 o'clock grows and shows its title.
+Animated circular menu for React. A ring of link cards to spin by scrolling, dragging or the arrow keys. Each card flips over as it travels, and the one at 12 o'clock grows and shows its title.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

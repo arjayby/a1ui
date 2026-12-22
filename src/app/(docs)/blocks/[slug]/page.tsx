@@ -30,6 +30,7 @@ export default async function BlockPage({ params }: PageProps<"/blocks/[slug]">)
       />
       <header>
         <div className="docs-page-meta">
+          <Badge variant="outline">{block.kind}</Badge>
           <Badge variant="outline">React</Badge>
         </div>
         <h1>{block.title}</h1>

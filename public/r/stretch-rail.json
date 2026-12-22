@@ -22,6 +22,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated scroll navigation",
       "useCases": [
         "A table of contents and scrollbar in one for a long page, such as a case study or an essay."
       ],

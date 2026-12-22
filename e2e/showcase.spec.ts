@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 
 test("the showcase runs all twelve pieces live", async ({ page }) => {
   await page.goto("/showcase");
-  await expect(page).toHaveTitle("Playful React navigation | a1ui");
+  await expect(page).toHaveTitle("12 animated React menus with live demos | a1ui");
   const pieces = page.locator(".showcase-piece");
   await expect(pieces.getByRole("heading", { level: 2 })).toHaveText([
     "Particle Menu",
@@ -18,6 +18,7 @@ test("the showcase runs all twelve pieces live", async ({ page }) => {
     "Page Slivers",
     "Flip Ring",
   ]);
+  await expect(page.locator(".menu-guide dd").getByRole("link")).toHaveCount(12);
   await expect(pieces.locator(".demo-frame")).toHaveCount(12);
   await pieces.getByRole("button", { name: "Blocks", exact: true }).hover();
   await expect(page.locator(".card-vortex-demo-stage [data-card-vortex]")).toHaveAttribute(

@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated dial menu",
       "useCases": [
         "A project index on a portfolio or studio site, where each project's picture shows as it comes round."
       ],

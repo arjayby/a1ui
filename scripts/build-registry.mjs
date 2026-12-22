@@ -17,6 +17,8 @@ const guides = await Promise.all(
     for (const key of ["useCases", "limitations", "requirements"]) {
       if (!item.meta?.a1ui?.[key]?.length) throw new Error(`${item.name} needs meta.a1ui.${key}`);
     }
+    if (item.type === "registry:block" && !item.meta.a1ui.kind)
+      throw new Error(`${item.name} needs meta.a1ui.kind`);
     if (!item.categories?.length) throw new Error(`${item.name} needs categories`);
     const group = item.type === "registry:block" ? "blocks" : "components";
     const mdx = await readFile(`content/docs/${group}/${item.name}.mdx`, "utf8");

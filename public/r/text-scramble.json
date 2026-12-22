@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Text scramble animation",
       "useCases": [
         "Animating changing headings, labels, or status text through scrambled characters."
       ],

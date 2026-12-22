@@ -17,6 +17,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Interactive text effect",
       "useCases": [
         "A headline or a few large words on a landing page, poster, or portfolio."
       ],

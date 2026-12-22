@@ -1,6 +1,6 @@
 # Stretch Rail
 
-A scrollbar made of dotted shapes, one for each section, that stretch where you are and squash where you are not.
+Animated scroll navigation for React. A scrollbar made of dotted shapes, one for each section, that stretch where you are and squash where you are not.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

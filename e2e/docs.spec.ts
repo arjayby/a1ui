@@ -21,7 +21,7 @@ test("showcase opens block documentation in the agreed order", async ({ page }) 
   await page.goto("/showcase");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
 
-  await expect(page.getByRole("heading", { name: "Showcase", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Animated menus for React" })).toBeVisible();
 
   // Some demos link to Section Rail too, so go through its heading.
   await page.getByRole("heading", { level: 2, name: "Section Rail" }).getByRole("link").click();

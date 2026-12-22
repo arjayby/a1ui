@@ -19,7 +19,7 @@ const CONTENT_TIME = 3200;
 
 // Each bar sits where a line of the paragraph will, so the swap lands without the text moving.
 const about =
-  "a1ui is a collection of animated React components and blocks. Install one with an agent, then edit it to make it yours.";
+  "a1ui is a collection of animated menus for React. Install one with an agent, then edit it to make it yours.";
 
 export function SkeletonDemo() {
   const [animation, setAnimation] = useState<Animation>("shimmer");

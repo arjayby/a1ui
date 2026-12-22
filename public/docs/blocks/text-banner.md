@@ -1,6 +1,6 @@
 # Text Banner
 
-Bold text and staggered pixel separators in a seamless, infinitely scrolling banner.
+Animated text marquee for React. Bold text and staggered pixel separators in a seamless, infinitely scrolling banner.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

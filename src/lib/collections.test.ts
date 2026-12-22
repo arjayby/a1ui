@@ -1,11 +1,21 @@
 import { expect, it } from "vitest";
 
 import registry from "../../registry.json";
-import { collections, getCollectionOf } from "./collections";
+import { collections, getCollection, getCollectionOf } from "./collections";
+import menuGuide from "./menu-guide.json";
 
 it("puts every registry item in exactly one collection", () => {
   const placed = collections.flatMap(({ entries }) => entries.map(({ slug }) => slug));
   expect(placed.toSorted()).toEqual(registry.items.map(({ name }) => name).toSorted());
+});
+
+it("recommends every showcase menu once in the menu guide", () => {
+  const recommended = menuGuide.flatMap(({ slugs }) => slugs);
+  expect(recommended.toSorted()).toEqual(
+    getCollection("showcase")
+      .entries.map(({ slug }) => slug)
+      .toSorted(),
+  );
 });
 
 it("finds the collection that holds a page", () => {

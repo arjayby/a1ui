@@ -1,6 +1,6 @@
 # Letter Wheel
 
-A ring of letters that turns as you scroll a long list, and scrolls the list when you spin it.
+Animated alphabet index for React. A ring of letters that turns as you scroll a long list, and scrolls the list when you spin it.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

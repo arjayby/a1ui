@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated particle menu",
       "useCases": [
         "Artistic navigation with interactive particle symbols."
       ],

@@ -5,10 +5,12 @@ const newlyShippedSlugs = new Set<string>();
 // The website and agent catalog share the registry's names and descriptions.
 export const blocks = registry.items
   .filter((item) => item.type === "registry:block")
-  .map(({ name, title, description }) => ({
+  .map(({ name, title, description, meta }) => ({
     slug: name,
     title,
     description,
+    /** What the block is in the words people search for, such as "Animated radial menu". */
+    kind: meta.a1ui.kind ?? "Animated component",
     isNew: newlyShippedSlugs.has(name),
   }))
   .sort((a, b) => a.title.localeCompare(b.title));

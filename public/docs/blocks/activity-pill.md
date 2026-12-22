@@ -1,6 +1,6 @@
 # Activity Pill
 
-A floating pill for the one thing the system is doing, which morphs from running to progress to done and expands for detail and actions.
+Animated status pill for React. A floating pill for the one thing the system is doing, which morphs from running to progress to done and expands for detail and actions.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

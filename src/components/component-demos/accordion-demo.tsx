@@ -21,7 +21,7 @@ const questions = [
     value: "about",
     question: "What is a1ui?",
     answer: [
-      "A collection of animated React components and blocks.",
+      "A collection of animated menus for React, each built around a single idea.",
       "Each one has a live preview, documentation, and an entry in the shadcn registry.",
     ],
   },

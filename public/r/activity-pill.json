@@ -16,6 +16,7 @@
   ],
   "meta": {
     "a1ui": {
+      "kind": "Animated status pill",
       "useCases": [
         "Showing one long-running job, such as a deploy, an upload, or an export, from start to success or failure."
       ],

@@ -1,6 +1,6 @@
 # ASCII Lens
 
-An image rendered as ASCII, with a circular lens that reveals the original.
+ASCII image effect for React. An image rendered as ASCII, with a circular lens that reveals the original.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

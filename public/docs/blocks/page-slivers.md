@@ -1,6 +1,6 @@
 # Page Slivers
 
-A row of pages cut into slivers that widen under the pointer, until the one you choose opens to fill the frame.
+Expanding image menu for React. A row of pages cut into slivers that widen under the pointer, until the one you choose opens to fill the frame.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

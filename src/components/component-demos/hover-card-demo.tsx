@@ -21,7 +21,7 @@ const profile = {
   name: "Arjay Bayona",
   handle: "arjayby",
   avatar: "/images/avatar-group/hollow-seer.svg",
-  bio: "Building a1ui: animated React components and blocks. Install one with an agent, then edit it to make it yours.",
+  bio: "Building a1ui: animated menus for React. Install one with an agent, then edit it to make it yours.",
   repository: "arjayby/a1ui",
   started: "Started September 2026",
   stack: ["React", "Motion", "Tailwind"],

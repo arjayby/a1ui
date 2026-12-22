@@ -552,6 +552,62 @@ h6 {
   box-shadow: var(--well-edge);
 }
 
+/* The showcase ends on plain text: which menu suits which page, and what they are built on. */
+.menu-guide {
+  max-width: var(--container-reading);
+  margin-top: var(--space-16);
+}
+
+.menu-guide h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-heading-sm-size);
+  letter-spacing: var(--type-heading-sm-tracking);
+  line-height: var(--type-heading-sm-leading);
+}
+
+.menu-guide p {
+  margin: 0 0 var(--space-4);
+  color: var(--muted-foreground);
+}
+
+.menu-guide a {
+  color: var(--foreground);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.menu-guide dl {
+  margin: 0;
+}
+
+.menu-guide dl > div {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding-block: 10px;
+}
+
+.menu-guide dl > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.menu-guide dt {
+  color: var(--muted-foreground);
+}
+
+.menu-guide dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .menu-guide dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* A catalog is an index: one row per entry, set apart by hairlines, under its category. */
 .catalog-category {
   margin-top: var(--space-16);

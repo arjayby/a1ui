@@ -1,6 +1,6 @@
 # Command Palette
 
-A ⌘K command palette that scales in over a scrim, with fuzzy search, a gliding highlight, and nested pages.
+Animated ⌘K menu for React. A ⌘K command palette that scales in over a scrim, with fuzzy search, a gliding highlight, and nested pages.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

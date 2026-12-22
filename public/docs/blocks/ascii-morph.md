@@ -1,6 +1,6 @@
 # ASCII Morph
 
-A cloud of characters that morphs into a globe, a flower, and an a1 monogram.
+Animated ASCII art for React. A cloud of characters that morphs into a globe, a flower, and an a1 monogram.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 

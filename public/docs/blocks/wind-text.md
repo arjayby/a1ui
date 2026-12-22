@@ -1,6 +1,6 @@
 # Wind Text
 
-Letters made of short threads that hang, stream and swing in a wind you can stir with the pointer.
+Interactive text effect for React. Letters made of short threads that hang, stream and swing in a wind you can stir with the pointer.
 
 See [agent setup instructions](http://localhost:3000/llms.txt) before installation. Import paths in examples assume the @/components/blocks path; adapt them to the target project's components.json.
 
