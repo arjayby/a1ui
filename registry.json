@@ -731,6 +731,11 @@
           "path": "src/registry/components/copy-button.tsx",
           "type": "registry:component",
           "target": "components/animated/copy-button.tsx"
+        },
+        {
+          "path": "src/registry/components/swap.tsx",
+          "type": "registry:component",
+          "target": "components/animated/swap.tsx"
         }
       ],
       "categories": ["button", "clipboard", "animation"],
@@ -759,6 +764,11 @@
           "path": "src/registry/components/loading-button.tsx",
           "type": "registry:component",
           "target": "components/animated/loading-button.tsx"
+        },
+        {
+          "path": "src/registry/components/swap.tsx",
+          "type": "registry:component",
+          "target": "components/animated/swap.tsx"
         }
       ],
       "categories": ["button", "loading", "async", "animation"],
@@ -788,6 +798,11 @@
           "path": "src/registry/components/confirm-button.tsx",
           "type": "registry:component",
           "target": "components/animated/confirm-button.tsx"
+        },
+        {
+          "path": "src/registry/components/swap.tsx",
+          "type": "registry:component",
+          "target": "components/animated/swap.tsx"
         }
       ],
       "categories": ["button", "confirmation", "interactive"],

@@ -6,41 +6,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-const animations = {
-  slide: {
-    icon: {
-      initial: { opacity: 0, scale: 0.5, rotate: -45 },
-      exit: { opacity: 0, scale: 0.5, rotate: 45 },
-    },
-    label: { initial: { opacity: 0, y: 12 }, exit: { opacity: 0, y: -12 } },
-  },
-  blur: {
-    icon: { initial: { opacity: 0, filter: "blur(4px)" }, exit: { opacity: 0, filter: "blur(4px)" } },
-    label: { initial: { opacity: 0, filter: "blur(4px)" }, exit: { opacity: 0, filter: "blur(4px)" } },
-  },
-  flip: {
-    icon: { initial: { opacity: 0, rotateX: -90 }, exit: { opacity: 0, rotateX: 90 } },
-    label: { initial: { opacity: 0, rotateX: -90 }, exit: { opacity: 0, rotateX: 90 } },
-  },
-};
-
-const visible = { opacity: 1, scale: 1, rotate: 0, rotateX: 0, y: 0, filter: "blur(0px)" };
-
-// Movement settles on a critically damped spring; opacity and blur fade over the same time. The
-// spring is the one Motion resolves `visualDuration` to, written as stiffness and damping because
-// Motion drops velocity on time-defined springs, and a quick tap swaps the label back mid-move.
-function swapTransition(seconds: number) {
-  if (seconds === 0) return { duration: 0 };
-  const fade = { type: "tween", duration: seconds } as const;
-  const omega = (2 * Math.PI) / (seconds * 1.2);
-  return {
-    type: "spring",
-    stiffness: omega * omega,
-    damping: 2 * omega,
-    opacity: fade,
-    filter: fade,
-  } as const;
-}
+import { swapAnimations, swapSeconds, swapTransition, swapVisible, type SwapAnimation } from "./swap";
 
 export interface ConfirmButtonProps {
   onConfirm: () => void;
@@ -51,7 +17,7 @@ export interface ConfirmButtonProps {
   direction?: "right" | "left" | "up" | "down";
   /** Required hold time in seconds. Invalid or non-positive values use 1.5. */
   duration?: number;
-  animation?: keyof typeof animations;
+  animation?: SwapAnimation;
   /** Text and icon transition time in seconds, independent of the hold duration. */
   transitionDuration?: number;
   disabled?: boolean;
@@ -88,12 +54,8 @@ export function ConfirmButton({
   const [state, setState] = useState<"idle" | "holding" | "confirmed">("idle");
   const id = useId();
   const reducedMotion = useReducedMotion();
-  const preset = animations[animation];
-  const contentDuration = reducedMotion
-    ? 0
-    : Number.isFinite(transitionDuration)
-      ? Math.max(0, transitionDuration)
-      : 0.2;
+  const preset = swapAnimations[animation];
+  const contentTransition = swapTransition(swapSeconds(transitionDuration, reducedMotion));
   const vertical = direction === "up" || direction === "down";
   const holdDuration = Number.isFinite(duration) && duration > 0 ? duration : 1.5;
 
@@ -295,8 +257,8 @@ export function ConfirmButton({
                 <motion.span
                   data-slot="confirm-button-icon"
                   className="inline-flex size-4 shrink-0 items-center justify-center text-[var(--status-success,#15803d)]"
-                  variants={{ hidden: preset.icon.initial, visible, exit: preset.icon.exit }}
-                  transition={swapTransition(contentDuration)}
+                  variants={{ hidden: preset.icon.initial, visible: swapVisible, exit: preset.icon.exit }}
+                  transition={contentTransition}
                 >
                   <CheckIcon size={14} className="size-3.5" weight="bold" />
                 </motion.span>
@@ -307,8 +269,8 @@ export function ConfirmButton({
               >
                 <motion.span
                   className="col-start-1 row-start-1 truncate"
-                  variants={{ hidden: preset.label.initial, visible, exit: preset.label.exit }}
-                  transition={swapTransition(contentDuration)}
+                  variants={{ hidden: preset.label.initial, visible: swapVisible, exit: preset.label.exit }}
+                  transition={contentTransition}
                 >
                   {currentLabel}
                 </motion.span>

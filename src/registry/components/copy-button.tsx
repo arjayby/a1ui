@@ -1,41 +1,11 @@
 "use client";
 
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-const animations = {
-  slide: {
-    icon: {
-      initial: { opacity: 0, scale: 0.5, rotate: -45 },
-      exit: { opacity: 0, scale: 0.5, rotate: 45 },
-    },
-    label: { initial: { opacity: 0, y: 12 }, exit: { opacity: 0, y: -12 } },
-  },
-  blur: {
-    icon: { initial: { opacity: 0, filter: "blur(4px)" }, exit: { opacity: 0, filter: "blur(4px)" } },
-    label: { initial: { opacity: 0, filter: "blur(4px)" }, exit: { opacity: 0, filter: "blur(4px)" } },
-  },
-  flip: {
-    icon: { initial: { opacity: 0, rotateX: -90 }, exit: { opacity: 0, rotateX: 90 } },
-    label: { initial: { opacity: 0, rotateX: -90 }, exit: { opacity: 0, rotateX: 90 } },
-  },
-};
-
-const visible = { opacity: 1, scale: 1, rotate: 0, rotateX: 0, y: 0, filter: "blur(0px)" };
-
-// Movement settles on a critically damped spring; opacity and blur fade over the same time.
-function swapTransition(seconds: number) {
-  if (seconds === 0) return { duration: 0 };
-  const fade = { type: "tween", duration: seconds } as const;
-  return { type: "spring", visualDuration: seconds, bounce: 0, opacity: fade, filter: fade } as const;
-}
-
-// Feedback lands on pointer-down; the click still commits on release over the button.
-const pressClasses =
-  "transition-[color,background-color,border-color,box-shadow,scale] motion-safe:active:scale-[0.97]";
+import { pressClasses, Swap, type SwapAnimation } from "./swap";
 
 export interface CopyButtonProps {
   value: string;
@@ -43,7 +13,7 @@ export interface CopyButtonProps {
   copiedLabel?: string;
   onCopy?: () => void;
   onCopyError?: () => void;
-  animation?: keyof typeof animations;
+  animation?: SwapAnimation;
   /** Transition duration in seconds. The confirmation resets after two seconds. */
   duration?: number;
   disabled?: boolean;
@@ -62,11 +32,8 @@ export function CopyButton({
   className,
 }: CopyButtonProps) {
   const [state, setState] = useState<"idle" | "copying" | "copied" | "error">("idle");
-  const reducedMotion = useReducedMotion();
   const copied = state === "copied";
   const buttonLabel = copied ? copiedLabel : label;
-  const preset = animations[animation];
-  const transitionDuration = reducedMotion ? 0 : Number.isFinite(duration) ? Math.max(0, duration) : 0.2;
 
   useEffect(() => {
     if (state !== "copied") return;
@@ -101,22 +68,19 @@ export function CopyButton({
         className={`${pressClasses} ${className ?? ""}`}
       >
         <span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
-          <AnimatePresence initial={false}>
-            <motion.span
-              key={copied ? "check" : "copy"}
-              className="col-start-1 row-start-1 inline-flex"
-              initial={reducedMotion ? false : preset.icon.initial}
-              animate={visible}
-              exit={reducedMotion ? visible : preset.icon.exit}
-              transition={swapTransition(transitionDuration)}
-            >
-              {copied ? (
-                <CheckIcon size={14} className="size-3.5" weight="bold" />
-              ) : (
-                <CopyIcon size={14} className="size-3.5" />
-              )}
-            </motion.span>
-          </AnimatePresence>
+          <Swap
+            id={copied ? "check" : "copy"}
+            part="icon"
+            animation={animation}
+            duration={duration}
+            className="inline-flex"
+          >
+            {copied ? (
+              <CheckIcon size={14} className="size-3.5" weight="bold" />
+            ) : (
+              <CopyIcon size={14} className="size-3.5" />
+            )}
+          </Swap>
         </span>
         <span
           aria-hidden="true"
@@ -124,18 +88,15 @@ export function CopyButton({
           data-copied-label={copiedLabel}
           className="relative grid h-5 overflow-hidden text-center before:invisible before:col-start-1 before:row-start-1 before:content-[attr(data-label)] after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-copied-label)]"
         >
-          <AnimatePresence initial={false}>
-            <motion.span
-              key={buttonLabel}
-              className="col-start-1 row-start-1 whitespace-nowrap"
-              initial={reducedMotion ? false : preset.label.initial}
-              animate={visible}
-              exit={reducedMotion ? visible : preset.label.exit}
-              transition={swapTransition(transitionDuration)}
-            >
-              {buttonLabel}
-            </motion.span>
-          </AnimatePresence>
+          <Swap
+            id={buttonLabel}
+            part="label"
+            animation={animation}
+            duration={duration}
+            className="whitespace-nowrap"
+          >
+            {buttonLabel}
+          </Swap>
         </span>
       </Button>
       <span

@@ -1,50 +1,11 @@
 "use client";
 
 import { ArrowRightIcon, CheckIcon, SpinnerGapIcon } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 
-const animations = {
-  slide: {
-    icon: {
-      initial: { opacity: 0, scale: 0.5, rotate: -45 },
-      exit: { opacity: 0, scale: 0.5, rotate: 45 },
-    },
-    label: { initial: { opacity: 0, y: 12 }, exit: { opacity: 0, y: -12 } },
-  },
-  blur: {
-    icon: { initial: { opacity: 0, filter: "blur(4px)" }, exit: { opacity: 0, filter: "blur(4px)" } },
-    label: { initial: { opacity: 0, filter: "blur(4px)" }, exit: { opacity: 0, filter: "blur(4px)" } },
-  },
-  flip: {
-    icon: { initial: { opacity: 0, rotateX: -90 }, exit: { opacity: 0, rotateX: 90 } },
-    label: { initial: { opacity: 0, rotateX: -90 }, exit: { opacity: 0, rotateX: 90 } },
-  },
-};
-
-const visible = { opacity: 1, scale: 1, rotate: 0, rotateX: 0, y: 0, filter: "blur(0px)" };
-
-// Movement settles on a critically damped spring; opacity and blur fade over the same time. The
-// spring is the one Motion resolves `visualDuration` to, written as stiffness and damping because
-// Motion drops velocity on time-defined springs, and a fast result swaps the label again mid-move.
-function swapTransition(seconds: number) {
-  if (seconds === 0) return { duration: 0 };
-  const fade = { type: "tween", duration: seconds } as const;
-  const omega = (2 * Math.PI) / (seconds * 1.2);
-  return {
-    type: "spring",
-    stiffness: omega * omega,
-    damping: 2 * omega,
-    opacity: fade,
-    filter: fade,
-  } as const;
-}
-
-// Feedback lands on pointer-down; the click still commits on release over the button.
-const pressClasses =
-  "transition-[color,background-color,border-color,box-shadow,scale] motion-safe:active:scale-[0.97]";
+import { pressClasses, Swap, type SwapAnimation } from "./swap";
 
 export interface LoadingButtonProps {
   onClick: () => void | Promise<unknown>;
@@ -53,7 +14,7 @@ export interface LoadingButtonProps {
   successLabel?: string;
   errorLabel?: string;
   icon?: ReactNode;
-  animation?: keyof typeof animations;
+  animation?: SwapAnimation;
   /** Transition duration in seconds. The confirmation resets after two seconds. */
   duration?: number;
   disabled?: boolean;
@@ -75,7 +36,6 @@ export function LoadingButton({
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const locked = useRef(false);
   const statusId = useId();
-  const reducedMotion = useReducedMotion();
   const loading = state === "loading";
   const succeeded = state === "success";
   const showIcon = loading || succeeded || Boolean(icon);
@@ -86,8 +46,6 @@ export function LoadingButton({
       : state === "error"
         ? errorLabel
         : label;
-  const preset = animations[animation];
-  const transitionDuration = reducedMotion ? 0 : Number.isFinite(duration) ? Math.max(0, duration) : 0.2;
 
   useEffect(() => {
     if (state !== "success") return;
@@ -141,39 +99,35 @@ export function LoadingButton({
           <span className="col-start-1 row-start-1 flex min-w-0 items-center justify-center [gap:inherit]">
             {showIcon && (
               <span aria-hidden="true" className="relative grid size-4 shrink-0 place-items-center">
-                <AnimatePresence initial={!icon}>
-                  <motion.span
-                    key={loading ? "spinner" : succeeded ? "check" : "idle"}
-                    className="col-start-1 row-start-1 inline-flex"
-                    initial={reducedMotion ? false : preset.icon.initial}
-                    animate={visible}
-                    exit={reducedMotion ? visible : preset.icon.exit}
-                    transition={swapTransition(transitionDuration)}
-                  >
-                    {loading ? (
-                      <SpinnerGapIcon size={14} className="size-3.5 motion-safe:animate-spin" />
-                    ) : succeeded ? (
-                      <CheckIcon size={14} className="size-3.5" weight="bold" />
-                    ) : (
-                      icon
-                    )}
-                  </motion.span>
-                </AnimatePresence>
+                <Swap
+                  id={loading ? "spinner" : succeeded ? "check" : "idle"}
+                  part="icon"
+                  animation={animation}
+                  duration={duration}
+                  animateFirst={!icon}
+                  className="inline-flex"
+                >
+                  {loading ? (
+                    <SpinnerGapIcon size={14} className="size-3.5 motion-safe:animate-spin" />
+                  ) : succeeded ? (
+                    <CheckIcon size={14} className="size-3.5" weight="bold" />
+                  ) : (
+                    icon
+                  )}
+                </Swap>
               </span>
             )}
             <span aria-hidden="true" className="relative grid h-5 min-w-0 overflow-hidden text-center">
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.span
-                  key={currentLabel}
-                  className="col-start-1 row-start-1 truncate"
-                  initial={reducedMotion ? false : preset.label.initial}
-                  animate={visible}
-                  exit={reducedMotion ? visible : preset.label.exit}
-                  transition={swapTransition(transitionDuration)}
-                >
-                  {currentLabel}
-                </motion.span>
-              </AnimatePresence>
+              <Swap
+                id={currentLabel}
+                part="label"
+                animation={animation}
+                duration={duration}
+                mode="popLayout"
+                className="truncate"
+              >
+                {currentLabel}
+              </Swap>
             </span>
           </span>
         </span>

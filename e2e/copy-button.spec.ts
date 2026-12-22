@@ -129,7 +129,10 @@ test("the components page links to the installable component", async ({ page, re
   expect(item.type).toBe("registry:component");
   expect(item.dependencies).toContain("motion");
   expect(item.files[0].target).toBe("components/animated/copy-button.tsx");
-  expect(item.files[0].content).toContain('from "motion/react"');
+  // The icon and label swap it shares with the other buttons installs next to it.
+  expect(item.files[0].content).toContain('from "./swap"');
+  expect(item.files[1].target).toBe("components/animated/swap.tsx");
+  expect(item.files[1].content).toContain('from "motion/react"');
   const guide = await request.get("/docs/components/copy-button.md");
   expect(guide.ok()).toBe(true);
   expect(await guide.text()).toContain("@/components/animated/copy-button");

@@ -71,7 +71,10 @@ describe("CopyButton", () => {
     });
     expect(screen.getByText("Copy", { exact: true })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText("Copy", { exact: true })).not.toBeInTheDocument());
-    expect(screen.getByText("Copied", { exact: true })).toHaveStyle({ filter: "blur(0px)" });
+    // The new label can settle a frame after the old one leaves.
+    await waitFor(() =>
+      expect(screen.getByText("Copied", { exact: true })).toHaveStyle({ filter: "blur(0px)" }),
+    );
   });
 
   it("falls back to the default transition for a non-finite duration", async () => {
