@@ -8,7 +8,9 @@
   grid-template-columns: 340px auto;
   align-items: center;
   justify-content: center;
-  gap: var(--space-24);
+  /* Every pixel past 1256px goes between the window and the menu, up to 320px. Growing no faster
+     than the page keeps the menu's distance from the right edge, which an open ring needs. */
+  gap: clamp(var(--space-24), 100vw - 1160px, 320px);
   padding: var(--space-12);
   /* An open Card Vortex's hover area can reach past a phone's edges; it must not widen the page. */
   overflow-x: clip;
@@ -139,9 +141,6 @@
 /* With room to spare, the items sit far enough apart that an open ring covers none of them. Any
    narrower or shorter and the ring would move away from the window's edge, onto its neighbors. */
 @media (min-width: 1340px) and (min-height: 800px) {
-  .landing {
-    gap: 180px;
-  }
   .landing-menu > ul {
     gap: 150px 184px;
   }
