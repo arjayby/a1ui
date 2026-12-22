@@ -134,7 +134,7 @@ export function TagInput({
       <div
         ref={scope}
         data-slot="tag-input-field"
-        className={`border-input mt-2 flex min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 rounded-sm border bg-(--control-background) px-1.5 py-[5px] text-sm transition-[border-color] focus-within:border-[color:var(--ring-field,var(--ring))] max-md:min-h-11 pointer-coarse:min-h-11 ${disabled ? "cursor-not-allowed opacity-50" : "not-focus-within:hover:border-foreground/28"}`}
+        className={`border-input mt-2 flex min-h-9 w-full cursor-text flex-wrap items-center gap-1.5 rounded-sm border bg-(--control-background,transparent) px-1.5 py-[5px] text-sm transition-[border-color] focus-within:border-[color:var(--ring-field,var(--ring))] max-md:min-h-11 pointer-coarse:min-h-11 ${disabled ? "cursor-not-allowed opacity-50" : "not-focus-within:hover:border-foreground/28"}`}
         onPointerDown={(event) => {
           // Clicking the empty space of the field focuses the text input.
           if (disabled || event.target !== event.currentTarget) return;

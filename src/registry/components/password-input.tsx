@@ -65,10 +65,26 @@ export const defaultPasswordRules: PasswordRule[] = [
 ];
 
 const levels = [
-  { label: "Weak", color: "bg-(--status-danger)", text: "text-(--status-danger)" },
-  { label: "Fair", color: "bg-(--status-warning)", text: "text-(--status-warning)" },
-  { label: "Good", color: "bg-(--status-warning)", text: "text-(--status-warning)" },
-  { label: "Strong", color: "bg-(--status-success)", text: "text-(--status-success)" },
+  {
+    label: "Weak",
+    color: "bg-[var(--status-danger,var(--destructive))]",
+    text: "text-[var(--status-danger,var(--destructive))]",
+  },
+  {
+    label: "Fair",
+    color: "bg-[var(--status-warning,#b45309)] dark:bg-[var(--status-warning,#fbbf24)]",
+    text: "text-[var(--status-warning,#b45309)] dark:text-[var(--status-warning,#fbbf24)]",
+  },
+  {
+    label: "Good",
+    color: "bg-[var(--status-warning,#b45309)] dark:bg-[var(--status-warning,#fbbf24)]",
+    text: "text-[var(--status-warning,#b45309)] dark:text-[var(--status-warning,#fbbf24)]",
+  },
+  {
+    label: "Strong",
+    color: "bg-[var(--status-success,#15803d)] dark:bg-[var(--status-success,#4ade80)]",
+    text: "text-[var(--status-success,#15803d)] dark:text-[var(--status-success,#4ade80)]",
+  },
 ] as const;
 
 // Weak covers up to a third of the rules, Fair up to two thirds, Good anything short of all, Strong all.
@@ -284,7 +300,10 @@ export function PasswordInput({
                             transition={reducedMotion ? { duration: 0 } : criticalSpring(0.17)}
                           >
                             {met ? (
-                              <CheckIcon weight="bold" className="size-3.5 text-(--status-success)" />
+                              <CheckIcon
+                                weight="bold"
+                                className="size-3.5 text-[var(--status-success,#15803d)] dark:text-[var(--status-success,#4ade80)]"
+                              />
                             ) : showInvalid ? (
                               <XIcon weight="bold" className="size-3.5" />
                             ) : (

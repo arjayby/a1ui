@@ -312,9 +312,11 @@ const keyClass =
 const surfaceClass =
   "bg-popover/75 text-popover-foreground border-border backdrop-blur-2xl backdrop-saturate-150 [@media(prefers-reduced-transparency:reduce)]:bg-popover [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none contrast-more:bg-popover contrast-more:border-foreground contrast-more:backdrop-filter-none";
 
-// The trigger wears the Input component's field styling, so it reads as a search box.
+// The trigger is a button drawn like a text field, so it reads as a search box, and taller on touch
+// and narrow screens. It stands on the usual theme tokens. The variables with a fallback are optional
+// and match it to a site's own fields. Unlike a field it takes no typing, so keyboard focus gets a full ring.
 const triggerClass =
-  "ui-input text-muted-foreground hover:text-foreground inline-flex w-auto min-w-56 cursor-pointer items-center gap-2 pr-1.5 text-left select-none";
+  "border-input text-muted-foreground inline-flex h-9 w-auto min-w-56 cursor-pointer items-center gap-2 rounded-md border bg-[var(--control-background,transparent)] py-1 pr-1.5 pl-3 text-left font-sans text-[length:var(--type-body-size,0.875rem)] leading-6 tracking-normal transition-[border-color] duration-120 ease-[ease] select-none hover:border-[var(--line-strong,var(--ring))] hover:text-foreground focus-visible:border-ring focus-visible:ring-ring/30 focus-visible:ring-3 focus-visible:outline-hidden motion-reduce:transition-none max-md:min-h-11 pointer-coarse:min-h-11";
 
 function SearchIcon({ className }: { className?: string }) {
   return (

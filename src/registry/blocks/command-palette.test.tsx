@@ -339,6 +339,13 @@ describe("CommandPalette", () => {
     expect(screen.getByRole("combobox")).toHaveValue("pro");
   });
 
+  it("styles its trigger without this site's own classes, which an installed copy would not have", () => {
+    render(<Example className="mt-4" />);
+    const trigger = screen.getByRole("button", { name: /Search/ });
+    expect(trigger).toHaveClass("h-9", "border-input", "mt-4");
+    expect(trigger.className).not.toMatch(/(?:^|\s)ui-/);
+  });
+
   it("can be controlled without the built-in trigger", async () => {
     function Controlled() {
       const [open, setOpen] = useState(false);

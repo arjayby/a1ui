@@ -118,6 +118,6 @@ describe("AvatarGroup", () => {
     render(<Avatar name="Grace Hopper" size="sm" tone="success" />);
     const solo = screen.getByRole("img", { name: "Grace Hopper" }).querySelector('[data-slot="avatar-face"]');
     expect(solo).toHaveClass("size-8");
-    expect(solo).toHaveClass("bg-success", "text-background");
+    expect(solo).toHaveClass("bg-[var(--status-success,#15803d)]", "text-background");
   });
 });

@@ -85,11 +85,11 @@ const TONES = {
   "chart-3": "bg-chart-3 text-white",
   "chart-4": "bg-chart-4 text-white",
   "chart-5": "bg-chart-5 text-white",
-  success: "bg-success text-background",
-  warning: "bg-warning text-background",
-  danger: "bg-danger text-destructive-foreground",
+  success: "bg-[var(--status-success,#15803d)] text-background dark:bg-[var(--status-success,#4ade80)]",
+  warning: "bg-[var(--status-warning,#b45309)] text-background dark:bg-[var(--status-warning,#fbbf24)]",
+  danger: "bg-destructive text-white",
   primary: "bg-primary text-primary-foreground",
-  other: "bg-[var(--chart-other)] text-foreground",
+  other: "bg-[var(--chart-other,var(--muted))] text-foreground",
 } satisfies Record<string, string>;
 
 export type AvatarTone = keyof typeof TONES;

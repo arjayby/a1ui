@@ -113,7 +113,7 @@ export function ValidatedInput({
               key="valid"
               aria-hidden="true"
               data-slot="validated-input-icon"
-              className="text-success pointer-events-none absolute inset-y-0 right-3 flex items-center"
+              className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--status-success,#15803d)] dark:text-[var(--status-success,#4ade80)]"
               initial={reducedMotion ? false : { opacity: 0, scale: 0.5, filter: "blur(4px)" }}
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
               exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.5 }}
