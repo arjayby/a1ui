@@ -8,7 +8,7 @@ import { createContext, useContext, useId, useState, type ReactNode } from "reac
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a quick tap
 // releases the radio while it is still shrinking.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -142,7 +142,7 @@ export function RadioGroupItem({
       render={
         <motion.span
           whileTap={disabled || group.instant ? undefined : { scale: 0.86 }}
-          transition={criticalSpring(0.2)}
+          transition={spring(0.2)}
         />
       }
       className={`border-muted-foreground/50 hover:border-muted-foreground/80 bg-background data-checked:border-primary focus-visible:ring-ring/30 relative inline-grid size-[18px] shrink-0 cursor-pointer place-items-center rounded-full border shadow-xs transition-colors duration-150 outline-none focus-visible:ring-3 data-disabled:cursor-not-allowed ${label ? "mt-px" : `data-disabled:opacity-50 ${className ?? ""}`}`}

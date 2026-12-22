@@ -17,7 +17,7 @@ import {
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and loading can flip
 // back while a swap is still running.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -338,7 +338,7 @@ function Reveal({
   const prefersReducedMotion = useReducedMotion();
   const reducedMotion = hydrated && prefersReducedMotion === true;
   const seconds = reducedMotion ? 0 : Number.isFinite(duration) ? Math.max(0, duration) : 0.4;
-  const transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds);
+  const transition = seconds === 0 ? { duration: 0 } : spring(seconds);
   const visible = usePlaceholderTiming(loading, delay, minVisible);
   const overlay = fallback === undefined;
   const container = useRef<HTMLDivElement>(null);
@@ -405,7 +405,7 @@ function Reveal({
       element,
       { height: [`${from}px`, `${to}px`] },
       // A shrink waits out its delay at rest, so it starts without the height's earlier velocity.
-      to < from ? { ...criticalSpring(seconds), delay: seconds * 0.3, velocity: 0 } : criticalSpring(seconds),
+      to < from ? { ...spring(seconds), delay: seconds * 0.3, velocity: 0 } : spring(seconds),
     );
     heightAnimation.current = controls;
     controls.then(() => {

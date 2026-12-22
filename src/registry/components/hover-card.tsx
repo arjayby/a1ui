@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a pointer that
 // comes straight back reopens the card while it is still leaving.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -205,7 +205,7 @@ export function HoverCardContent({
                             },
                           }
                     }
-                    transition={seconds === 0 ? { duration: 0 } : criticalSpring(seconds)}
+                    transition={seconds === 0 ? { duration: 0 } : spring(seconds)}
                   />
                 );
               }}

@@ -61,12 +61,12 @@ const FOCUSABLE = "a[href],button:not([disabled]),[tabindex]:not([tabindex='-1']
 // from the scale on screen, so a press during the lift, or a release, never jumps. They are
 // named by response time and written as stiffness and damping, because Motion drops velocity on
 // time-defined springs and these are retargeted mid-flight all the time.
-function settle(response: number): Transition {
+function spring(response: number): Transition {
   const frequency = (2 * Math.PI) / response;
   return { type: "spring", stiffness: frequency * frequency, damping: 2 * frequency };
 }
-const LIFT = settle(0.24);
-const PRESS = settle(0.12);
+const LIFT = spring(0.24);
+const PRESS = spring(0.12);
 const surfaceVariants: Variants = {
   hover: { scale: 1.05 },
   // Tab is pressed many times in a row, so a focused card is lifted at once.

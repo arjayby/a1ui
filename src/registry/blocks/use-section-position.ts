@@ -10,12 +10,12 @@ const TURN = 0.4;
 /** How much of the view the sections too close to the end to reach the top are spread over. */
 const TAIL = 0.5;
 
-function settle(response: number) {
+function spring(response: number) {
   const frequency = (2 * Math.PI) / response;
   return { type: "spring" as const, stiffness: frequency * frequency, damping: 2 * frequency };
 }
-const FOLLOW = settle(0.2);
-const SNAP = settle(0.4);
+const FOLLOW = spring(0.2);
+const SNAP = spring(0.4);
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 

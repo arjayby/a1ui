@@ -34,13 +34,13 @@ export interface DustMenuProps extends Omit<ComponentPropsWithoutRef<"nav">, "ar
 
 // Named by response time and critically damped. Written as stiffness and damping because Motion
 // drops velocity on time-defined springs, and these are retargeted every time the pointer moves.
-function settle(response: number): Transition {
+function spring(response: number): Transition {
   const frequency = (2 * Math.PI) / response;
   return { type: "spring", stiffness: frequency * frequency, damping: 2 * frequency };
 }
-const FOLLOW = settle(0.16);
-const CLEAR = settle(0.28);
-const SETTLE = settle(0.45);
+const FOLLOW = spring(0.16);
+const CLEAR = spring(0.28);
+const SETTLE = spring(0.45);
 
 /**
  * How many strengths of dust there are. A word moves between ready-made filters instead of changing

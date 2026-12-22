@@ -7,7 +7,7 @@ import { createContext, useContext, useLayoutEffect, useRef, useState, type Reac
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a second click
 // turns the icon back while it is still turning.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -127,8 +127,7 @@ export interface AccordionTriggerProps {
 export function AccordionTrigger({ className, children }: AccordionTriggerProps) {
   const accordion = useAccordion("AccordionTrigger");
   const { open } = useAccordionItem("AccordionTrigger");
-  const transition: Transition =
-    accordion.seconds === 0 ? { duration: 0 } : criticalSpring(accordion.seconds);
+  const transition: Transition = accordion.seconds === 0 ? { duration: 0 } : spring(accordion.seconds);
 
   return (
     <AccordionPrimitive.Header data-slot="accordion-header" className="flex">

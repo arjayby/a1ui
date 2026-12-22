@@ -7,7 +7,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "rea
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a new toast or a
 // hover restacks the deck while it is still moving.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -188,7 +188,7 @@ function ToastItem({
 
   // Up the screen for a bottom deck, down for a top one.
   const away = top ? 1 : -1;
-  const spring: Transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds);
+  const travel: Transition = seconds === 0 ? { duration: 0 } : spring(seconds);
 
   return (
     <ToastPrimitive.Root
@@ -244,7 +244,7 @@ function ToastItem({
                         }
                       : {}),
                   }
-                : { ...spring, opacity: { duration: seconds * 0.5 } }
+                : { ...travel, opacity: { duration: seconds * 0.5 } }
             }
             drag={ending || behind ? false : "x"}
             dragSnapToOrigin

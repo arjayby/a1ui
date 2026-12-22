@@ -49,7 +49,7 @@ export interface BadgeProps {
 // Critically damped: discrete count changes settle without overshoot. This is the spring Motion
 // resolves `visualDuration` to, written as stiffness and damping because Motion drops velocity on
 // time-defined springs, and a count that changes again mid-pop reverses the badge in flight.
-function springOrInstant(visualDuration: number) {
+function spring(visualDuration: number) {
   if (!(visualDuration > 0)) return { duration: 0 };
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
@@ -138,7 +138,7 @@ function BadgeBody({
 }) {
   const [scope, animate] = useAnimate<HTMLSpanElement>();
   const played = useRef(pops);
-  const pop = springOrInstant(seconds * 0.75);
+  const pop = spring(seconds * 0.75);
 
   useEffect(() => {
     // Mounting already pops in, so only a later rise from zero replays it.
@@ -147,7 +147,7 @@ function BadgeBody({
     if (seconds === 0 || !scope.current) return;
     // Below full opacity a pop is still playing, so let it finish instead of blanking the badge.
     if (Number(getComputedStyle(scope.current).opacity) < 1) return;
-    animate(scope.current, { scale: [0.6, 1], opacity: [0, 1] }, springOrInstant(seconds * 0.75));
+    animate(scope.current, { scale: [0.6, 1], opacity: [0, 1] }, spring(seconds * 0.75));
   }, [animate, pops, scope, seconds]);
 
   return (
@@ -185,7 +185,7 @@ function BadgeBody({
 
 /** The count rolls digit by digit through RollingNumber; the `+` of a capped count slides in beside it. */
 function Count({ value, capped, seconds }: { value: number; capped: boolean; seconds: number }) {
-  const slide = springOrInstant(seconds);
+  const slide = spring(seconds);
   return (
     <span
       data-slot="badge-count"

@@ -56,9 +56,9 @@ const LabelBelowContext = createContext(false);
 // Spreading, lifting, and fanning are discrete state changes, so they settle without overshoot.
 // This is the spring Motion resolves `visualDuration` to, written as stiffness and damping because
 // Motion drops velocity on time-defined springs, and a pointer that leaves early reverses these mid-flight.
-function springFor(seconds: number, bounce = 0): Transition {
-  if (!seconds) return { duration: 0 };
-  const omega = (2 * Math.PI) / (seconds * 1.2);
+function spring(visualDuration: number, bounce = 0): Transition {
+  if (!visualDuration) return { duration: 0 };
+  const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * (1 - bounce) * omega };
 }
 
@@ -138,7 +138,7 @@ export function Avatar({ name, src, tone, size, duration, className }: AvatarPro
       style={{ zIndex: active ? 30 : undefined }}
       initial={false}
       animate={{ y: active && seconds ? -metrics.lift : 0 }}
-      transition={springFor(seconds * 0.8)}
+      transition={spring(seconds * 0.8)}
       onPointerEnter={(event) => event.pointerType !== "touch" && setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}
@@ -162,7 +162,7 @@ export function Avatar({ name, src, tone, size, duration, className }: AvatarPro
             initial={{ opacity: 0, y: below ? -4 : 4, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: below ? -2 : 2, scale: 0.95 }}
-            transition={springFor(seconds * 0.6)}
+            transition={spring(seconds * 0.6)}
           >
             {name}
           </motion.span>
@@ -305,7 +305,7 @@ export function AvatarGroup({
     chipRef.current?.focus();
   }
 
-  const spread = springFor(seconds);
+  const spread = spring(seconds);
   // The stack keeps its overlapped layout width and spreads with transforms, so a centered group
   // does not shift under the pointer and nothing around it reflows.
   const layout = (index: number) => (index === 0 ? 0 : -metrics.overlap);
@@ -397,7 +397,7 @@ export function AvatarGroup({
                       scale: 0.4,
                       opacity: 0,
                       rotate: -30,
-                      transition: springFor(seconds * 0.6, 0),
+                      transition: spring(seconds * 0.6, 0),
                     }),
                     // Reopened halfway through the fold, an avatar turns around at once and keeps its
                     // speed. Otherwise each one waits out its delay at rest.
@@ -408,7 +408,7 @@ export function AvatarGroup({
                       opacity: 1,
                       rotate: 0,
                       transition: {
-                        ...springFor(seconds),
+                        ...spring(seconds),
                         delay: seconds && !current.opacity ? index * stagger : 0,
                       },
                     }),
@@ -422,11 +422,11 @@ export function AvatarGroup({
                   data-slot="avatar-group-rest"
                   className="flex w-full"
                   variants={{
-                    folded: { opacity: 0, transition: springFor(seconds * 0.6) },
+                    folded: { opacity: 0, transition: spring(seconds * 0.6) },
                     fanned: (_: number, current: { opacity?: number }) => ({
                       opacity: 1,
                       transition: {
-                        ...springFor(seconds),
+                        ...spring(seconds),
                         delay: seconds && !current.opacity ? fanned.length * stagger : 0,
                       },
                     }),

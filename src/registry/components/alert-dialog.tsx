@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and the dialog can
 // reopen while its exit is still running.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -128,7 +128,7 @@ export function AlertDialogContent({
   const [shaking, setShaking] = useState(false);
   const shakes = useRef(0);
   const { seconds } = dialog;
-  const enter: Transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds);
+  const enter: Transition = seconds === 0 ? { duration: 0 } : spring(seconds);
   const exit: Transition = { duration: seconds * 0.6, ease: [0.23, 1, 0.32, 1] };
   const transition = dialog.open ? enter : exit;
 

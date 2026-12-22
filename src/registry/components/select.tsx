@@ -16,7 +16,7 @@ import { RowHighlight, RowHighlightProvider, useRowHighlights } from "./row-high
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and the list can
 // reopen, and the value can change again, while the last move is still running.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -187,7 +187,7 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
           <motion.span
             initial={false}
             animate={{ rotate: select.open ? 180 : 0 }}
-            transition={select.seconds === 0 ? { duration: 0 } : criticalSpring(select.seconds)}
+            transition={select.seconds === 0 ? { duration: 0 } : spring(select.seconds)}
           />
         }
         className="text-muted-foreground flex size-4 shrink-0 items-center justify-center"
@@ -225,7 +225,7 @@ export function SelectValue({ placeholder, children, className }: SelectValuePro
       : children
         ? children(value)
         : (entries(select.items).find((item) => item.value === value)?.label ?? value);
-  const transition: Transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds * 0.8);
+  const transition: Transition = seconds === 0 ? { duration: 0 } : spring(seconds * 0.8);
 
   // Both labels share one grid cell so the old one slides out while the new one slides in.
   return (
@@ -294,7 +294,7 @@ export function SelectContent({
       opacity: 0,
       scale: 0.92,
       transition: {
-        scale: seconds === 0 ? { duration: 0 } : criticalSpring(seconds * 0.6),
+        scale: seconds === 0 ? { duration: 0 } : spring(seconds * 0.6),
         opacity: { duration: seconds * 0.6, ease: "linear" },
       },
     },
@@ -302,7 +302,7 @@ export function SelectContent({
       opacity: 1,
       scale: 1,
       transition: {
-        scale: seconds === 0 ? { duration: 0 } : criticalSpring(seconds),
+        scale: seconds === 0 ? { duration: 0 } : spring(seconds),
         opacity: { duration: seconds * 0.5 },
         // Items follow one another by 20ms, but the whole cascade fits in 100ms however long the list is.
         // Without the cap, a list opened on its 50th item stays blank for a second.

@@ -37,13 +37,13 @@ export interface PageSliversProps extends Omit<ComponentPropsWithoutRef<"nav">, 
 // Named by response time and critically damped, so nothing overshoots. Written as stiffness and
 // damping because Motion drops velocity on time-defined springs, and every one of these is
 // retargeted mid-flight when the pointer turns round or a choice is taken back.
-function settle(response: number): Transition {
+function spring(response: number): Transition {
   const frequency = (2 * Math.PI) / response;
   return { type: "spring", stiffness: frequency * frequency, damping: 2 * frequency };
 }
-const LENS = settle(0.34);
-const FOLLOW = settle(0.14);
-const OPEN = settle(0.42);
+const LENS = spring(0.34);
+const FOLLOW = spring(0.14);
+const OPEN = spring(0.42);
 /** How open a sliver is when the page is asked for. The rest of the spring is too small to see. */
 const OPENED = 0.985;
 

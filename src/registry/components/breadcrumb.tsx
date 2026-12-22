@@ -24,7 +24,7 @@ import {
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a segment can
 // come back while it is still leaving.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -232,7 +232,7 @@ export function Breadcrumb({
     (scope ?? nav.querySelector<HTMLElement>('[data-slot="breadcrumb-list"]'))?.focus();
   }, [expanded]);
 
-  const spring: Transition = seconds === 0 ? { duration: 0 } : criticalSpring(seconds);
+  const travel: Transition = seconds === 0 ? { duration: 0 } : spring(seconds);
   const stagger = seconds * 0.15;
   const segmentVariants: Variants = {
     hidden: ({ reveal }: Custom) => ({ opacity: 0, x: reveal ? -8 : 16 }),
@@ -240,7 +240,7 @@ export function Breadcrumb({
       opacity: 1,
       x: 0,
       // A staggered segment waits out its delay at rest, so it starts without any earlier velocity.
-      transition: { ...spring, delay, ...(delay > 0 ? { velocity: 0 } : null) },
+      transition: { ...travel, delay, ...(delay > 0 ? { velocity: 0 } : null) },
     }),
     exit: ({ reveal }: Custom) => ({
       opacity: 0,
@@ -331,7 +331,7 @@ export function Breadcrumb({
                     scale: 0.8,
                     transition: seconds === 0 ? { duration: 0 } : { duration: seconds * 0.5 },
                   }}
-                  transition={spring}
+                  transition={travel}
                 >
                   {position > 0 && separatorNode}
                   <button
@@ -372,7 +372,7 @@ export function Breadcrumb({
                 initial={seconds > 0 ? "hidden" : false}
                 animate="shown"
                 exit="exit"
-                transition={spring}
+                transition={travel}
               >
                 {position > 0 && separatorNode}
                 {renderLabel(item, entry)}

@@ -58,9 +58,9 @@ const RadioGroupContext = createContext("");
 // Critically damped: the menu settles without overshoot. This is the spring Motion resolves
 // `visualDuration` to, written as stiffness and damping because Motion drops velocity on time-defined
 // springs, and a second right-click reopens the menu while it is still closing.
-function spring(seconds: number): Transition {
-  if (seconds === 0) return { duration: 0 };
-  const omega = (2 * Math.PI) / (seconds * 1.2);
+function spring(visualDuration: number): Transition {
+  if (visualDuration === 0) return { duration: 0 };
+  const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega };
 }
 

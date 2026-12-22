@@ -18,7 +18,7 @@ import {
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a pointer that
 // comes straight back reopens the tooltip while it is still leaving.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -350,7 +350,7 @@ function TooltipSurface({
                   instant
                     ? { duration: 0 }
                     : {
-                        ...criticalSpring(seconds),
+                        ...spring(seconds),
                         opacity: { duration: seconds * (state.open ? 0.5 : 0.7), ease: "easeOut" },
                       }
                 }

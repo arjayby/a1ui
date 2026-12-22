@@ -16,7 +16,7 @@ import {
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and a quick tap
 // releases the thumb while it is still pressing in.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -234,7 +234,7 @@ export function SegmentedControl<T extends string = string>({
       samples: [{ time: event.timeStamp, at }],
     };
     setDragging(true);
-    if (!reducedMotion) animate(press, PRESS, criticalSpring(0.15));
+    if (!reducedMotion) animate(press, PRESS, spring(0.15));
   }
 
   function follow(event: ReactPointerEvent<HTMLDivElement>) {
@@ -263,7 +263,7 @@ export function SegmentedControl<T extends string = string>({
     drag.current = null;
     suppressClick.current = true;
     setDragging(false);
-    animate(press, 0, criticalSpring(0.2));
+    animate(press, 0, spring(0.2));
     let target = selectedIndex;
     let velocity = 0;
     // A press that never became a drag is a click, and the click wins: it chooses the option under

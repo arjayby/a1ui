@@ -55,7 +55,7 @@ const mod = (value: number, modulus: number) => ((value % modulus) + modulus) % 
 // Critically damped: a value change carries no momentum, so nothing overshoots. This is the spring
 // Motion resolves `visualDuration` to, written as stiffness and damping because Motion drops velocity
 // on time-defined springs, and a value that changes again mid-roll retargets the digits in flight.
-function springOrInstant(visualDuration: number) {
+function spring(visualDuration: number) {
   if (!(visualDuration > 0)) return { duration: 0 };
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
@@ -220,7 +220,7 @@ export function RollingNumber({
               initial="enter"
               animate="shown"
               exit="exit"
-              transition={reducedMotion ? fade : springOrInstant(seconds)}
+              transition={reducedMotion ? fade : spring(seconds)}
               className="inline-block h-lh shrink-0 overflow-x-clip whitespace-pre"
             >
               {slot.digit === -1 ? (
@@ -244,7 +244,7 @@ export function RollingNumber({
             initial={{ opacity: 0, y: chipOffset }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: chipOffset }}
-            transition={reducedMotion ? fade : springOrInstant(seconds * 0.6)}
+            transition={reducedMotion ? fade : spring(seconds * 0.6)}
             className={`pointer-events-none absolute start-full top-1/2 ms-2 -mt-2.5 inline-flex h-5 items-center gap-0.5 rounded-full border border-transparent px-1.5 font-sans text-xs leading-none font-medium tracking-normal select-none contrast-more:border-current ${
               rise
                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
@@ -298,7 +298,7 @@ function Wheel({
     }
     // Positions are in digits, not pixels, so the spring needs a finer rest threshold than
     // Motion's default or it would snap the last quarter of a digit.
-    animate(position, next, { ...springOrInstant(seconds), restDelta: 0.002, restSpeed: 0.02 });
+    animate(position, next, { ...spring(seconds), restDelta: 0.002, restSpeed: 0.02 });
   }, [digit, direction, seconds, position]);
 
   useEffect(() => () => position.stop(), [position]);

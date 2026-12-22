@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and the next
 // keystroke can flip the check back while it is still arriving.
-function criticalSpring(visualDuration: number) {
+function spring(visualDuration: number) {
   const omega = (2 * Math.PI) / (visualDuration * 1.2);
   return { type: "spring", stiffness: omega * omega, damping: 2 * omega } as const;
 }
@@ -117,7 +117,7 @@ export function ValidatedInput({
               initial={reducedMotion ? false : { opacity: 0, scale: 0.5, filter: "blur(4px)" }}
               animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
               exit={reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: 0.5 }}
-              transition={reducedMotion ? { duration: 0 } : criticalSpring(0.17)}
+              transition={reducedMotion ? { duration: 0 } : spring(0.17)}
             >
               <CheckIcon weight="bold" className="size-4" />
             </motion.span>

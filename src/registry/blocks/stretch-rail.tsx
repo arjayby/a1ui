@@ -25,12 +25,12 @@ export interface StretchRailProps extends Omit<ComponentPropsWithoutRef<"nav">, 
   ariaLabel?: string;
 }
 
-function settle(response: number): Transition {
+function spring(response: number): Transition {
   const frequency = (2 * Math.PI) / response;
   return { type: "spring", stiffness: frequency * frequency, damping: 2 * frequency };
 }
-const PEEK = settle(0.3);
-const FOLLOW = settle(0.14);
+const PEEK = spring(0.3);
+const FOLLOW = spring(0.14);
 
 /** The height of a squashed marker in pixels, so it stays easy to hit: what half the rail allows, within these. */
 const MIN_HEIGHT = 24;

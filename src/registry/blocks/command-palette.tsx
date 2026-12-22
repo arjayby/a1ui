@@ -104,17 +104,17 @@ function Marked({ text, indices }: { text: string; indices: number[] }) {
  * retarget for springs defined by their physics, and that is what lets a move be redirected mid-flight
  * without stalling.
  */
-function settle(response: number) {
+function spring(response: number) {
   const frequency = (2 * Math.PI) / response;
   return { type: "spring", stiffness: frequency * frequency, damping: 2 * frequency, mass: 1 } as const;
 }
 
 // The surface, its scrim, the list's height, and rows and pages changing places.
-const MOVE = settle(0.35);
+const MOVE = spring(0.35);
 // The highlight and the back button, which answer the keyboard and the pointer directly.
-const GLIDE = settle(0.22);
+const GLIDE = spring(0.22);
 // Rows, groups, pages, and the empty message appearing and leaving.
-const FADE = settle(0.15);
+const FADE = spring(0.15);
 // Reduced motion keeps opacity only, as a short cross-fade.
 const CROSS_FADE = { duration: 0.15, ease: "easeOut" } as const;
 
@@ -316,9 +316,9 @@ function PaletteLayer({ open, reducedMotion, label, finalFocus, onExited, childr
   useLayoutEffect(() => {
     // A spring's tail runs on after the eye stops seeing it. On the way out it counts as done once the
     // surface is invisible, so the layer unmounts without waiting for the rest.
-    const spring = open ? MOVE : { ...MOVE, restDelta: 0.01, restSpeed: 0.5 };
+    const travel = open ? MOVE : { ...MOVE, restDelta: 0.01, restSpeed: 0.5 };
     const controls = animate(presence, open ? 1 : 0, {
-      ...(reducedMotion ? CROSS_FADE : spring),
+      ...(reducedMotion ? CROSS_FADE : travel),
       onComplete: () => {
         if (!open) exited();
       },
