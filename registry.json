@@ -282,6 +282,11 @@
           "path": "src/registry/blocks/particle-menu.tsx",
           "type": "registry:component",
           "target": "components/blocks/particle-menu.tsx"
+        },
+        {
+          "path": "src/registry/blocks/particle-shapes.ts",
+          "type": "registry:component",
+          "target": "components/blocks/particle-shapes.ts"
         }
       ],
       "categories": ["navigation", "particles", "animation"],
