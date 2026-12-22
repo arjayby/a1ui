@@ -1,7 +1,5 @@
 import { SectionRail } from "@/registry/blocks/section-rail";
 
-export { SpiralTextDemo } from "./spiral-text-demo";
-
 const demoSections = [
   {
     id: "rail-demo-overview",

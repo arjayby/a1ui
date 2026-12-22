@@ -41,10 +41,13 @@ export function renderBlockGuide(item, mdx, siteUrl) {
       installations++;
       return `Choose the command for the target project's package manager. Run it from that project's directory.\n\n\`\`\`text\n${installList(registryUrl)}\n\`\`\``;
     }
-    if (/^\s*<(?:BlockSource|ComponentSource) name="([\w-]+)"\s*\/>\s*$/.test(line)) {
+    if (/^\s*<Source name="([\w-]+)"\s*\/>\s*$/.test(line)) {
       return `[Complete source and dependencies](${registryUrl}). Each file's content is embedded in the registry JSON.`;
     }
-    if (/^\s*<\w+Demo\s*\/>\s*$/.test(line)) return `[Interactive preview](${pageUrl})`;
+    if (/^\s*<Demo name="([\w-]+)"\s*\/>\s*$/.test(line)) {
+      if (!line.includes(`name="${item.name}"`)) throw new Error(`Wrong demo in ${item.name}`);
+      return `[Interactive preview](${pageUrl})`;
+    }
     if (/^\s*<Dependencies name="([\w-]+)"\s*\/>\s*$/.test(line)) {
       if (!line.includes(`name="${item.name}"`)) throw new Error(`Wrong dependencies item in ${item.name}`);
       return dependencyList(item);

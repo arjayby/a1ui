@@ -5,7 +5,7 @@ import { Fragment } from "react";
 import { DocsTab, InstallationTabs } from "@/components/docs-tabs";
 import { HighlightedCode } from "@/components/highlighted-code";
 
-import { installCommands } from "@/lib/registry-item.mjs";
+import { groupOf, installCommands } from "@/lib/registry-item.mjs";
 import { getSiteUrl } from "@/lib/site-url.mjs";
 
 import registry from "../../registry.json";
@@ -51,47 +51,25 @@ export function Dependencies({ name }: { name: string }) {
   );
 }
 
-export async function BlockSource({ name }: { name: string }) {
-  const read = (file: string) =>
-    readFile(path.join(process.cwd(), "src", "registry", "blocks", path.basename(file)), "utf8");
-  // A block that shares code with another one installs that file too, so it is shown as well.
-  const files = registry.items.find((item) => item.name === name)?.files ?? [];
-  const sources = await Promise.all(files.map(({ path: file }) => read(file)));
-
-  return sources.map((source, index) => (
-    <Fragment key={files[index].path}>
-      {sources.length > 1 && (
-        <p>
-          <code>{path.basename(files[index].path)}</code>
-        </p>
-      )}
-      <HighlightedCode lang="tsx" code={source} />
-    </Fragment>
-  ));
-}
-
-export async function ComponentSource({
-  name,
-}: {
-  name:
-    | "copy-button"
-    | "loading-button"
-    | "confirm-button"
-    | "menu"
-    | "dropdown-menu"
-    | "context-menu"
-    | "slider"
-    | "wheel-picker"
-    | "otp-input"
-    | "validated-input"
-    | "tag-input"
-    | "password-input"
-    | "swipe-row";
-}) {
-  const source = await readFile(
-    path.join(process.cwd(), "src", "registry", "components", `${name}.tsx`),
-    "utf8",
+/** Every file the item installs. One that shares code with another item ships that file too. */
+export async function Source({ name }: { name: string }) {
+  const item = getItem(name);
+  const directory = path.join(process.cwd(), "src", "registry", groupOf(item));
+  const files = await Promise.all(
+    item.files.map(async (file) => {
+      const fileName = path.basename(file.path);
+      return { fileName, code: await readFile(path.join(directory, fileName), "utf8") };
+    }),
   );
 
-  return <HighlightedCode lang="tsx" code={source} />;
+  return files.map(({ fileName, code }) => (
+    <Fragment key={fileName}>
+      {files.length > 1 && (
+        <p>
+          <code>{fileName}</code>
+        </p>
+      )}
+      <HighlightedCode lang="tsx" code={code} />
+    </Fragment>
+  ));
 }

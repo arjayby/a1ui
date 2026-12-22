@@ -1,39 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { SectionRailDemo } from "@/components/block-demos";
-import { FilmReelDemo } from "@/components/block-demos/film-reel-demo";
-import { CardVortexDemo } from "@/components/block-demos/card-vortex-demo";
-import { LetterWheelDemo } from "@/components/block-demos/letter-wheel-demo";
-import { PageSliversDemo } from "@/components/block-demos/page-slivers-demo";
-import { ParticleMenuDemo } from "@/components/block-demos/particle-menu-demo";
-import { StretchRailDemo } from "@/components/block-demos/stretch-rail-demo";
-import { DustMenuDemo } from "@/components/block-demos/dust-menu-demo";
-import { ThreadIndexDemo } from "@/components/block-demos/thread-index-demo";
-import { TidyPileDemo } from "@/components/block-demos/tidy-pile-demo";
-import { TickDialDemo } from "@/components/block-demos/tick-dial-demo";
-import { FlipRingDemo } from "@/components/block-demos/flip-ring-demo";
+import { Demo } from "@/components/demos";
 import { getCollection } from "@/lib/collections";
 import menuGuide from "@/lib/menu-guide.json";
 import { collectionStructuredData, JsonLd, pageMetadata } from "@/lib/seo";
 
 const showcase = getCollection("showcase");
-
-// In the same order as the Showcase list in collections.json.
-const demos = [
-  { slug: "particle-menu", Demo: ParticleMenuDemo },
-  { slug: "letter-wheel", Demo: LetterWheelDemo },
-  { slug: "stretch-rail", Demo: StretchRailDemo },
-  { slug: "dust-menu", Demo: DustMenuDemo },
-  { slug: "thread-index", Demo: ThreadIndexDemo },
-  { slug: "section-rail", Demo: SectionRailDemo },
-  { slug: "card-vortex", Demo: CardVortexDemo },
-  { slug: "tidy-pile", Demo: TidyPileDemo },
-  { slug: "film-reel", Demo: FilmReelDemo },
-  { slug: "tick-dial", Demo: TickDialDemo },
-  { slug: "page-slivers", Demo: PageSliversDemo },
-  { slug: "flip-ring", Demo: FlipRingDemo },
-];
 
 export const metadata: Metadata = pageMetadata({
   title: `${showcase.entries.length} animated React menus with live demos`,
@@ -51,18 +24,15 @@ export default function ShowcasePage() {
         <h1 className="page-heading">Animated menus for React</h1>
         <p className="page-description">{showcase.description}</p>
       </header>
-      {demos.map(({ slug, Demo }) => {
-        const entry = showcase.entries.find((item) => item.slug === slug)!;
-        return (
-          <section key={slug} className="showcase-piece" aria-labelledby={`showcase-${slug}`}>
-            <h2 id={`showcase-${slug}`}>
-              <Link href={entry.href}>{entry.title}</Link>
-            </h2>
-            <p>{entry.description}</p>
-            <Demo />
-          </section>
-        );
-      })}
+      {showcase.entries.map(({ slug, href, title, description }) => (
+        <section key={slug} className="showcase-piece" aria-labelledby={`showcase-${slug}`}>
+          <h2 id={`showcase-${slug}`}>
+            <Link href={href}>{title}</Link>
+          </h2>
+          <p>{description}</p>
+          <Demo name={slug} />
+        </section>
+      ))}
       <section className="menu-guide" aria-labelledby="menu-guide">
         <h2 id="menu-guide">Which menu fits your page</h2>
         <dl>

@@ -22,7 +22,7 @@ describe("agent documentation", () => {
       }
       // Code examples may use these names as real JSX, such as a Tabs component.
       expect(guide.replace(/```[\s\S]*?```/g, "")).not.toMatch(
-        /<(?:Installation|Dependencies|BlockSource|ComponentSource|Tabs|Tab|\w+Demo)\b/,
+        /<(?:Installation|Dependencies|Source|Tabs|Tab|Demo)\b/,
       );
       expect(guide).not.toMatch(/https?:\/\/localhost\b/);
       // Preserve executable examples byte for byte, including JSX and code URLs.
