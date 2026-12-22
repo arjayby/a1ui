@@ -2,29 +2,21 @@
 
 import { ContextMenu as Primitive } from "@base-ui/react/context-menu";
 import { useRender } from "@base-ui/react/use-render";
-import {
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-  type HTMLMotionProps,
-  type Transition,
-  type Variants,
-} from "motion/react";
+import { motion, useReducedMotion, type HTMLMotionProps, type Transition, type Variants } from "motion/react";
 import {
   createContext,
   useContext,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
-  type Dispatch,
   type ReactNode,
   type Ref,
   type RefObject,
-  type SetStateAction,
 } from "react";
+
+import { RowHighlight, RowHighlightProvider, useRowHighlights } from "./row-highlight";
 
 type Point = { x: number; y: number };
 
@@ -61,11 +53,6 @@ type SurfaceContextValue = {
 
 const SurfaceContext = createContext<SurfaceContextValue | null>(null);
 
-// The row that last held a menu level's highlight. Its highlight stays mounted (faded out) while the
-// pointer crosses a label or separator, so the next row's highlight glides from it instead of appearing.
-const LastHighlightContext = createContext<[string | null, Dispatch<SetStateAction<string | null>>] | null>(
-  null,
-);
 const RadioGroupContext = createContext("");
 
 // Critically damped: the menu settles without overshoot. This is the spring Motion resolves
@@ -293,10 +280,6 @@ type PositionerProps = Pick<
 export type ContextMenuContentProps = Omit<ComponentProps<typeof Primitive.Popup>, "className" | "render"> &
   PositionerProps & { className?: string };
 
-// Whether the keyboard moved the highlight last. Arrow keys repeat faster than a glide can finish, so a
-// keyboard move lands on its row at once, and only the pointer gets the glide.
-const KeyboardContext = createContext(false);
-
 function Surface({
   slot,
   positioner,
@@ -310,9 +293,7 @@ function Surface({
   origin: string;
   className?: string;
 }) {
-  const id = useId();
-  const lastHighlight = useState<string | null>(null);
-  const [keyboard, setKeyboard] = useState(false);
+  const highlights = useRowHighlights();
   const surface = useContext(SurfaceContext);
   if (!surface) throw new Error("ContextMenuContent must be used within ContextMenu.");
   const { open, reducedMotion, onClosed } = surface;
@@ -342,14 +323,8 @@ function Surface({
         <Primitive.Popup
           {...props}
           data-slot={slot}
-          onKeyDownCapture={(event) => {
-            props.onKeyDownCapture?.(event);
-            setKeyboard(true);
-          }}
-          onPointerMoveCapture={(event) => {
-            props.onPointerMoveCapture?.(event);
-            setKeyboard(false);
-          }}
+          onKeyDownCapture={highlights.movedBy("keyboard", props.onKeyDownCapture)}
+          onPointerMoveCapture={highlights.movedBy("pointer", props.onPointerMoveCapture)}
           onContextMenu={(event) => {
             onContextMenu?.(event);
             // A menu has no context menu of its own, and the event must not reach an outer trigger.
@@ -359,23 +334,18 @@ function Surface({
           // A translucent material that turns solid for reduced transparency and for more contrast.
           className={`border-border bg-popover/80 text-popover-foreground [@media(prefers-reduced-transparency:reduce)]:bg-popover contrast-more:border-foreground contrast-more:bg-popover isolate max-h-(--available-height) max-w-[calc(100vw-1rem)] min-w-32 overflow-x-hidden overflow-y-auto overscroll-contain rounded-md border p-1 text-left shadow-lg backdrop-blur-xl backdrop-saturate-150 outline-none contrast-more:backdrop-filter-none [@media(prefers-reduced-transparency:reduce)]:backdrop-filter-none ${origin} ${className}`}
           render={(popupProps) => (
-            // One layout scope per popup, so each menu level has its own traveling highlight.
-            <LastHighlightContext.Provider value={lastHighlight}>
-              <KeyboardContext.Provider value={keyboard}>
-                <LayoutGroup id={id}>
-                  <motion.div
-                    {...(popupProps as HTMLMotionProps<"div">)}
-                    layoutScroll
-                    variants={variants}
-                    initial={seconds === 0 ? false : "closed"}
-                    animate={open ? "open" : "closed"}
-                    onAnimationComplete={(definition) => {
-                      if (definition === "closed") onClosed();
-                    }}
-                  />
-                </LayoutGroup>
-              </KeyboardContext.Provider>
-            </LastHighlightContext.Provider>
+            <RowHighlightProvider highlights={highlights}>
+              <motion.div
+                {...(popupProps as HTMLMotionProps<"div">)}
+                layoutScroll
+                variants={variants}
+                initial={seconds === 0 ? false : "closed"}
+                animate={open ? "open" : "closed"}
+                onAnimationComplete={(definition) => {
+                  if (definition === "closed") onClosed();
+                }}
+              />
+            </RowHighlightProvider>
           )}
         />
       </Primitive.Positioner>
@@ -437,13 +407,6 @@ function Row<State extends RowState>({
   const travel: Transition = reducedMotion ? { duration: 0 } : spring(0.3);
   // A submenu's trigger stays lit while its menu is open.
   const highlighted = state.highlighted || state.open === true;
-  const rowId = useId();
-  const [lastHighlight, setLastHighlight] = useContext(LastHighlightContext) ?? [null, null];
-  const keyboard = useContext(KeyboardContext);
-
-  useEffect(() => {
-    if (highlighted) setLastHighlight?.(rowId);
-  }, [highlighted, rowId, setLastHighlight]);
 
   return useRender({
     defaultTagName: "div",
@@ -452,24 +415,12 @@ function Row<State extends RowState>({
       ...props,
       children: (
         <>
-          {(highlighted || lastHighlight === rowId) && (
-            <motion.span
-              aria-hidden="true"
-              data-slot="context-menu-highlight"
-              layoutId="context-menu-highlight"
-              // One highlight travels between rows; crossfading the outgoing and incoming copies
-              // would dim it on every hop.
-              layoutCrossfade={false}
-              initial={false}
-              animate={{ opacity: highlighted ? 1 : 0 }}
-              transition={
-                reducedMotion || keyboard
-                  ? { duration: 0 }
-                  : { ...travel, opacity: { duration: 0.15, delay: highlighted ? 0 : 0.1 } }
-              }
-              className="bg-muted contrast-more:outline-foreground pointer-events-none absolute inset-0 -z-10 rounded-[inherit] contrast-more:outline-2 contrast-more:-outline-offset-2"
-            />
-          )}
+          <RowHighlight
+            name="context-menu-highlight"
+            highlighted={highlighted}
+            seconds={reducedMotion ? 0 : 0.3}
+            className="bg-muted contrast-more:outline-foreground rounded-[inherit] contrast-more:outline-2 contrast-more:-outline-offset-2"
+          />
           {mark && (
             <span
               aria-hidden="true"

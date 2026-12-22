@@ -3,24 +3,15 @@
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import {
   AnimatePresence,
-  LayoutGroup,
   motion,
   useReducedMotion,
   type HTMLMotionProps,
   type Transition,
   type Variants,
 } from "motion/react";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type Dispatch,
-  type ReactNode,
-  type SetStateAction,
-} from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+
+import { RowHighlight, RowHighlightProvider, useRowHighlights } from "./row-highlight";
 
 // A critically damped spring, the one Motion resolves `visualDuration` with no bounce to. Written as
 // stiffness and damping because Motion drops velocity on time-defined springs, and the list can
@@ -48,16 +39,6 @@ type SelectContextValue = {
 };
 
 const SelectContext = createContext<SelectContextValue | null>(null);
-
-// The item that last held the highlight. Its highlight stays mounted (faded out) while the pointer
-// crosses a label or separator, so the next item's highlight glides from it instead of appearing.
-const LastHighlightContext = createContext<[string | null, Dispatch<SetStateAction<string | null>>] | null>(
-  null,
-);
-
-// Whether the keyboard moved the highlight last. Arrow keys repeat faster than a glide can finish, so a
-// keyboard move lands on its row at once, and only the pointer gets the glide.
-const KeyboardContext = createContext(false);
 
 function useSelect(part: string) {
   const context = useContext(SelectContext);
@@ -299,15 +280,13 @@ export function SelectContent({
   ...props
 }: SelectContentProps) {
   const select = useSelect("SelectContent");
-  const id = useId();
   const { seconds } = select;
-  const lastHighlight = useState<string | null>(null);
-  const [keyboard, setKeyboard] = useState(false);
+  const highlights = useRowHighlights();
   // Each opening starts fresh, so the highlight never slides in from where the last visit left it.
   const [opens, setOpens] = useState(select.opens);
   if (opens !== select.opens) {
     setOpens(select.opens);
-    lastHighlight[1](null);
+    highlights.setLast(null);
   }
   const variants: Variants = {
     // Closing shrinks back toward the trigger along the same path it opened on.
@@ -345,29 +324,25 @@ export function SelectContent({
       >
         <SelectPrimitive.Popup
           {...props}
-          onKeyDownCapture={() => setKeyboard(true)}
-          onPointerMoveCapture={() => setKeyboard(false)}
+          onKeyDownCapture={highlights.movedBy("keyboard")}
+          onPointerMoveCapture={highlights.movedBy("pointer")}
           data-slot="select-content"
           // A translucent material floats over the page; it turns solid for reduced transparency.
           className={`border-border bg-popover/80 text-popover-foreground [@media(prefers-reduced-transparency:reduce)]:bg-popover isolate max-h-(--available-height) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg border p-1 shadow-lg backdrop-blur-xl backdrop-saturate-150 outline-none [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none ${className ?? ""}`}
           render={(popupProps) => (
-            <LastHighlightContext.Provider value={lastHighlight}>
-              <KeyboardContext.Provider value={keyboard}>
-                <LayoutGroup id={id}>
-                  <motion.div
-                    {...(popupProps as HTMLMotionProps<"div">)}
-                    layoutScroll
-                    variants={variants}
-                    initial={seconds === 0 ? false : "closed"}
-                    animate={select.open ? "open" : "closed"}
-                    transition={seconds === 0 ? { duration: 0 } : undefined}
-                    onAnimationComplete={(definition) => {
-                      if (definition === "closed") select.onPopupSettled(false);
-                    }}
-                  />
-                </LayoutGroup>
-              </KeyboardContext.Provider>
-            </LastHighlightContext.Provider>
+            <RowHighlightProvider highlights={highlights}>
+              <motion.div
+                {...(popupProps as HTMLMotionProps<"div">)}
+                layoutScroll
+                variants={variants}
+                initial={seconds === 0 ? false : "closed"}
+                animate={select.open ? "open" : "closed"}
+                transition={seconds === 0 ? { duration: 0 } : undefined}
+                onAnimationComplete={(definition) => {
+                  if (definition === "closed") select.onPopupSettled(false);
+                }}
+              />
+            </RowHighlightProvider>
           )}
         >
           {children}
@@ -392,14 +367,6 @@ function ItemRow({
 }: HTMLMotionProps<"div"> & { state: { highlighted: boolean; selected: boolean } }) {
   const select = useSelect("SelectItem");
   const { seconds } = select;
-  const itemId = useId();
-  const [lastHighlight, setLastHighlight] = useContext(LastHighlightContext) ?? [null, null];
-  const keyboard = useContext(KeyboardContext);
-  const { highlighted, selected } = state;
-
-  useEffect(() => {
-    if (highlighted) setLastHighlight?.(itemId);
-  }, [highlighted, itemId, setLastHighlight]);
 
   return (
     <motion.div
@@ -411,33 +378,14 @@ function ItemRow({
         open: { opacity: 1, transition: { duration: seconds * 0.6, ease: "easeOut" } },
       }}
     >
-      {(highlighted || lastHighlight === itemId) && (
-        <motion.span
-          aria-hidden="true"
-          data-slot="select-highlight"
-          layoutId="select-highlight"
-          // One highlight travels between items; crossfading the outgoing and incoming copies
-          // would dim it on every hop.
-          layoutCrossfade={false}
-          initial={false}
-          animate={{ opacity: highlighted ? 1 : 0 }}
-          transition={
-            seconds === 0 || keyboard
-              ? { duration: 0 }
-              : {
-                  // Time-defined on purpose: it only runs the layout animation between items,
-                  // which Motion always starts from rest.
-                  type: "spring",
-                  visualDuration: seconds,
-                  bounce: 0,
-                  opacity: { duration: 0.15, delay: highlighted ? 0 : 0.1 },
-                }
-          }
-          className="bg-muted pointer-events-none absolute inset-0 -z-10 rounded-[inherit]"
-        />
-      )}
+      <RowHighlight
+        name="select-highlight"
+        highlighted={state.highlighted}
+        seconds={seconds}
+        className="bg-muted rounded-[inherit]"
+      />
       {props.children as ReactNode}
-      {selected && (
+      {state.selected && (
         <svg
           key={select.opens}
           aria-hidden="true"
