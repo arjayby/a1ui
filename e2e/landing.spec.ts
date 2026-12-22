@@ -108,6 +108,24 @@ for (const [width, height] of [
   });
 }
 
+for (const name of ["Showcase", "Basics", "Extras"]) {
+  test(`${name}'s eight previews show with their cards and stop once the ring closes`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+    const cards = page.getByRole("navigation", { name: `${name} previews`, includeHidden: true });
+    // React hides a preview that is not running with display: none on its outermost elements.
+    const built = cards.locator(".landing-preview:has(> *)");
+    const shown = cards.locator(".landing-preview:has(> *:visible)");
+    await expect(built).toHaveCount(8);
+    await expect(shown).toHaveCount(0);
+    await page.getByRole("link", { name, exact: true }).hover();
+    await expect(shown).toHaveCount(8);
+    await page.mouse.move(2, 2);
+    await expect(shown).toHaveCount(0);
+  });
+}
+
 test("on a compact screen the other menu items step back while a ring is open", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");

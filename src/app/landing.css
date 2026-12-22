@@ -227,15 +227,6 @@
   pointer-events: none;
   user-select: none;
 }
-/* The previews mount once the cards have landed, and fade in rather than appear. */
-.landing-preview[data-live] {
-  animation: landing-preview-in 180ms ease-out;
-}
-@keyframes landing-preview-in {
-  from {
-    opacity: 0;
-  }
-}
 .landing-preview .landing-preview-banner {
   font-size: 1.25rem;
 }
@@ -268,6 +259,35 @@
   .landing-preview-spiral [data-spiral-rotation] {
     animation: none;
   }
+}
+/* The lens shows its photograph until the characters are drawn, which would flash past here. */
+.landing-preview [data-slot="ascii-lens"][data-state="image"] img {
+  opacity: 0;
+}
+/* Sized so the shape fills the card's height: the block leaves room around it for the morph. */
+.landing-preview .landing-preview-morph {
+  flex: none;
+  width: 8rem;
+}
+.landing-preview .landing-preview-wind {
+  font-size: 5rem;
+  font-weight: 700;
+  line-height: 1;
+}
+/* The block fades from solid type to threads on a page. Here the card is already fading in. */
+.landing-preview .landing-preview-wind * {
+  transition: none;
+}
+/* A whole paragraph at half size, so the duck has lines to push aside. */
+.landing-preview .landing-preview-flow {
+  position: absolute;
+  inset: var(--space-2);
+  zoom: 0.5;
+}
+/* Phones draw SVG text at a font size worked out for an earlier scale, which shrank the duck once
+   it moved. This keeps the text at its true size. */
+.landing-preview-flow svg {
+  text-rendering: geometricPrecision;
 }
 /* A miniature reel: the stage and the film strip, without the title or arrows. */
 .landing-preview .landing-preview-reel {
@@ -322,6 +342,21 @@
     transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 200ms ease-out;
 }
+/* The trigger the cards come from. It gives a little while they are out. */
+.landing-preview-vortex b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  border-radius: 50%;
+  background: var(--foreground);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.landing-preview-vortex[data-open] b {
+  transform: scale(0.6);
+}
 .landing-preview-vortex[data-open] i {
   opacity: 1;
   transform: rotate(var(--turn)) translateY(-1.5rem) rotate(calc(-1 * var(--turn))) scale(1);
@@ -330,6 +365,12 @@
   .landing-preview-vortex i {
     transition: opacity 200ms ease-out;
     transform: rotate(var(--turn)) translateY(-1.5rem) rotate(calc(-1 * var(--turn)));
+  }
+  .landing-preview-vortex b {
+    transition: none;
+  }
+  .landing-preview-vortex[data-open] b {
+    transform: none;
   }
 }
 /* Section Rail in miniature: a column of ticks, the current one longer and darker. */

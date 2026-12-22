@@ -1,16 +1,16 @@
 "use client";
 
-import { startTransition, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Activity, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { basicsPreviews, extrasPreviews, showcasePreviews } from "@/components/landing-previews";
 import { collections, type Collection, type CollectionId } from "@/lib/collections";
 import { CardVortex, type CardVortexItem } from "@/registry/blocks/card-vortex";
 import { ParticleMenu, type ParticleMenuItem } from "@/registry/blocks/particle-menu";
 
-/** How long after opening the previews mount: the last card has landed by then. */
-const MOUNT_DELAY = 320;
-/** How long the previews stay mounted after the ring closes, so they don't vanish mid-exit. */
-const UNMOUNT_DELAY = 600;
+/** The gap between one card setting off and the next, as in Card Vortex. */
+const STAGGER = 20;
+/** How long a preview keeps running after the ring closes, so it doesn't vanish mid-exit. */
+const HIDE_DELAY = 600;
 
 const previews: Record<CollectionId, Record<string, () => ReactNode>> = {
   showcase: showcasePreviews,
@@ -22,41 +22,46 @@ const previews: Record<CollectionId, Record<string, () => ReactNode>> = {
 // behind each preview lets muted surfaces, such as chips and key caps, stand out from it.
 const vortexStyle = { "--card-vortex-image": "var(--background)" } as CSSProperties;
 
-function PreviewStage({ children }: { children: ReactNode }) {
+function PreviewStage({ open, index, children }: { open: boolean; index: number; children: ReactNode }) {
+  const [running, setRunning] = useState(false);
+
+  // React builds a hidden Activity while the page is idle, and starts its effects when it is shown.
+  // So each card flies out with its content already in it, and a closed ring runs nothing. The
+  // previews start one at a time, as their cards set off: all eight in one frame would stall it.
+  useEffect(() => {
+    const timer = setTimeout(() => setRunning(open), open ? index * STAGGER : HIDE_DELAY);
+    return () => clearTimeout(timer);
+  }, [open, index]);
+
   // A live render of the component, for looking at only: the card itself is the link.
   return (
-    <span className="landing-preview" data-live={children ? "" : undefined} inert aria-hidden="true">
-      {children}
+    <span className="landing-preview" inert aria-hidden="true">
+      <Activity mode={running ? "visible" : "hidden"}>{children}</Activity>
     </span>
   );
 }
 
 function CollectionVortex({ collection, control }: { collection: Collection; control: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [live, setLive] = useState(false);
 
-  // The previews run only while the ring is open, and a moment after so the exit stays intact.
-  // The cards fly out on a main-thread spring, so the previews wait until they have landed: setting
-  // up eight live demos mid-flight dropped frames. The mount is a transition, so it can yield too.
-  useEffect(() => {
-    const timer = open
-      ? setTimeout(() => startTransition(() => setLive(true)), MOUNT_DELAY)
-      : setTimeout(() => setLive(false), UNMOUNT_DELAY);
-    return () => clearTimeout(timer);
-  }, [open]);
-
-  const items: CardVortexItem[] = Object.entries(previews[collection.id]).flatMap(([slug, Preview]) => {
-    const entry = collection.entries.find((item) => item.slug === slug);
-    if (!entry) return [];
-    return [
-      {
-        id: slug,
-        title: entry.title,
-        href: entry.href,
-        image: <PreviewStage>{live ? <Preview /> : null}</PreviewStage>,
-      },
-    ];
-  });
+  const items: CardVortexItem[] = Object.entries(previews[collection.id]).flatMap(
+    ([slug, Preview], index) => {
+      const entry = collection.entries.find((item) => item.slug === slug);
+      if (!entry) return [];
+      return [
+        {
+          id: slug,
+          title: entry.title,
+          href: entry.href,
+          image: (
+            <PreviewStage open={open} index={index}>
+              <Preview />
+            </PreviewStage>
+          ),
+        },
+      ];
+    },
+  );
 
   return (
     <CardVortex

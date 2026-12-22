@@ -6,11 +6,14 @@ import { z } from "zod";
 
 import { FilmReel, type FilmReelItem } from "@/registry/blocks/film-reel";
 import { AsciiLens, type AsciiLensHandle } from "@/registry/blocks/ascii-lens";
+import { AsciiMorph, type AsciiMorphShape } from "@/registry/blocks/ascii-morph";
 import { AsciiTerrain, type AsciiTerrainHandle } from "@/registry/blocks/ascii-terrain";
 import { ParticleMenu, type ParticleMenuItem } from "@/registry/blocks/particle-menu";
+import { ShapeFlow } from "@/registry/blocks/shape-flow";
 import { SpiralText, type SpiralTextHandle } from "@/registry/blocks/spiral-text";
 import { TextBanner } from "@/registry/blocks/text-banner";
 import { TextScramble } from "@/registry/blocks/text-scramble";
+import { WindText } from "@/registry/blocks/wind-text";
 import { Checkbox } from "@/registry/components/checkbox";
 import { ChipGroup, ChipGroupItem } from "@/registry/components/chip-group";
 import { Kbd, KbdGroup } from "@/registry/components/kbd";
@@ -290,6 +293,66 @@ function AsciiLensPreview() {
   );
 }
 
+// The landing card already morphs the monogram and the logo, so this shows the other two shapes.
+const morphShapes: AsciiMorphShape[] = ["globe", "flower"];
+
+function AsciiMorphPreview() {
+  // Left interactive, because the block's static mode swaps shapes without the morph.
+  const tick = useTick(2200);
+  return (
+    <AsciiMorph
+      shape={morphShapes[tick % morphShapes.length]}
+      duration={1100}
+      className="landing-preview-morph"
+    />
+  );
+}
+
+function WindTextPreview() {
+  // The gusts keep the threads moving, so nothing has to drive it. Set large and shrunk, because
+  // the block falls back to solid type at the card's own text size.
+  return (
+    <Fit zoom={0.5}>
+      <WindText text="Gust" direction={-12} interactive={false} className="landing-preview-wind" />
+    </Fit>
+  );
+}
+
+const flowText =
+  "A page is a conversation between what is said and what is left open. Give the words a little room and they find their own rhythm. A line bends, a sentence takes the long way around, and the duck drifts on. The words gather on either side, then close behind it.";
+
+// The keys pressed on each beat. A few presses in a row run together into one glide: out to the
+// right, all the way across to the left, then home. One press a beat would move it in short hops.
+const flowBeats = [
+  { key: "ArrowRight", presses: 3 },
+  { key: "ArrowLeft", presses: 6 },
+  { key: "Home", presses: 1 },
+];
+
+function ShapeFlowPreview() {
+  const ref = useRef<HTMLSpanElement>(null);
+  // Only a drag or the arrow keys move the duck, so the preview presses the keys.
+  useEffect(() => {
+    let beat = 0;
+    const timer = setInterval(() => {
+      const duck = ref.current?.querySelector("[data-slot='shape-flow-handle']");
+      const { key, presses } = flowBeats[beat++ % flowBeats.length];
+      for (let press = 0; press < presses; press++) {
+        duck?.dispatchEvent(
+          new KeyboardEvent("keydown", { key, shiftKey: true, bubbles: true, cancelable: true }),
+        );
+      }
+    }, 1500);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    // The ring around the card has arrow keys of its own, so these presses stop here.
+    <span ref={ref} className="landing-preview-flow" onKeyDown={(event) => event.stopPropagation()}>
+      <ShapeFlow text={flowText} height={144} radius={40} gap={2} fontSize={13} lineHeight={18} />
+    </span>
+  );
+}
+
 const particleItems: ParticleMenuItem[] = [
   { id: "grace", label: "Grace", shape: "grace" },
   { id: "runes", label: "Runes", shape: "runes" },
@@ -345,25 +408,33 @@ function ParticleMenuPreview() {
   );
 }
 
+/**
+ * In ring order, with the ASCII pieces spread between the text effects. The bottom card covers the
+ * edge of the one before it, so that place goes to Text Scramble, whose word is short.
+ */
 export const extrasPreviews: Record<string, () => ReactNode> = {
   "ascii-lens": AsciiLensPreview,
   "text-banner": TextBannerPreview,
+  "ascii-morph": AsciiMorphPreview,
   "spiral-text": SpiralTextPreview,
   "ascii-terrain": AsciiTerrainPreview,
   "text-scramble": TextScramblePreview,
+  "shape-flow": ShapeFlowPreview,
+  "wind-text": WindTextPreview,
 };
 
 // Showcase: the pieces the site leads with.
 
 function CardVortexPreview() {
   // Drawn, not live: the block's cards are links, and a link can't hold another link.
-  // It closes for one beat in four, so the card is rarely caught empty.
+  // It closes for one beat in four, onto the trigger in the middle, so the card is never empty.
   const tick = useTick(700);
   return (
     <span className="landing-preview-vortex" data-open={tick % 4 < 3 ? "" : undefined}>
       {Array.from({ length: 6 }, (_, index) => (
         <i key={index} style={{ "--turn": `${index * 60}deg` } as CSSProperties} />
       ))}
+      <b />
     </span>
   );
 }
