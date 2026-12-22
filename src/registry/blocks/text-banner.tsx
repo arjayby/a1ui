@@ -176,7 +176,8 @@ export function TextBanner({
     // The first unit includes its trailing gap. Observe it for text, font,
     // and size changes so both halves always cover the full container.
     const observer = new ResizeObserver(() => {
-      const width = unit.getBoundingClientRect().width;
+      // The layout width, so a banner that mounts inside a scaled parent still counts its copies right.
+      const width = unit.offsetWidth;
       if (width <= 0) return;
       const count = Math.max(1, Math.ceil(root.clientWidth / width));
       setLayout((current) =>

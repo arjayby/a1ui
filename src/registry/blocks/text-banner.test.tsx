@@ -133,17 +133,7 @@ beforeEach(() => {
     },
   );
   vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => containerWidth);
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
-    x: 0,
-    y: 0,
-    left: 0,
-    top: 0,
-    right: UNIT,
-    bottom: 40,
-    width: UNIT,
-    height: 40,
-    toJSON() {},
-  });
+  vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(UNIT);
 });
 
 afterEach(async () => {
