@@ -190,6 +190,7 @@ body { margin: 0; padding: 32px; background: var(--background); color: var(--for
   );
 
   await run("pnpm", ["install", "--config.confirmModulesPurge=false"]);
+  // The CLI version a reader runs, not the one this repository pins for its own builds.
   await run("pnpm", [
     "dlx",
     "shadcn@latest",

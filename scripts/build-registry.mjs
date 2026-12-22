@@ -31,7 +31,7 @@ const guides = await Promise.all(
 await rm("public/r", { recursive: true, force: true });
 await rm("public/docs/blocks", { recursive: true, force: true });
 await rm("public/docs/components", { recursive: true, force: true });
-const build = spawnSync("pnpm", ["dlx", "shadcn@latest", "build", "registry.json", "--output", "public/r"], {
+const build = spawnSync("pnpm", ["dlx", "shadcn@4.24.1", "build", "registry.json", "--output", "public/r"], {
   stdio: "inherit",
 });
 if (build.error) throw build.error;

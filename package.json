@@ -16,7 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "registry:build": "node scripts/build-registry.mjs",
-    "registry:validate": "pnpm dlx shadcn@latest registry validate ./registry.json"
+    "registry:validate": "pnpm dlx shadcn@4.24.1 registry validate ./registry.json"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
