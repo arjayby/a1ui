@@ -769,7 +769,13 @@ function ReelCase({ data }: CaseProps) {
   return <FilmReel items={data.reel.map((title, index) => ({ id: `${index}`, title, href: "#reel" }))} />;
 }
 
-export const cases: { id: string; title: string; render: (props: CaseProps) => ReactNode }[] = [
+export const cases: {
+  id: string;
+  title: string;
+  /** The registry items the case renders, when that is not the one named by `id`. */
+  items?: string[];
+  render: (props: CaseProps) => ReactNode;
+}[] = [
   { id: "select", title: "Select", render: SelectCase },
   { id: "tabs", title: "Tabs", render: TabsCase },
   { id: "segmented-control", title: "Segmented Control", render: SegmentedCase },
@@ -796,8 +802,18 @@ export const cases: { id: string; title: string; render: (props: CaseProps) => R
   { id: "wheel-picker", title: "Wheel Picker", render: WheelCase },
   { id: "swipe-row", title: "Swipe Row", render: SwipeCase },
   { id: "lightbox", title: "Lightbox", render: LightboxCase },
-  { id: "buttons", title: "Confirm, Loading and Copy Buttons", render: ButtonsCase },
-  { id: "controls", title: "Checkbox, Switch, Radio Group, Slider, Kbd", render: ControlsCase },
+  {
+    id: "buttons",
+    title: "Confirm, Loading and Copy Buttons",
+    items: ["confirm-button", "loading-button", "copy-button"],
+    render: ButtonsCase,
+  },
+  {
+    id: "controls",
+    title: "Checkbox, Switch, Radio Group, Slider, Kbd",
+    items: ["checkbox", "switch", "radio-group", "slider", "kbd"],
+    render: ControlsCase,
+  },
   { id: "command-palette", title: "Command Palette", render: PaletteCase },
   { id: "task-steps", title: "Task Steps", render: StepsCase },
   { id: "activity-pill", title: "Activity Pill", render: PillCase },

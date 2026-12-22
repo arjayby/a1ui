@@ -6,8 +6,14 @@ import { Component, useEffect, type ReactNode } from "react";
 
 import { HydrationMarker } from "@/components/hydration-marker";
 
+import registry from "../../../registry.json";
+
 import { cases } from "./cases";
 import { fixtures, stateLabels, states, type DataState } from "./fixtures";
+
+// Said on the page, so a new item without a case is not mistaken for one that held up.
+const covered = new Set(cases.flatMap(({ id, items = [id] }) => items));
+const uncovered = registry.items.filter(({ name }) => !covered.has(name)).map(({ title }) => title);
 
 /** One component that throws on its data must not hide the rest. The message is a finding. */
 class CaseBoundary extends Component<{ children: ReactNode }, { message?: string }> {
@@ -89,6 +95,11 @@ export function BreakStage({
             </CaseBoundary>
           </section>
         ))}
+        {!picked && uncovered.length > 0 && (
+          <p style={{ font: "11px system-ui", opacity: 0.6, padding: "0 16px" }}>
+            No case yet: {uncovered.join(", ")}
+          </p>
+        )}
       </main>
       <div role="group" aria-label="Fixture" data-break-toggle="" dir="ltr" style={bar}>
         {states.map((name) => (

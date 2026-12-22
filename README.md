@@ -70,7 +70,16 @@ To try a local build of the registry in another project, install from `http://lo
 
 ## Work on the registry
 
-Edit block source in `src/registry/blocks`, metadata in `registry.json` and documentation in `content/docs/blocks/<name>.mdx`. Do not edit generated files in `public/r`, `public/docs/blocks`, or `public/llms.txt`.
+Source lives in `src/registry`, metadata in `registry.json` and documentation in `content/docs`. To add an item:
+
+1. Write the source in `src/registry/blocks` or `src/registry/components`.
+2. Describe it in `registry.json`. Its title and description are used everywhere, including its own page.
+3. Write `content/docs/<group>/<name>.mdx`.
+4. Add its demo to `src/components/demos.tsx` and its slug to `src/lib/collections.json`.
+
+The pages, the Showcase, share images and tests follow from those. A Showcase piece also needs a line in `src/lib/menu-guide.json` and in the list above; the tests say so if one is missing. Published source may only use Tailwind and shadcn's own colors: give any other variable a fallback, as in `var(--status-success,#15803d)`.
+
+`public/r`, `public/docs` and `public/llms.txt` are generated and not committed.
 
 ```bash
 pnpm registry:validate

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, it } from "vitest";
 
 import { demos } from "@/components/demos";
@@ -22,6 +23,12 @@ it("recommends every showcase menu once in the menu guide", () => {
 
 it("has a live demo for every registry item", () => {
   expect(Object.keys(demos).toSorted()).toEqual(registry.items.map(({ name }) => name).toSorted());
+});
+
+it("lists the showcase in the README in the site's order", async () => {
+  const readme = await readFile("README.md", "utf8");
+  const listed = [...readme.matchAll(/^- \[.+?\]\(\S+\/blocks\/([\w-]+)\)/gm)].map(([, slug]) => slug);
+  expect(listed).toEqual(getCollection("showcase").entries.map(({ slug }) => slug));
 });
 
 it("finds the collection that holds a page", () => {
