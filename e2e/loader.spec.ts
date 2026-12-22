@@ -50,8 +50,27 @@ test("every variant loops, and the size and cycle controls reach them", async ({
   expect(await distinctFrames(ring, "getComputedStyle(element).transform")).toBeGreaterThan(5);
   const tile = frame.locator('[data-variant="tiles"] [data-slot="loader-glyph"] > span > span').first();
   expect(await distinctFrames(tile, "getComputedStyle(element).transform", 1300)).toBeGreaterThan(5);
-  const dash = frame.locator('[data-variant="infinity"] path').last();
-  expect(await distinctFrames(dash, 'element.getAttribute("stroke-dashoffset")')).toBeGreaterThan(5);
+  const dash = frame.locator('[data-variant="infinity"] [data-slot="loader-glyph"] > span > span').first();
+  expect(await distinctFrames(dash, "getComputedStyle(element).transform")).toBeGreaterThan(5);
+
+  // Nothing is left to the main thread, which is busy when a loader is up.
+  const driven = await loaders.evaluateAll((all: HTMLElement[]) =>
+    all.map((loader) => {
+      const animations = loader.getAnimations({ subtree: true });
+      const own = ["offset", "computedOffset", "easing", "composite"];
+      const properties = animations
+        .flatMap((animation) => (animation.effect as KeyframeEffect).getKeyframes().flatMap(Object.keys))
+        .filter((name) => !own.includes(name));
+      return { variant: loader.dataset.variant, properties: [...new Set(properties)].sort() };
+    }),
+  );
+  for (const { variant, properties } of driven) {
+    expect(properties, variant).toContain("transform");
+    expect(
+      properties.filter((name) => !["opacity", "transform"].includes(name)),
+      variant,
+    ).toEqual([]);
+  }
 
   // Staggered parts are out of step. Polled, because they all rest together for part of each loop.
   const dots = frame.locator('[data-variant="dots"] [data-slot="loader-glyph"] > span > span');

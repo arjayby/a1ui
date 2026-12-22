@@ -171,6 +171,9 @@ const controlClass =
 
 const ellipsisClass = "inline-flex h-8 w-8 items-center justify-center select-none sm:h-9 sm:w-9";
 
+const surfaceClass =
+  "bg-primary pointer-events-none absolute inset-y-0 rounded-md forced-colors:bg-[Highlight]";
+
 const enterVariants = {
   hidden: (direction: number) => ({ opacity: 0, x: direction * 12, scale: 0.8 }),
   shown: { opacity: 1, x: 0, scale: 1 },
@@ -263,7 +266,7 @@ export function Pagination({
   // font change size.
   const measure = useEffectEvent(() => {
     const list = listRef.current;
-    const nav = list?.parentElement;
+    const nav = list?.closest("nav");
     const number = measureRef.current?.firstElementChild;
     const ellipsis = measureRef.current?.lastElementChild;
     if (!list || !nav?.clientWidth || !number || !ellipsis) return;
@@ -286,16 +289,46 @@ export function Pagination({
         : { ...next, narrow: previous?.narrow ?? !fits(getPaginationItems(options), next) },
     );
   });
+
+  // One surface marks the current page and is moved to it with a transform, which the browser can run
+  // by itself. It then stays smooth while the page is busy loading the results that were asked for.
+  // Null until there is something to measure. The current page draws the surface itself until then, so
+  // it is there in server-rendered HTML.
+  const [surface, setSurface] = useState<{ x: number; width: number; travels: boolean } | null>(null);
+  const placeSurface = useEffectEvent((travels: boolean) => {
+    const list = listRef.current;
+    const control = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!room || !list || !control?.offsetWidth) return;
+    // Offsets leave out transforms, so a number that is still sliding counts as where it will land. A
+    // sliding number is also the offset parent of what is in it.
+    let x = 0;
+    for (let element: Element | null = control; element instanceof HTMLElement && element !== list;) {
+      x += element.offsetLeft;
+      element = element.offsetParent;
+    }
+    const width = control.offsetWidth;
+    setSurface((last) => (last?.x === x && last.width === width ? last : { x, width, travels }));
+  });
+
   useLayoutEffect(() => {
     measure();
     const list = listRef.current;
-    if (!list?.parentElement || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(list.parentElement);
+    const nav = list?.closest("nav");
+    if (!list || !nav || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      measure();
+      placeSurface(false);
+    });
+    observer.observe(nav);
     if (measureRef.current) observer.observe(measureRef.current);
     for (const edge of list.querySelectorAll("[data-edge]")) observer.observe(edge);
     return () => observer.disconnect();
   }, [narrow]);
+
+  // The numbers slide whenever the list changes, so the surface goes with them.
+  const listed = items.join();
+  const measured = room !== null;
+  useLayoutEffect(() => placeSurface(true), [current, listed, narrow, measured]);
 
   const prevDisabled = current <= 1;
   const nextDisabled = current >= count;
@@ -314,77 +347,90 @@ export function Pagination({
     >
       {/* A bar that was too wide on load starts over with fewer numbers, so nothing is seen moving. */}
       <LayoutGroup key={narrow ? "narrow" : "full"} id={narrow ? `${id}-narrow` : id}>
-        <ul
-          ref={listRef}
-          data-slot="pagination-list"
-          className="relative isolate flex items-center gap-0.5 sm:gap-1"
-        >
-          <motion.li layout="position" transition={transition} data-slot="pagination-item" data-edge="">
-            <Control
-              {...link}
-              target={current - 1}
-              slot="pagination-previous"
-              label="Previous page"
-              disabled={prevDisabled}
-              className={`${edgeClass} sm:pr-3`}
-            >
-              <Chevron />
-              {previousLabel && <span className="hidden sm:inline">{previousLabel}</span>}
-            </Control>
-          </motion.li>
-          <PaginationContext.Provider value={{ current, transition, link }}>
-            <AnimatePresence mode="popLayout" initial={false} custom={direction}>
-              {items.map((item) => {
-                if (typeof item === "string")
+        <div className="group/list relative isolate">
+          {surface && (
+            <motion.span
+              aria-hidden="true"
+              data-slot="pagination-active"
+              initial={false}
+              animate={{ x: surface.x, width: surface.width }}
+              transition={surface.travels ? transition : { duration: 0 }}
+              // Pressing the current page presses the surface with it.
+              className={`${surfaceClass} left-0 transition-[scale] duration-100 ease-out motion-safe:group-has-[[aria-current=page]:active]/list:scale-[0.96]`}
+            />
+          )}
+          <ul
+            ref={listRef}
+            data-slot="pagination-list"
+            className="relative flex items-center gap-0.5 sm:gap-1"
+          >
+            <motion.li layout="position" transition={transition} data-slot="pagination-item" data-edge="">
+              <Control
+                {...link}
+                target={current - 1}
+                slot="pagination-previous"
+                label="Previous page"
+                disabled={prevDisabled}
+                className={`${edgeClass} sm:pr-3`}
+              >
+                <Chevron />
+                {previousLabel && <span className="hidden sm:inline">{previousLabel}</span>}
+              </Control>
+            </motion.li>
+            <PaginationContext.Provider value={{ current, placed: surface !== null, link }}>
+              <AnimatePresence mode="popLayout" initial={false} custom={direction}>
+                {items.map((item) => {
+                  if (typeof item === "string")
+                    return (
+                      <motion.li
+                        key={item}
+                        layout="position"
+                        aria-hidden="true"
+                        data-slot="pagination-ellipsis"
+                        custom={direction}
+                        variants={fadeVariants}
+                        initial="hidden"
+                        animate="shown"
+                        exit="gone"
+                        transition={{ ...fade, layout: transition }}
+                        className={`text-muted-foreground ${ellipsisClass}`}
+                      >
+                        …
+                      </motion.li>
+                    );
                   return (
                     <motion.li
                       key={item}
                       layout="position"
-                      aria-hidden="true"
-                      data-slot="pagination-ellipsis"
+                      data-slot="pagination-item"
                       custom={direction}
-                      variants={fadeVariants}
+                      variants={enterVariants}
                       initial="hidden"
                       animate="shown"
                       exit="gone"
-                      transition={{ ...fade, layout: transition }}
-                      className={`text-muted-foreground ${ellipsisClass}`}
+                      transition={{ ...transition, opacity: fade, layout: transition }}
                     >
-                      …
+                      <PageNumber page={item} />
                     </motion.li>
                   );
-                return (
-                  <motion.li
-                    key={item}
-                    layout="position"
-                    data-slot="pagination-item"
-                    custom={direction}
-                    variants={enterVariants}
-                    initial="hidden"
-                    animate="shown"
-                    exit="gone"
-                    transition={{ ...transition, opacity: fade, layout: transition }}
-                  >
-                    <PageNumber page={item} />
-                  </motion.li>
-                );
-              })}
-            </AnimatePresence>
-          </PaginationContext.Provider>
-          <motion.li layout="position" transition={transition} data-slot="pagination-item" data-edge="">
-            <Control
-              {...link}
-              target={current + 1}
-              slot="pagination-next"
-              label="Next page"
-              disabled={nextDisabled}
-              className={`${edgeClass} sm:pl-3`}
-            >
-              {nextLabel && <span className="hidden sm:inline">{nextLabel}</span>}
-              <Chevron flip />
-            </Control>
-          </motion.li>
-        </ul>
+                })}
+              </AnimatePresence>
+            </PaginationContext.Provider>
+            <motion.li layout="position" transition={transition} data-slot="pagination-item" data-edge="">
+              <Control
+                {...link}
+                target={current + 1}
+                slot="pagination-next"
+                label="Next page"
+                disabled={nextDisabled}
+                className={`${edgeClass} sm:pl-3`}
+              >
+                {nextLabel && <span className="hidden sm:inline">{nextLabel}</span>}
+                <Chevron flip />
+              </Control>
+            </motion.li>
+          </ul>
+        </div>
       </LayoutGroup>
       {/* Ten digits and a gap, only ever measured. Generated content, so they are not found as text. */}
       <span ref={measureRef} aria-hidden="true" className="pointer-events-none invisible absolute flex">
@@ -404,7 +450,8 @@ type LinkOptions = {
 
 const PaginationContext = createContext<{
   current: number;
-  transition: Transition;
+  /** Whether the list's own surface is up. */
+  placed: boolean;
   link: LinkOptions;
 } | null>(null);
 
@@ -434,14 +481,11 @@ function PageNumber({ page }: { page: number }) {
           : "text-muted-foreground hover:text-foreground hover:bg-muted"
       }
     >
-      {active && (
-        <motion.span
+      {active && !context.placed && (
+        <span
           aria-hidden="true"
           data-slot="pagination-active"
-          layoutId="pagination-active"
-          initial={false}
-          transition={context.transition}
-          className="bg-primary pointer-events-none absolute inset-0 -z-10 rounded-md forced-colors:bg-[Highlight]"
+          className={`${surfaceClass} inset-x-0 -z-10`}
         />
       )}
       {page}

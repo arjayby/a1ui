@@ -73,8 +73,8 @@ interface GlyphProps {
   cycle: number;
 }
 
-// Each glyph animates only `transform` and `opacity` where it can, so the loop keeps running on
-// the compositor while the main thread is busy with the work the loader stands in for.
+// Each glyph animates only `transform` and `opacity`, so the loop keeps running on the compositor
+// while the main thread is busy with the work the loader stands in for.
 
 function Ring({ size, cycle }: GlyphProps) {
   return (
@@ -288,98 +288,183 @@ function Tiles({ size, cycle }: GlyphProps) {
 // One continuous figure eight, so a dash can travel it without lifting.
 const INFINITY_PATH =
   "M12 12c2-2.67 4-4 6-4a4 4 0 0 1 0 8c-2 0-4-1.33-6-4c-2-2.67-4-4-6-4a4 4 0 0 0 0 8c2 0 4-1.33 6-4Z";
+const INFINITY_STROKE = 2.5;
+const INFINITY_STEPS = 40;
+/** The dash is a chain of overlapping pills, one step of the path apart. They cover 30% of it. */
+const INFINITY_DASH = 13;
+
+/**
+ * Where a pill is, and how far it is turned, at equal steps along the figure eight. Moving a dash along
+ * the path itself redraws it on the main thread, but placing pills on it takes only transforms.
+ */
+const INFINITY_POINTS = (() => {
+  const curve = (points: number[][]) => (t: number) =>
+    [0, 1].map((axis) => {
+      const [a, b, c, d] = points.map((point) => point[axis]);
+      return a * (1 - t) ** 3 + 3 * b * t * (1 - t) ** 2 + 3 * c * t * t * (1 - t) + d * t ** 3;
+    });
+  // The right half: out from the middle, around the end, and back. The left half is its mirror image.
+  const pieces = [
+    curve([
+      [0, 0],
+      [2, -2.67],
+      [4, -4],
+      [6, -4],
+    ]),
+    (t: number) => [6 + 4 * Math.sin(Math.PI * t), -4 * Math.cos(Math.PI * t)],
+    curve([
+      [6, 4],
+      [4, 4],
+      [2, 2.67],
+      [0, 0],
+    ]),
+  ];
+  const line = [[0, 0]];
+  for (const side of [1, -1])
+    for (const piece of pieces)
+      for (let step = 1; step <= 64; step++) {
+        const [x, y] = piece(step / 64);
+        line.push([x * side, y]);
+      }
+  const travelled = [0];
+  for (let index = 1; index < line.length; index++) {
+    const [x, y] = line[index];
+    const [fromX, fromY] = line[index - 1];
+    travelled.push(travelled[index - 1] + Math.hypot(x - fromX, y - fromY));
+  }
+  let turn = 0;
+  return Array.from({ length: INFINITY_STEPS + 1 }, (_, step) => {
+    const distance = (travelled[travelled.length - 1] * step) / INFINITY_STEPS;
+    const next = Math.min(
+      line.length - 1,
+      Math.max(
+        1,
+        travelled.findIndex((length) => length >= distance),
+      ),
+    );
+    const [x, y] = line[next];
+    const [fromX, fromY] = line[next - 1];
+    const along = (distance - travelled[next - 1]) / (travelled[next] - travelled[next - 1]);
+    const facing = (Math.atan2(y - fromY, x - fromX) * 180) / Math.PI;
+    // Kept within half a turn of the step before, so a pill never spins the long way round.
+    turn = step ? facing + 360 * Math.round((turn - facing) / 360) : facing;
+    return { x: fromX + (x - fromX) * along, y: fromY + (y - fromY) * along, turn };
+  });
+})();
 
 function InfinityLoop({ size, cycle }: GlyphProps) {
+  const unit = size / 24;
+  const width = round(INFINITY_STROKE * 1.4 * unit);
+  const height = round(INFINITY_STROKE * unit);
+  const path = INFINITY_POINTS.map(
+    ({ x, y, turn }) => `translate(${round(x * unit)}px, ${round(y * unit)}px) rotate(${round(turn)}deg)`,
+  );
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2.5}
-      strokeLinecap="round"
-    >
-      <path d={INFINITY_PATH} opacity={0.15} />
-      <motion.path
-        d={INFINITY_PATH}
-        initial={{ pathLength: 0.3, pathSpacing: 0.7, pathOffset: 0.1 }}
-        animate={cycle ? { pathOffset: [0, 1] } : undefined}
-        transition={loop(cycle)}
-      />
-    </svg>
+    <span className="relative block" style={{ width: size, height: size }}>
+      <svg
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={INFINITY_STROKE}
+        className="absolute inset-0"
+      >
+        <path d={INFINITY_PATH} opacity={0.15} />
+      </svg>
+      {Array.from({ length: INFINITY_DASH }, (_, index) => (
+        <motion.span
+          key={index}
+          className="absolute rounded-full bg-current"
+          style={{ width, height, left: round((size - width) / 2), top: round((size - height) / 2) }}
+          initial={{ transform: path[index + 4] }}
+          animate={cycle ? { transform: path } : undefined}
+          transition={loop(cycle, { delay: stagger(cycle, 1 - index / INFINITY_STEPS) })}
+        />
+      ))}
+    </span>
   );
 }
 
-// Every outline is sampled at the same 60 angles, so one shape can be interpolated into the next
-// point by point. Corners fall on a sample because 3, 4, and 10 all divide 60.
-const MORPH_POINTS = 60;
-
 /**
- * A closed path around the center of a 24 by 24 box. `corners` at `radius` make a regular polygon,
- * `inner` below 1 pulls a second ring of corners in to make a star, and zero corners is a circle.
- * `turn` rotates the outline, in degrees. `drop` moves it along its own downward direction, for a
- * shape like the triangle that otherwise looks too high.
+ * The corners of a shape around the center of a 24 by 24 box, the first one pointing up. `inner` below 1
+ * pulls a second ring of corners in to make a star. `turn` rotates the shape, in degrees. `drop` moves it
+ * along its own downward direction, for a shape like the triangle that otherwise looks too high.
  */
-function outline(corners: number, radius: number, turn: number, inner = 1, drop = 0) {
+function polygon(corners: number, radius: number, turn: number, inner = 1, drop = 0) {
   const count = inner < 1 ? corners * 2 : corners;
-  const step = (Math.PI * 2) / (count || 1);
   const turned = (turn * Math.PI) / 180;
-  const x = 12 - drop * Math.sin(turned);
-  const y = 12 + drop * Math.cos(turned);
-  let d = "";
-  for (let index = 0; index < MORPH_POINTS; index++) {
-    const angle = (index / MORPH_POINTS) * Math.PI * 2;
-    let reach = radius;
-    if (count) {
-      // Where the ray at this angle crosses the edge between the two corners on either side.
-      const edge = Math.floor(angle / step + 1e-9);
-      const from = edge % 2 && inner < 1 ? radius * inner : radius;
-      const to = edge % 2 || inner === 1 ? radius : radius * inner;
-      const along = angle - edge * step;
-      reach = (from * to * Math.sin(step)) / (from * Math.sin(along) + to * Math.sin(step - along));
-    }
-    // The first corner points up.
-    const facing = angle + turned - Math.PI / 2;
-    d += `${index ? "L" : "M"}${round(x + reach * Math.cos(facing))} ${round(y + reach * Math.sin(facing))}`;
-  }
-  return `${d}Z`;
+  return Array.from({ length: count }, (_, index) => {
+    const reach = index % 2 && inner < 1 ? radius * inner : radius;
+    const angle = (index / count) * Math.PI * 2 + turned;
+    const x = 12 + reach * Math.sin(angle) - drop * Math.sin(turned);
+    const y = 12 - reach * Math.cos(angle) + drop * Math.cos(turned);
+    return `${round(x)},${round(y)}`;
+  }).join(" ");
 }
 
-// The glyph turns a quarter with each change of shape, so each outline is drawn turned back far
-// enough to land upright. The square and the star look the same after a part turn, which lets
-// every change twist its points by a similar, small angle: the shape draws in a little as it
-// morphs instead of collapsing. Both circles look alike, so the loop closes without a seam.
-const MORPH_SHAPES = [
-  outline(0, 8.4, -15),
-  outline(3, 10.4, -90, 1, 1.3),
-  outline(4, 10, -135),
-  outline(5, 10.6, -198, 0.5),
-  outline(0, 8.4, -273),
-];
+// The glyph turns a quarter with each change of shape, so each shape is drawn turned back far enough to
+// land upright. Without a loop the square stands alone, turned to lie flat.
+const MORPH_SHAPES = [null, polygon(3, 10.4, -90, 1, 1.3), polygon(4, 10, -135), polygon(5, 10.6, -198, 0.5)];
+const MORPH_STILL = 2;
 const MORPH_TURNS = [0, 90, 180, 270, 360].map((degrees) => `rotate(${degrees}deg)`);
+/** Small enough for any shape to be out of sight behind any other. */
+const MORPH_TUCKED = 0.45;
+
+/**
+ * When one shape is out, over the four changes of a loop. The next shape grows out from behind the last
+ * one while that shrinks away behind it, so together they read as a single outline changing. A shape that
+ * is tucked away is also faded out, so it never shows through a translucent text color.
+ */
+function morphLoop(shape: number) {
+  const out = (stop: number) => stop % 4 === shape;
+  const transform = [0, 1, 2, 3, 4].map((stop) => `scale(${out(stop) ? 1 : MORPH_TUCKED})`);
+  const opacity = [out(0) ? 1 : 0];
+  const times = [0];
+  for (let change = 0; change < 4; change++) {
+    // The curve barely moves at either end of a change, so that is where the fades are hidden.
+    opacity.push(out(change) || out(change + 1) ? 1 : 0, out(change) || out(change + 1) ? 1 : 0);
+    opacity.push(out(change + 1) ? 1 : 0);
+    times.push((change + 0.12) / 4, (change + 0.88) / 4, (change + 1) / 4);
+  }
+  return { transform, opacity, times };
+}
 
 function Morph({ size, cycle }: GlyphProps) {
   return (
-    <motion.svg
-      viewBox="0 0 24 24"
-      width={size}
-      height={size}
-      fill="currentColor"
-      stroke="currentColor"
-      strokeWidth={2.4}
-      strokeLinejoin="round"
+    <motion.span
+      className="relative block"
+      style={{ width: size, height: size }}
       initial={{ transform: MORPH_TURNS[0] }}
       animate={cycle ? { transform: MORPH_TURNS } : undefined}
       transition={loop(cycle * 2, { ease: each(SWING, 4) })}
     >
-      {/* The outline is redrawn on the main thread; the turn itself stays on the compositor. */}
-      <motion.path
-        initial={{ d: outline(4, 10, 45) }}
-        animate={cycle ? { d: MORPH_SHAPES } : undefined}
-        transition={loop(cycle * 2, { ease: each(SWING, 4) })}
-      />
-    </motion.svg>
+      {MORPH_SHAPES.map((points, index) => {
+        const { transform, opacity, times } = morphLoop(index);
+        const still = index === MORPH_STILL;
+        return (
+          <motion.svg
+            key={index}
+            viewBox="0 0 24 24"
+            width={size}
+            height={size}
+            fill="currentColor"
+            stroke="currentColor"
+            strokeWidth={2.4}
+            strokeLinejoin="round"
+            className="absolute inset-0"
+            initial={{ transform: `scale(${still ? 1 : MORPH_TUCKED})`, opacity: still ? 1 : 0 }}
+            animate={cycle ? { transform, opacity } : undefined}
+            transition={{
+              transform: loop(cycle * 2, { ease: each(SWING, 4) }),
+              opacity: loop(cycle * 2, { times }),
+            }}
+          >
+            {points ? <polygon points={points} /> : <circle cx={12} cy={12} r={8.4} />}
+          </motion.svg>
+        );
+      })}
+    </motion.span>
   );
 }
 

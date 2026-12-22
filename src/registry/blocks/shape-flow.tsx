@@ -19,15 +19,14 @@ import {
 } from "motion/react";
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { flushSync } from "react-dom";
 
 export type ShapeFlowProps = {
   text: string;
@@ -117,6 +116,31 @@ const place = (offset: number, travel: number, dimension: number, elastic: boole
   const edge = clamp(offset, 0, travel);
   return elastic && travel > 0 && dimension > 0 ? edge + rubberband(offset - edge, dimension) : edge;
 };
+
+type Fragment = { text: string; x: number; y: number; width: number };
+
+/** Puts the lines on the page, one element each, writing only what changed since they were last `drawn`. */
+function drawLines(container: HTMLElement, fragments: Fragment[], drawn: Fragment[]) {
+  while (container.children.length > fragments.length) container.lastElementChild!.remove();
+  fragments.forEach((fragment, index) => {
+    let line = container.children[index] as HTMLElement | undefined;
+    let last: Fragment | undefined = drawn[index];
+    if (!line) {
+      line = document.createElement("span");
+      line.dataset.slot = "shape-flow-line";
+      line.className = "absolute whitespace-pre";
+      line.append("");
+      container.append(line);
+      last = undefined;
+    }
+    // The text node is kept. A new one would have its styles worked out again.
+    if (last?.text !== fragment.text) line.firstChild!.nodeValue = fragment.text;
+    if (last?.x !== fragment.x) line.style.left = `${fragment.x}px`;
+    if (last?.y !== fragment.y) line.style.top = `${fragment.y}px`;
+    if (last?.width !== fragment.width) line.style.maxWidth = `${fragment.width}px`;
+  });
+}
+
 const positive = (value: number, fallback: number) =>
   Number.isFinite(value) && value > 0 ? value : fallback;
 
@@ -132,6 +156,9 @@ export function ShapeFlow({
 }: ShapeFlowProps) {
   const reducedMotion = useReducedMotion() ?? false;
   const containerRef = useRef<HTMLDivElement>(null);
+  const linesRef = useRef<HTMLDivElement>(null);
+  const drawnRef = useRef<Fragment[]>([]);
+  const handleRef = useRef<HTMLButtonElement>(null);
   // `originX` and `originY` are where the pointer would be with the duck at the start of its
   // travel, so the offset from where it was grabbed holds for the whole drag.
   const dragRef = useRef<{
@@ -155,8 +182,6 @@ export function ShapeFlow({
   const x = useMotionValue(initialPosition.x);
   const y = useMotionValue(initialPosition.y);
   const [width, setWidth] = useState(0);
-  // The motion values as of this frame, with the travel `y` is pinned to while there is one.
-  const [position, setPosition] = useState<{ x: number; y: number; span?: number }>(initialPosition);
   const [dragging, setDragging] = useState(false);
   const [measurement, setMeasurement] = useState<{
     text: string;
@@ -173,9 +198,9 @@ export function ShapeFlow({
   // The word break nearest the middle of the text, where the duck starts.
   const middle = Math.max(0, text.indexOf(" ", text.length / 2));
   const travelX = Math.max(0, width - halfExtent * 2);
-  const centerX = halfExtent + place(position.x * travelX, travelX, halfExtent, elastic);
   const font = `400 ${size}px ${fontFamily}`;
   const prepared = measurement?.text === text && measurement.font === font ? measurement.prepared : null;
+  const ready = prepared !== null && width > 0;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -203,30 +228,20 @@ export function ShapeFlow({
     };
   }, [font, text]);
 
-  // The paragraph reflows around the duck's live position. Both axes commit as one layout in
-  // Motion's render step, so the text and the duck land on the same frame as the drag or spring
-  // that moved them.
-  useEffect(() => {
-    const commit = () =>
-      flushSync(() => setPosition({ x: x.get(), y: y.get(), span: spanRef.current ?? undefined }));
-    const schedule = () => frame.render(commit);
-    const stopX = x.on("change", schedule);
-    const stopY = y.on("change", schedule);
-    return () => {
-      stopX();
-      stopY();
-      cancelFrame(commit);
-      x.stop();
-      y.stop();
-    };
-  }, [x, y]);
-
-  const flow = useMemo(() => {
-    if (!prepared || width <= 0) return null;
+  // Lays the paragraph out around the duck where it is now, and writes both straight onto the page. A
+  // drag or a spring does this every frame, which leaves no time to render the component as well. The
+  // text and the duck are written together, so the two can never be a frame apart.
+  const draw = useEffectEvent(() => {
+    const container = containerRef.current;
+    const lines = linesRef.current;
+    const handle = handleRef.current;
+    if (!prepared || !container || !lines || !handle) return;
+    const centerX = halfExtent + place(x.get() * travelX, travelX, halfExtent, elastic);
+    const centerYAt = (travel: number) =>
+      halfExtent + place(y.get() * (spanRef.current ?? travel), travel, halfExtent, elastic);
     const layoutAtHeight = (layoutHeight: number) => {
-      const travel = Math.max(0, layoutHeight - halfExtent * 2);
-      const centerY = halfExtent + place(position.y * (position.span ?? travel), travel, halfExtent, elastic);
-      const fragments: { text: string; x: number; y: number; width: number }[] = [];
+      const centerY = centerYAt(Math.max(0, layoutHeight - halfExtent * 2));
+      const fragments: Fragment[] = [];
       let cursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
       let y = 0;
       while (true) {
@@ -269,32 +284,39 @@ export function ShapeFlow({
     // Text can make the area taller than its minimum. Reflow at the expanded
     // height so the shape and its drag bounds use the same final rectangle.
     // Only grow during this calculation to avoid oscillating between line breaks.
-    let layoutHeight = areaHeight;
-    while (true) {
-      const result = layoutAtHeight(layoutHeight);
-      if (result.height <= layoutHeight) return result;
-      layoutHeight = result.height;
+    let tried = areaHeight;
+    let flow = layoutAtHeight(tried);
+    while (flow.height > tried) {
+      tried = flow.height;
+      flow = layoutAtHeight(tried);
     }
-  }, [
-    prepared,
-    width,
-    halfExtent,
-    spacing,
-    centerX,
-    position.y,
-    position.span,
-    elastic,
-    leading,
-    size,
-    areaHeight,
-  ]);
-
-  const travelY = Math.max(0, (flow?.height ?? areaHeight) - halfExtent * 2);
-  const centerY = halfExtent + place(position.y * (position.span ?? travelY), travelY, halfExtent, elastic);
-
-  useLayoutEffect(() => {
-    travelRef.current = travelY;
+    travelRef.current = Math.max(0, flow.height - halfExtent * 2);
+    container.style.height = `${flow.height}px`;
+    drawLines(lines, flow.fragments, drawnRef.current);
+    drawnRef.current = flow.fragments;
+    handle.style.transform = `translate(${centerX - halfExtent}px, ${centerYAt(travelRef.current) - halfExtent}px)`;
   });
+
+  // A new size, text or type is laid out before it is seen.
+  useLayoutEffect(() => {
+    if (ready) draw();
+    else containerRef.current?.style.removeProperty("height");
+  }, [ready, prepared, width, halfExtent, spacing, leading, size, areaHeight, elastic]);
+
+  // Everything that moves the duck is drawn in Motion's render step, so on the same frame.
+  useEffect(() => {
+    const render = () => draw();
+    const schedule = () => frame.render(render);
+    const stopX = x.on("change", schedule);
+    const stopY = y.on("change", schedule);
+    return () => {
+      stopX();
+      stopY();
+      cancelFrame(render);
+      x.stop();
+      y.stop();
+    };
+  }, [x, y]);
 
   // Lets go of the pixel offset: `y` becomes a share of the travel again, measured against the
   // paragraph as it is laid out now, so nothing moves on screen.
@@ -305,7 +327,6 @@ export function ShapeFlow({
     const scale = span > 0 && travelRef.current > 0 ? span / travelRef.current : 1;
     y.jump(y.get() * scale);
     restRef.current = { x: restRef.current.x, y: clamp(restRef.current.y * scale, 0, 1) };
-    setPosition({ x: x.get(), y: y.get() });
   }
 
   // Sends the duck to a resting point. Each axis has its own spring, which starts from the value
@@ -319,7 +340,7 @@ export function ShapeFlow({
     restRef.current = target;
     const axes: [MotionValue<number>, "x" | "y", number][] = [
       [x, "x", travelX],
-      [y, "y", spanRef.current ?? travelY],
+      [y, "y", spanRef.current ?? travelRef.current],
     ];
     const flights = axes.map(([value, axis, travel]) => {
       if (reducedMotion || travel <= 0) return void value.jump(target[axis]);
@@ -351,7 +372,7 @@ export function ShapeFlow({
     // the drag carries on from them, so nothing jumps and the grab offset is kept.
     x.stop();
     y.stop();
-    spanRef.current ??= travelY;
+    spanRef.current ??= travelRef.current;
     // Capture keeps the drag alive outside the duck. It can fail if the pointer is already gone.
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -429,7 +450,7 @@ export function ShapeFlow({
     const step = event.shiftKey ? 32 : 8;
     send({
       x: clamp(restRef.current.x + (direction[0] * step) / (travelX || 1), 0, 1),
-      y: clamp(restRef.current.y + (direction[1] * step) / (travelY || 1), 0, 1),
+      y: clamp(restRef.current.y + (direction[1] * step) / (travelRef.current || 1), 0, 1),
     });
   }
 
@@ -437,11 +458,10 @@ export function ShapeFlow({
     <div
       ref={containerRef}
       data-slot="shape-flow"
-      data-state={flow ? "ready" : "fallback"}
+      data-state={ready ? "ready" : "fallback"}
       className={clsx("text-foreground relative w-full", className)}
       style={{
         minHeight: areaHeight,
-        height: flow?.height,
         fontFamily,
         fontSize: size,
         lineHeight: `${leading}px`,
@@ -453,8 +473,8 @@ export function ShapeFlow({
     >
       {/* Until the text is measured the paragraph wraps around an empty square where the duck will be. It
           then already has the height of the finished layout, so nothing below it moves. */}
-      <p className={clsx("m-0!", flow && "sr-only")}>
-        {flow ? (
+      <p className={clsx("m-0!", ready && "sr-only")}>
+        {ready ? (
           text
         ) : (
           <>
@@ -470,24 +490,15 @@ export function ShapeFlow({
           </>
         )}
       </p>
-      {flow ? (
+      {ready ? (
         <>
-          <div aria-hidden="true">
-            {flow.fragments.map((fragment, index) => (
-              <span
-                key={index}
-                data-slot="shape-flow-line"
-                className="absolute whitespace-pre"
-                style={{ left: fragment.x, top: fragment.y, maxWidth: fragment.width }}
-              >
-                {fragment.text}
-              </span>
-            ))}
-          </div>
+          {/* `draw` fills this in and moves the button below, so React has nothing to say about either. */}
+          <div ref={linesRef} aria-hidden="true" />
           <span id={instructionsId} className="sr-only">
             Drag to move the duck. Or use arrow keys, hold Shift for larger steps, and press Home to reset.
           </span>
           <button
+            ref={handleRef}
             type="button"
             aria-label="Move duck"
             aria-describedby={instructionsId}
@@ -497,9 +508,7 @@ export function ShapeFlow({
             style={{
               width: halfExtent * 2,
               height: halfExtent * 2,
-              // Only the transform moves the duck. It is written in the same commit as the lines
-              // it displaces, so the two can never be a frame apart.
-              transform: `translate(${centerX - halfExtent}px, ${centerY - halfExtent}px)`,
+              // Only the transform moves the duck.
               willChange: "transform",
               cursor: dragging ? "grabbing" : "grab",
             }}

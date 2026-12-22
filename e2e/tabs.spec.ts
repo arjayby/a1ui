@@ -31,6 +31,35 @@ test("indicator glides between tabs and panels follow mouse and keyboard", async
   await expect(panel).toContainText("Integrations connected");
 });
 
+test("the indicator's travel is run by the browser, and turns round without a jump", async ({ page }) => {
+  await page.goto("/components/tabs");
+  await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");
+  const result = await page.locator(".demo-frame").evaluate(async (element) => {
+    const tabs = element.querySelectorAll<HTMLButtonElement>('[data-slot="tabs-trigger"]');
+    const indicator = element.querySelector<HTMLElement>('[data-slot="tabs-indicator"]')!;
+    const middle = (target: Element) => {
+      const box = target.getBoundingClientRect();
+      return box.left + box.width / 2;
+    };
+    const frame = () => new Promise(requestAnimationFrame);
+    const start = middle(indicator);
+    tabs[2].click();
+    while (middle(indicator) < start + 40) await frame();
+    const running = indicator.parentElement!.getAnimations().length;
+    const before = middle(indicator);
+    tabs[0].click();
+    await frame();
+    await frame();
+    const after = middle(indicator);
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    return { running, before, after, start, end: middle(indicator), distance: middle(tabs[2]) - start };
+  });
+  expect(result.running).toBe(1);
+  // It still carries its speed, so it may go on a little, but never leaps to either end.
+  expect(Math.abs(result.after - result.before)).toBeLessThan(result.distance * 0.4);
+  expect(result.end).toBeCloseTo(result.start, 0);
+});
+
 test("one hover highlight follows the pointer and the panel resizes smoothly", async ({ page }) => {
   await page.goto("/components/tabs");
   await expect(page.locator("html")).toHaveAttribute("data-hydrated", "true");

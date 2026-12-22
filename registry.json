@@ -1312,7 +1312,7 @@
       "name": "dialog",
       "type": "registry:component",
       "title": "Dialog",
-      "description": "A modal dialog that springs in at the center of the screen over a blurred backdrop, and rises from the bottom edge on small screens.",
+      "description": "A modal dialog that springs in at the center of the screen over a dimmed backdrop, and rises from the bottom edge on small screens.",
       "dependencies": ["motion", "@base-ui/react"],
       "registryDependencies": ["button"],
       "files": [

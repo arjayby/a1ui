@@ -150,7 +150,7 @@ export function AlertDialogContent({
         onClick={shake}
         // Clicks reach the page as soon as the dialog starts closing.
         style={{ pointerEvents: dialog.open ? undefined : "none" }}
-        className="bg-background/60 fixed inset-0 z-50 backdrop-blur-[3px]"
+        className="bg-background/60 fixed inset-0 z-50"
         render={
           <motion.div
             initial={{ opacity: 0 }}

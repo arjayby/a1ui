@@ -176,7 +176,7 @@ function DialogLayer({
         data-slot="dialog-backdrop"
         // A fading backdrop lets clicks through, so the trigger can reopen the dialog mid-exit.
         style={{ pointerEvents: open ? undefined : "none" }}
-        className="bg-background/60 fixed inset-0 z-50 backdrop-blur-[3px]"
+        className="bg-background/60 fixed inset-0 z-50"
         render={
           <motion.div
             initial={{ opacity: 0 }}

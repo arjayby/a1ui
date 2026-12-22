@@ -333,7 +333,7 @@ function PaletteLayer({ open, reducedMotion, label, finalFocus, onExited, childr
         hidden={false}
         // A fading scrim lets clicks through, so the trigger can reopen the palette mid-exit.
         style={{ pointerEvents: open ? undefined : "none" }}
-        className="bg-foreground/25 dark:bg-background/70 fixed inset-0 z-50 backdrop-blur-xs"
+        className="bg-foreground/25 dark:bg-background/70 fixed inset-0 z-50"
         render={<motion.div style={{ opacity: presence }} />}
       />
       <DialogPrimitive.Viewport

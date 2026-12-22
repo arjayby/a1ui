@@ -47,13 +47,18 @@ test("the active surface slides between pages and the window reflows", async ({ 
     const target = button("Page 3").getBoundingClientRect().left;
     button("Page 3").click();
     const samples: number[] = [];
+    let running = 0;
     const began = performance.now();
     while (performance.now() - began < 250) {
       samples.push(left());
+      const surface = element.querySelector('[data-slot="pagination-active"]')!;
+      running = Math.max(running, surface.getAnimations().length);
       await new Promise(requestAnimationFrame);
     }
-    return { start, target, samples };
+    return { start, target, samples, running };
   });
+  // The browser runs the travel, so it goes on while the page loads the results.
+  expect(slide.running).toBe(1);
   expect(slide.samples.some((x) => x > slide.start + 4 && x < slide.target - 4)).toBe(true);
   await expect(nav.getByRole("button", { name: "Page 3" })).toHaveAttribute("aria-current", "page");
   await expect(nav.locator('[data-slot="pagination-active"]')).toHaveCount(1);

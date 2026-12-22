@@ -7,7 +7,6 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
-  useTransform,
   type Transition,
 } from "motion/react";
 import {
@@ -89,8 +88,12 @@ const EDGE = 28;
 const EDGE_SPEED = 600;
 
 const INDICATOR_CLASS: Record<TabsVariant, string> = {
-  pill: "bg-background ring-foreground/5 contrast-more:ring-foreground/60 pointer-events-none absolute -z-10 rounded-md shadow-sm ring-1",
-  underline: "bg-primary pointer-events-none absolute bottom-0 -z-10 h-0.5 rounded-full",
+  pill: "bg-background ring-foreground/5 contrast-more:ring-foreground/60 rounded-md shadow-sm ring-1",
+  underline: "bg-primary h-0.5 rounded-full",
+};
+const INDICATOR_PLACE: Record<TabsVariant, string> = {
+  pill: "pointer-events-none absolute -z-10",
+  underline: "pointer-events-none absolute bottom-0 -z-10",
 };
 const FADE_CLASS =
   "[mask-image:linear-gradient(to_right,transparent,black_var(--tabs-fade-left,0px),black_calc(100%-var(--tabs-fade-right,0px)),transparent)] data-more-left:[--tabs-fade-left:1.5rem] data-more-right:[--tabs-fade-right:1.5rem] contrast-more:[mask-image:none]";
@@ -213,6 +216,8 @@ type Drag = {
   /** Pointer position and pill center when the drag took hold, so the pill keeps its grab offset. */
   originX: number;
   originCenter: number;
+  /** Where the middle of the pill is now. */
+  center: number;
   /** Scroll position of the list at the same moment, for a list that scrolls under the pill. */
   originScroll: number;
   stops: Stop[];
@@ -263,10 +268,11 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
   const inset = pill ? 0 : UNDERLINE_INSET;
   const targetCenter = active ? active.left + active.width / 2 : null;
   const targetWidth = active ? active.width - inset * 2 : null;
-  const center = useMotionValue(0);
   const width = useMotionValue(0);
   const opacity = useMotionValue(1);
-  const x = useTransform(() => center.get() - width.get() / 2);
+  // The travel belongs to the element instead of a motion value, which lets the browser run it by itself.
+  // It then stays smooth while the page is busy mounting the panel or loading the route the tab opened.
+  const travelRef = useRef<HTMLSpanElement>(null);
   const [pressed, setPressed] = useState(false);
 
   const dragRef = useRef<Drag | null>(null);
@@ -354,12 +360,17 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
     reveal(!instant && !reducedMotion);
   }, [value, reveal, instant, reducedMotion]);
 
+  /** Puts the middle of the indicator somewhere on the next frame, ending any travel. */
+  const place = useCallback((center: number) => {
+    if (travelRef.current) animate(travelRef.current, { x: center }, { duration: 0 });
+  }, []);
+
   const moveTo = useCallback(
     (nextCenter: number, nextWidth: number, how: "jump" | "travel", handoff?: Handoff) => {
       const move = ++moveRef.current;
       // After a drag the pill is already under the pointer, so reduced motion just seats it.
       if (how === "jump" || instant || (reducedMotion && handoff)) {
-        center.jump(nextCenter);
+        place(nextCenter);
         width.jump(nextWidth);
         opacity.jump(1);
         return;
@@ -368,20 +379,25 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
         // No travel: fade out where it was and back in on the new tab.
         animate(opacity, 0, { duration: FADE / 2 }).then(() => {
           if (moveRef.current !== move) return;
-          center.jump(nextCenter);
+          place(nextCenter);
           width.jump(nextWidth);
           animate(opacity, 1, { duration: FADE / 2 });
         });
         return;
       }
       opacity.jump(1);
-      animate(center, nextCenter, {
-        ...physicsSpring(visualDuration, handoff?.bounce),
-        ...(handoff ? { velocity: handoff.velocity } : null),
-      });
+      if (travelRef.current)
+        animate(
+          travelRef.current,
+          { x: nextCenter },
+          {
+            ...physicsSpring(visualDuration, handoff?.bounce),
+            ...(handoff ? { velocity: handoff.velocity } : null),
+          },
+        );
       animate(width, nextWidth, physicsSpring(visualDuration));
     },
-    [center, width, opacity, visualDuration, instant, reducedMotion],
+    [place, width, opacity, visualDuration, instant, reducedMotion],
   );
 
   useLayoutEffect(() => {
@@ -414,6 +430,7 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       active: false,
       originX: 0,
       originCenter: 0,
+      center: 0,
       originScroll: 0,
       stops: [],
       over: value,
@@ -438,11 +455,13 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       if (stops.length < 2) return endPress();
       // Take hold from wherever the pill is right now, even mid-flight, and keep the pointer on
       // the list so tracking continues outside it.
-      center.stop();
       width.stop();
       drag.active = true;
       drag.originX = event.clientX;
-      drag.originCenter = center.get();
+      drag.originCenter = travelRef.current
+        ? new DOMMatrix(getComputedStyle(travelRef.current).transform).e
+        : (targetCenter ?? 0);
+      drag.center = drag.originCenter;
       drag.originScroll = event.currentTarget.scrollLeft;
       drag.stops = stops;
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -462,7 +481,8 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
       Math.max(drag.originCenter + travel, stops[0].center),
       stops[stops.length - 1].center,
     );
-    center.set(next);
+    drag.center = next;
+    place(next);
     const over = nearestStop(stops, next);
     if (over.value !== drag.over) {
       drag.over = over.value;
@@ -508,7 +528,7 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
     const moving = event.type === "pointerup" && last && event.timeStamp - last.time < 80;
     const velocity =
       moving && last.time > first.time ? ((last.x - first.x) / (last.time - first.time)) * 1000 : 0;
-    const projected = center.get() + ((velocity / 1000) * DECELERATION) / (1 - DECELERATION);
+    const projected = drag.center + ((velocity / 1000) * DECELERATION) / (1 - DECELERATION);
     const target = nearestStop(drag.stops, projected);
 
     // Carry the release velocity into the settle so there is no seam between dragging and landing.
@@ -548,16 +568,25 @@ export function TabsList({ activateOnFocus = false, className, children, ...prop
     >
       {children}
       {active && (
+        // A point that travels to the middle of the tab, with the indicator centered on it. The width can
+        // then change on its own without moving anything.
         <motion.span
+          ref={travelRef}
           aria-hidden="true"
-          data-slot="tabs-indicator"
-          initial={false}
-          // Pressing the active tab presses the pill itself.
-          animate={{ scale: pressed && !instant && !reducedMotion ? 0.97 : 1 }}
-          transition={PRESS}
-          style={{ x, width, opacity, ...(pill ? { top: active.top, height: active.height } : null) }}
-          className={`left-0 ${INDICATOR_CLASS[tabs.variant]}`}
-        />
+          initial={{ x: targetCenter ?? 0 }}
+          style={pill ? { top: active.top, height: active.height } : undefined}
+          className={`left-0 flex w-0 justify-center ${INDICATOR_PLACE[tabs.variant]}`}
+        >
+          <motion.span
+            data-slot="tabs-indicator"
+            initial={false}
+            // Pressing the active tab presses the pill itself.
+            animate={{ scale: pressed && !instant && !reducedMotion ? 0.97 : 1 }}
+            transition={PRESS}
+            style={{ width, opacity }}
+            className={`shrink-0 ${INDICATOR_CLASS[tabs.variant]}`}
+          />
+        </motion.span>
       )}
     </TabsPrimitive.List>
   );
@@ -635,7 +664,7 @@ export function TabsTrigger({ value, disabled, className, children }: TabsTrigge
         <span
           aria-hidden="true"
           data-slot="tabs-indicator"
-          className={`${pill ? "inset-0" : "inset-x-1"} ${INDICATOR_CLASS[tabs.variant]}`}
+          className={`${pill ? "inset-0" : "inset-x-1"} ${INDICATOR_PLACE[tabs.variant]} ${INDICATOR_CLASS[tabs.variant]}`}
         />
       )}
       {children}

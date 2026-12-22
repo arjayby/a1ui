@@ -846,7 +846,7 @@ function LightboxViewer({
         data-slot="lightbox-scrim"
         hidden={false}
         style={{ pointerEvents: "none" }}
-        className="bg-background/90 contrast-more:bg-background [@media(prefers-reduced-transparency:reduce)]:bg-background fixed inset-0 z-50 backdrop-blur-xl [@media(prefers-reduced-transparency:reduce)]:backdrop-blur-none"
+        className="bg-background/95 contrast-more:bg-background [@media(prefers-reduced-transparency:reduce)]:bg-background fixed inset-0 z-50"
         render={<motion.div style={{ opacity: veil }} />}
       />
       <DialogPrimitive.Popup
